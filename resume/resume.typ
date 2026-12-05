@@ -59,8 +59,6 @@
   link("https://linkedin.com/in/kenneth-chen-ko-han")[linkedin.com/in/kenneth-chen-ko-han],
   link("https://kohan.sh")[kohan.sh],
 ).join("  |  "))
-#v(-0.2em)
-#text(size: 8.5pt)[AI engineer shipping production speech recognition, computer vision and LLM systems. NUS Computer Science freshman.]
 
 // ---------- education ----------
 #section("Education", first: true)
