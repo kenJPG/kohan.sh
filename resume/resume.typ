@@ -29,7 +29,7 @@
   v(if first { 0.66em } else { gap })
   text(size: 1.2em, weight: "bold", fill: ink, smallcaps(title))
   v(-0.46em)
-  line(length: 100%)
+  line(length: 100%, stroke: 0.5pt)
   v(0.1em)
 }
 
