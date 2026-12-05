@@ -42,9 +42,10 @@
     row(strong(head), date)
     emph(sub)
   } else {
-    row([*#head* #h(0.3em)|#h(0.3em) #sub], date)
+    // Javier-style: organisation first, then role and stack in italics.
+    row(strong(sub), date)
+    block(above: 0.35em, below: 0.45em, emph(if stack != none [#head #h(0.3em)|#h(0.3em) #text(size: 0.95em, stack)] else [#head]))
   }
-  if stack != none { block(above: 0.35em, below: 0.45em, text(size: 0.95em, emph(stack))) }
   body
   v(gap * 0.4)
 }
@@ -96,7 +97,7 @@
 ]
 
 #entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore (government technology agency), Video Analytics", "Singapore", stack: "OWLv2, AWS (EKS, SageMaker), LoRA, SAM, SegGPT, Hyperopt")[
-  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App, using zero-shot ensembles on AWS.
+  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App with zero-shot ensembles.
   - Secured *executive-board funding* for NParks animal welfare detection using OWLv2 and Bayesian optimisation.
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
   - Prototyped an explainability method for object detection using SegGPT and SAM.
@@ -106,7 +107,7 @@
 #section("Projects")
 
 #row([*LLM Agent Controlling Minecraft* (self-funded research project) #h(0.3em)|#h(0.3em) #emph[Node.js, Java (Fabric), SQLite, OpenRouter]], [2026])
-- Researching how far a low-cost LLM (DeepSeek V4.1 Flash) can handle multi-step tasks through better planning and execution code, rather than a bigger model.
+- Researching how far better planning and execution code, not a bigger model, can take a low-cost LLM (DeepSeek V4.1 Flash).
 - Built the agent to carry out plain-language requests like "get six hay bales": it gathers resources, crafts tools, smelts, navigates terrain and hands items over.
 - Designed a harness where the model plans actions, code executes each step and checks completion against live game state.
 #v(gap * 0.4)
