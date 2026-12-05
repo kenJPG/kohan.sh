@@ -37,13 +37,14 @@
 
 // Work role, organisation and date share a line; all locations are Singapore.
 // Education keeps its degree on a separate line for readability.
-#let entry(head, date, sub, loc, body, italic-sub: false) = {
+#let entry(head, date, sub, loc, body, italic-sub: false, stack: none) = {
   if italic-sub {
     row(strong(head), date)
     emph(sub)
   } else {
     row([*#head* #h(0.3em)|#h(0.3em) #sub], date)
   }
+  if stack != none { block(above: 0.35em, below: 0.45em, text(size: 0.95em, emph(stack))) }
   body
   v(gap * 0.4)
 }
@@ -63,15 +64,10 @@
 // ---------- education ----------
 #section("Education", first: true)
 
-#entry("National University of Singapore", [Aug 2026 #dash May 2029],
-  "B.Comp. in Computer Science (NUS College), Minor in Mathematics", "Singapore", italic-sub: true)[
-  - Awarded the *NUS Merit Scholarship* for academic results, leadership qualities and co-curricular record.
-]
-
-#entry("Singapore Polytechnic", [Apr 2021 #dash Apr 2024],
-  "Diploma in Applied AI and Analytics, CGPA: 4.0/4.0", "Singapore", italic-sub: true)[
-  - Won the *Lee Kuan Yew Award for Mathematics & Science* (top tech graduate), IMDA Gold Medal and SP Scholarship.
-]
+#row([*National University of Singapore* #h(0.3em)|#h(0.3em) B.Comp. in Computer Science (NUS College), Minor in Mathematics], [Aug 2026 #dash May 2029])
+#block(above: 0.35em, below: 0.75em)[NUS Merit Scholarship]
+#row([*Singapore Polytechnic* #h(0.3em)|#h(0.3em) Diploma in Applied AI and Analytics, CGPA 4.0/4.0], [Apr 2021 #dash Apr 2024])
+#block(above: 0.35em)[Lee Kuan Yew Award for Mathematics & Science (top tech graduate), IMDA Gold Medal, SP Scholarship]
 
 // ---------- work experience ----------
 #section("Work Experience")
@@ -81,27 +77,27 @@
   - Built QR-code check-in with atomic updates and encrypted student data, in line with NUS data privacy policy.
 ]
 
-#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], [Resumify (#link("https://resumify.org")[resumify.org])], "Singapore")[
+#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], [Resumify (AI resume non-profit, #link("https://resumify.org")[resumify.org])], "Singapore", stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
   - Delivered AI resume services to *600+ users* via a non-profit built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
   - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
-  - Built the LLM-agent platform (OpenAI API, ElevenLabs, Next.js, Supabase); featured in The Business Times and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
+  - Built the LLM-agent platform end to end; featured in The Business Times and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
 ]
 
-#entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore")[
+#entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore", stack: "NVIDIA NeMo, PyTorch, vLLM, Qwen3, edge deployment")[
   - Deployed *real-time Air Traffic Control transcription* on control-room edge devices; presented the system to the Chief of Air Force.
   - Built NVIDIA NeMo speech recognition and speaker diarisation, fine-tuning parakeet-tdt and canary-1b to feed a Qwen3 reasoning layer served with vLLM.
   - Built an LLM-powered internal search tool at a RAiD hackathon hosted at Microsoft's office.
 ]
 
-#entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore")[
+#entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI (Sequoia-backed Series A synthetic data startup)", "Singapore", stack: "YOLOv6, StabilityAI VAE, JinaCLIP, OpenCV")[
   - Lifted tank detection accuracy *16%+* by tuning YOLOv6-lite for incremental learning with ST Engineering's Unmanned Vehicles Team.
   - Fine-tuned a StabilityAI VAE to better reconstruct text and fine detail for synthetic-to-real domain adaptation.
   - Prototyped a zero-shot JinaCLIP method to visualise missing data for NASA, BigBear AI and DSTA.
 ]
 
-#entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore")[
-  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App, using #box[zero-shot] ensembles on AWS (EKS, SageMaker).
-  - Secured *executive-board funding* for NParks animal welfare detection using OWLv2 and Bayesian optimisation (Hyperopt).
+#entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore (government technology agency), Video Analytics", "Singapore", stack: "OWLv2, AWS (EKS, SageMaker), LoRA, SAM, SegGPT, Hyperopt")[
+  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App, using zero-shot ensembles on AWS.
+  - Secured *executive-board funding* for NParks animal welfare detection using OWLv2 and Bayesian optimisation.
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
   - Prototyped an explainability method for object detection using SegGPT and SAM.
 ]
@@ -109,9 +105,9 @@
 // ---------- projects ----------
 #section("Projects")
 
-#row([*LLM Agent Controlling Minecraft* (self-funded research project)], [2026])
+#row([*LLM Agent Controlling Minecraft* (self-funded research project) #h(0.3em)|#h(0.3em) #emph[Node.js, Java (Fabric), SQLite, OpenRouter]], [2026])
 - Researching how far a low-cost LLM (DeepSeek V4.1 Flash) can handle multi-step tasks through better planning and execution code, rather than a bigger model.
-- Built the agent to carry out plain-language requests like "get six hay bales": it gathers resources, crafts tools, smelts, navigates terrain and hands items over (Fabric mod, Node.js, SQLite).
+- Built the agent to carry out plain-language requests like "get six hay bales": it gathers resources, crafts tools, smelts, navigates terrain and hands items over.
 - Designed a harness where the model plans actions, code executes each step and checks completion against live game state.
 #v(gap * 0.4)
 
