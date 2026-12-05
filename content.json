@@ -66,7 +66,7 @@
     {
       "title": "Unserious research",
       "org": "2025",
-      "detail": "State-of-the-art 5.99% Word Error Rate on the [Air Traffic Control Automatic Speech Recognition (ATC-ASR) benchmark](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), with a parakeet-tdt-0.6b-v3 finetuned in under an hour on a single H200. Peaked at 200+ downloads a month, now averaging around 70"
+      "detail": "State-of-the-art 5.99% Word Error Rate on the [Air Traffic Control Automatic Speech Recognition (ATC-ASR) benchmark](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), with a parakeet-tdt-0.6b-v3 finetuned in under an hour on a single H200. Averaging 500+ downloads a month"
     },
     {
       "title": "SEA-VL Contributor",

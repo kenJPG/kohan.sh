@@ -1,10 +1,13 @@
-// Kenneth Chen Ko Han — Resume (self-contained, no external packages)
-// Font: New Computer Modern (bundled with Typst). Paper: A4.
+// Kenneth Chen Ko Han, resume (self-contained, no external packages)
+// Font: New Computer Modern (bundled with Typst). Paper: --input paper=a4 (default) or us-letter.
 
-#set document(title: "Kenneth Chen Ko Han — Resume", author: "Kenneth Chen Ko Han")
-#set page(paper: "a4", margin: (x: 0.5in, y: 0.5in))
-#set text(font: "New Computer Modern", size: 8pt, lang: "en", ligatures: false)
-#set par(justify: true, spacing: 0.65em)
+#set document(title: "Kenneth Chen Ko Han, Resume", author: "Kenneth Chen Ko Han")
+#let paper = sys.inputs.at("paper", default: "a4")
+// A4 is 18 mm taller than US Letter: spend that height on air, not on an empty band.
+#let gap = if paper == "a4" { 0.9em } else { 0.65em }
+#set page(paper: paper, margin: (x: 0.5in, y: 0.5in))
+#set text(font: "New Computer Modern", size: 8.6pt, lang: "en", ligatures: false)
+#set par(justify: true, spacing: 0.65em, leading: if paper == "a4" { 0.72em } else { 0.6em })
 #set list(marker: [•], indent: 0pt, body-indent: 0.5em)
 #set block(spacing: 0.65em)
 // Name, section headings and links use #26282b; body text and rules are pure black (matches the original).
@@ -23,7 +26,7 @@
 #let dash = $dash.em$
 
 #let section(title, first: false) = {
-  v(if first { 0.66em } else { 0.54em })
+  v(if first { 0.66em } else { gap })
   text(size: 1.2em, weight: "bold", fill: ink, smallcaps(title))
   v(-0.46em)
   line(length: 100%)
@@ -32,13 +35,17 @@
 
 #let row(l, r) = block(width: 100%)[#l #h(1fr) #r]
 
-// head/date on line 1, sub/loc on line 2, bullets below.
-// (No wrapping block: keeps list paragraphs in the page flow so justification matches the original.)
+// Work role, organisation and date share a line; all locations are Singapore.
+// Education keeps its degree on a separate line for readability.
 #let entry(head, date, sub, loc, body, italic-sub: false) = {
-  row(strong(head), date)
-  row(if italic-sub { emph(sub) } else { sub }, emph(loc))
+  if italic-sub {
+    row(strong(head), date)
+    emph(sub)
+  } else {
+    row([*#head* #h(0.3em)|#h(0.3em) #sub], date)
+  }
   body
-  v(0.25em)
+  v(gap * 0.4)
 }
 
 // ---------- header ----------
@@ -52,63 +59,67 @@
   link("https://linkedin.com/in/kenneth-chen-ko-han")[linkedin.com/in/kenneth-chen-ko-han],
   link("https://kohan.sh")[kohan.sh],
 ).join("  |  "))
+#v(-0.2em)
+#text(size: 8.5pt)[AI engineer shipping production speech recognition, computer vision and LLM systems. NUS Computer Science freshman.]
 
 // ---------- education ----------
 #section("Education", first: true)
 
 #entry("National University of Singapore", [Aug 2026 #dash May 2029],
   "B.Comp. in Computer Science (NUS College), Minor in Mathematics", "Singapore", italic-sub: true)[
-  - *NUS Merit Scholarship* – awarded to high-calibre freshmen on academic results, leadership qualities and co-curricular record.
+  - Awarded the *NUS Merit Scholarship* for academic results, leadership qualities and co-curricular record.
 ]
 
 #entry("Singapore Polytechnic", [Apr 2021 #dash Apr 2024],
   "Diploma in Applied AI and Analytics, CGPA: 4.0/4.0", "Singapore", italic-sub: true)[
-  - *Lee Kuan Yew Award for Mathematics & Science* – top tech graduate, *IMDA Gold Medal* – top all-around achiever, *SP Scholarship*.
-  - Coursework: Deep Learning, Machine Learning, Reinforcement Learning, Full-Stack Development, DevOps, Data Analytics, Data Engineering and Visualisation.
+  - Won the *Lee Kuan Yew Award for Mathematics & Science* (top tech graduate), IMDA Gold Medal and SP Scholarship.
 ]
 
 // ---------- work experience ----------
 #section("Work Experience")
 
 #entry("Team Lead", [Oct 2026 #dash Present], "NUS College Club", "Singapore")[
-  - Led a team of 3 engineers and 1 PM to ship the NUS College end-of-semester dinner ticketing system (#link("https://ticket.nusc.club")[ticket.nusc.club]) for 900+ attendees.
-  - Built QR-code check-in with atomic updates and encryption of student data.
-  - Ensured compliance with NUS data privacy policy, making the case to NUS College administration on the system's security and reliability.
+  - Shipped the NUS College end-of-semester dinner ticketing system (#link("https://ticket.nusc.club")[ticket.nusc.club]) for *900+ attendees*, leading 3 engineers and 1 PM.
+  - Built QR-code check-in with atomic updates and encrypted student data, in line with NUS data privacy policy.
 ]
 
-#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], "Resumify", "Singapore")[
-  - Non-profit built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service (#link("https://resumify.org")[resumify.org]); AI-powered resume services delivered to 600+ users.
-  - Awarded SGD 24,000 in funding by the National Youth Council; signed a 12-month MOU with YellowRibbon; featured in The Business Times and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
-  - Collaborated with SPD (Society for the Physically Disabled); hosted a sharing session to train career facilitators on using the platform.
-  - Stack: Next.js, LLM agents, OpenAI API, ElevenLabs, Vercel, Render, Supabase, SQL. Developed with OpenCode and Semble Search.
+#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], [Resumify (#link("https://resumify.org")[resumify.org])], "Singapore")[
+  - Delivered AI resume services to *600+ users* via a non-profit built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
+  - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
+  - Built the LLM-agent platform (OpenAI API, ElevenLabs, Next.js, Supabase); featured in The Business Times and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
 ]
 
 #entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore")[
-  - Built the full-stack system that analyses Air Traffic Control situations: an NVIDIA NeMo speech recognition and speaker diarisation layer (fine-tuned parakeet-tdt, canary-1b and NGPU-LM) feeding a Qwen3 reasoning layer served with vLLM.
-  - Deployed it to edge devices for real-time transcription in the control room; presented to the Chief of Air Force.
+  - Deployed *real-time Air Traffic Control transcription* on control-room edge devices; presented the system to the Chief of Air Force.
+  - Built NVIDIA NeMo speech recognition and speaker diarisation, fine-tuning parakeet-tdt and canary-1b to feed a Qwen3 reasoning layer served with vLLM.
   - Built an LLM-powered internal search tool at a RAiD hackathon hosted at Microsoft's office.
 ]
 
 #entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore")[
-  - Series A startup building synthetic data solutions for AI companies, backed by Sequoia Capital.
-  - Trained YOLOv6-lite for military tank detection with ST Engineering's Unmanned Vehicles Team; tuning for incremental learning lifted accuracy 16%+.
-  - Fine-tuned a StabilityAI VAE to improve text and high-frequency reconstruction for synthetic-to-real domain adaptation.
-  - Prototyped a zero-shot method with JinaCLIP to visualise missing data for NASA, BigBear AI and DSTA.
+  - Lifted tank detection accuracy *16%+* by tuning YOLOv6-lite for incremental learning with ST Engineering's Unmanned Vehicles Team.
+  - Fine-tuned a StabilityAI VAE to better reconstruct text and fine detail for synthetic-to-real domain adaptation.
+  - Prototyped a zero-shot JinaCLIP method to visualise missing data for NASA, BigBear AI and DSTA.
 ]
 
-#entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore", "Singapore")[
-  - Video Analytics team, Data Science and AI Division. Lead AI engineer on a computer vision pipeline for MSO's OneService App on AWS (EKS, SageMaker), classifying thousands of daily municipal reports via zero-shot ensembles.
-  - Built real-time animal welfare detection for NParks with OWLv2, tuned by Bayesian optimisation (Hyperopt); the pitch secured executive-board funding.
+#entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore")[
+  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App, using #box[zero-shot] ensembles on AWS (EKS, SageMaker).
+  - Secured *executive-board funding* for NParks animal welfare detection using OWLv2 and Bayesian optimisation (Hyperopt).
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
-  - Prototyped a novel feature-explainability method for object detection using SegGPT and SAM.
+  - Prototyped an explainability method for object detection using SegGPT and SAM.
 ]
 
 // ---------- projects ----------
 #section("Projects")
 
+#row([*LLM Agent Controlling Minecraft* (self-funded research project)], [2026])
+- Researching how far a low-cost LLM (DeepSeek V4.1 Flash) can handle multi-step tasks through better planning and execution code, rather than a bigger model.
+- Built the agent to carry out plain-language requests like "get six hay bales": it gathers resources, crafts tools, smelts, navigates terrain and hands items over (Fabric mod, Node.js, SQLite).
+- Designed a harness where the model plans actions, code executes each step and checks completion against live game state.
+#v(gap * 0.4)
+
 #row([*Air Traffic Control Automatic Speech Recognition (ATC-ASR)* (#link("https://huggingface.co/qenneth")[huggingface.co/qenneth])], [2025])
-- Fine-tuned parakeet-tdt-0.6b-v3 with NVIDIA NeMo to a state-of-the-art 5.99% Word Error Rate on the Jacktol ATC-ASR test split, trained in under an hour on a single H200; 200+ Hugging Face downloads a month at peak, now averaging 70.
-#v(0.25em)
+- Reached a state-of-the-art *5.99% word error rate* on the Jacktol ATC-ASR test split by fine-tuning parakeet-tdt-0.6b-v3 with NVIDIA NeMo in under an hour on one H200; averages *500+ Hugging Face downloads a month*.
+#v(gap * 0.4)
 
 // ---------- publications ----------
 #section("Publications")
@@ -117,18 +128,18 @@
   row(emph[Crowdsource, Crawl, or Generate? Creating SEA-VL, a Multicultural Vision-Language Dataset for Southeast Asia],
     link("https://aclanthology.org/2025.acl-long.916/")[ACL 2025])
   [
-    - Co-author on a 100+ author SEACrowd collaboration; annotated Myanmar-specific imagery and contributed to the writing.
+    - Co-authored a paper in the 100+ author SEACrowd collaboration; annotated Myanmar-specific imagery and contributed to the writing.
   ]
 })
 
 // ---------- awards ----------
-#section("Awards and Competitions")
+#section("Awards")
 
 #block(below: 0.9em, {
   set block(spacing: 0.5em)
-  row[*TCS CodeVita S10* – 8th of 100,000+ students globally; 17th of 30 at the Grand Finale, Hyderabad][2023]
-  row[*USA Computing Olympiad* – Gold Division][2025]
-  row[*DSTA BrainHack CODE_EXP* – finalist; built a "pocket data scientist" advising hawkers on sales and demand trends][2024]
+  row[*USA Computing Olympiad*: Gold Division][2025]
+  row[*DSTA BrainHack CODE_EXP*: finalist; built a "pocket data scientist" advising hawkers on sales and demand trends][2024]
+  row[*TCS CodeVita S10*: 8th of 100,000+ students globally; Grand Finalist in Hyderabad][2023]
 })
 
 // ---------- skills ----------
@@ -136,8 +147,8 @@
 
 #block({
   set par(justify: false)
-  [*Languages*: Python, C++, TypeScript, JavaScript, SQL, HTML, CSS, Bash \ ]
-  [*Machine Learning*: PyTorch, Hugging Face, NVIDIA NeMo, vLLM, scikit-learn, NumPy, Pandas, OpenCV, LoRA, Hyperopt, Weights & Biases \ ]
-  [*Web and Data*: Next.js, React, FastAPI, Node.js, Tailwind CSS, MySQL, MongoDB, Supabase, OpenAI API \ ]
-  [*Cloud and Tooling*: AWS (EKS, SageMaker), Docker, Vercel, Render, Git, LaTeX, Typst]
+  [*AI*: LLM agents, speech recognition, computer vision, fine-tuning (LoRA), model evaluation, edge deployment \ ]
+  [*Languages*: Python, C++, TypeScript, JavaScript, SQL, Bash \ ]
+  [*Machine Learning*: PyTorch, Hugging Face, NVIDIA NeMo, vLLM, OpenAI API, scikit-learn, NumPy, Pandas, OpenCV, Hyperopt \ ]
+  [*Web and Cloud*: Next.js, React, Node.js, Supabase, SQLite, AWS (EKS, SageMaker), Docker, Vercel, Render, Git]
 })
