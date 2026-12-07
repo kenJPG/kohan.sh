@@ -22,8 +22,8 @@
 #let phone = sys.inputs.at("phone", default: "+65 XXXX XXXX")
 
 // ---------- helpers ----------
-// Em dash in date ranges is set in math mode: the original PDF draws it with NewCM Math, not NewCM10.
-#let dash = $dash.em$
+// En dash in date ranges, set in math mode to match the original NewCM Math glyph.
+#let dash = $dash.en$
 
 #let section(title, first: false) = {
   v(if first { 0.66em } else { gap })
@@ -37,14 +37,15 @@
 
 // Work role, organisation and date share a line; all locations are Singapore.
 // Education keeps its degree on a separate line for readability.
-#let entry(head, date, sub, loc, body, italic-sub: false, stack: none) = {
+#let entry(head, date, sub, loc, body, italic-sub: false, stack: none, note: none) = {
   if italic-sub {
     row(strong(head), date)
     emph(sub)
   } else {
-    // Javier-style: organisation first, then role and stack in italics.
-    row(strong(sub), date)
-    block(above: 0.35em, below: 0.45em, emph(if stack != none [#head #h(0.3em)|#h(0.3em) #text(size: 0.95em, stack)] else [#head]))
+    // "Title @ Organisation" on one bold line, an optional plain context note,
+    // then the skill-area stack line in italics.
+    row([*#head #sym.at #sub* #if note != none [#note]], date)
+    if stack != none { block(above: 0.35em, below: 0.45em, text(size: 0.95em, emph(stack))) }
   }
   body
   v(gap * 0.4)
@@ -57,7 +58,7 @@
   [
     #text(size: 20pt, weight: "bold", fill: ink, "Kenneth Chen Ko Han")
     #v(-0.6em)
-    #text(size: 8pt, ("Singapore citizen", "Available May to Aug 2027").join("  |  "))
+    #text(size: 8pt, ("Singapore Citizen", "Available May to Aug 2027").join("  |  "))
   ],
   text(size: 8pt, {
     (phone, link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com]).join("  |  ")
@@ -86,7 +87,7 @@
   - Built QR-code check-in with atomic updates and encrypted student data, in line with NUS data privacy policy.
 ]
 
-#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], [Resumify (AI resume non-profit, #link("https://resumify.org")[resumify.org])], "Singapore", stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
+#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], "Resumify", "Singapore", note: [(AI resume non-profit, #link("https://resumify.org")[resumify.org])], stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
   - Delivered AI resume services to *600+ users*, built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
   - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
   - Built the LLM-agent platform end to end; featured in #link("https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112")[The Business Times] and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
@@ -98,7 +99,7 @@
   - Built an LLM-powered internal search tool at a RAiD hackathon hosted at Microsoft's office.
 ]
 
-#entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI (Sequoia-backed Series A synthetic data startup)", "Singapore", stack: "Computer vision, object detection, generative models, domain adaptation")[
+#entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore", note: "(Sequoia-backed Series A synthetic data startup)", stack: "Computer vision, object detection, generative models, domain adaptation")[
   - Lifted tank detection accuracy *16%+* by tuning YOLOv6-lite for incremental learning with ST Engineering's Unmanned Vehicles Team.
   - Fine-tuned a StabilityAI VAE to better reconstruct text and fine detail for synthetic-to-real domain adaptation.
   - Prototyped a zero-shot JinaCLIP method to visualise missing data for NASA, BigBear AI and DSTA.
