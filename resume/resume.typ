@@ -51,17 +51,24 @@
 }
 
 // ---------- header ----------
-#text(size: 20pt, weight: "bold", fill: ink, "Kenneth Chen Ko Han")
-#v(-0.28572pt)
-#text(size: 8pt, (
-  phone,
-  link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com],
-  link("https://kohan.sh")[kohan.sh],
-  link("https://github.com/kenJPG")[GitHub],
-  link("https://linkedin.com/in/kenneth-chen-ko-han")[LinkedIn],
-  "Singapore citizen",
-  "Available May to Aug 2027",
-).join("  |  "))
+#grid(
+  columns: (auto, 1fr),
+  align: (left + bottom, right + bottom),
+  [
+    #text(size: 20pt, weight: "bold", fill: ink, "Kenneth Chen Ko Han")
+    #v(-0.6em)
+    #text(size: 8pt, ("Singapore citizen", "Available May to Aug 2027").join("  |  "))
+  ],
+  text(size: 8pt, {
+    (phone, link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com]).join("  |  ")
+    linebreak()
+    (
+      link("https://kohan.sh")[kohan.sh],
+      link("https://github.com/kenJPG")[github.com/kenJPG],
+      link("https://linkedin.com/in/kenneth-chen-ko-han")[linkedin.com/in/kenneth-chen-ko-han],
+    ).join("  |  ")
+  }),
+)
 
 // ---------- education ----------
 #section("Education", first: true)
