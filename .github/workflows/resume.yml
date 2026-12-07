@@ -9,8 +9,10 @@ name: Build resume PDF
 # the GATED_RESUME_KEY secret holds the key file that scripts/encrypt-resume.mjs
 # saves locally (derived AES key, salt and phone), so no password is needed.
 #
-# Only resume/** triggers this, and its own commit is marked [skip ci], so the
-# bot's commit cannot retrigger the workflow.
+# The bot's own commit cannot retrigger this workflow: pushes made with
+# GITHUB_TOKEN never start workflows, and it only touches public/. It must NOT
+# say [skip ci]: Cloudflare Pages honours that too and would skip deploying the
+# rebuilt PDFs and gated copy.
 
 on:
   push:
@@ -99,5 +101,5 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/kenneth-chen-ko-han-resume.pdf public/kenneth-chen-ko-han-resume-letter.pdf public/generate/resume.enc.json
-          git commit -m "chore(resume): rebuild PDFs and gated copy [skip ci]"
+          git commit -m "chore(resume): rebuild PDFs and gated copy"
           git push
