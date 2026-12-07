@@ -56,12 +56,12 @@
 #text(size: 8pt, (
   phone,
   link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com],
-  link("https://github.com/kenJPG")[github.com/kenJPG],
-  link("https://linkedin.com/in/kenneth-chen-ko-han")[linkedin.com/in/kenneth-chen-ko-han],
   link("https://kohan.sh")[kohan.sh],
+  link("https://github.com/kenJPG")[GitHub],
+  link("https://linkedin.com/in/kenneth-chen-ko-han")[LinkedIn],
+  "Singapore citizen",
+  "Available May to Aug 2027",
 ).join("  |  "))
-#v(-0.2em)
-#text(size: 8pt)[Singapore citizen  |  Available for internships May to Aug 2027]
 
 // ---------- education ----------
 #section("Education", first: true)
