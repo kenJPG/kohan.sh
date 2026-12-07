@@ -5,8 +5,12 @@ name: Build resume PDF
 # where Vite copies them verbatim into dist/ and Cloudflare serves them as
 # ordinary static assets. Nothing in the site build depends on Typst.
 #
-# Only resume/** triggers this, and it only ever writes public/*.pdf, so the
-# bot's own commit cannot retrigger the workflow.
+# It also rebuilds the private /generate copy (public/generate/resume.enc.json):
+# the GATED_RESUME_KEY secret holds the key file that scripts/encrypt-resume.mjs
+# saves locally (derived AES key, salt and phone), so no password is needed.
+#
+# Only resume/** triggers this, and its own commit is marked [skip ci], so the
+# bot's commit cannot retrigger the workflow.
 
 on:
   push:
@@ -14,11 +18,13 @@ on:
     paths:
       - "resume/**"
       - "scripts/check-resume.mjs"
+      - "scripts/encrypt-resume.mjs"
       - ".github/workflows/resume.yml"
   pull_request:
     paths:
       - "resume/**"
       - "scripts/check-resume.mjs"
+      - "scripts/encrypt-resume.mjs"
       - ".github/workflows/resume.yml"
   workflow_dispatch:
 
@@ -54,6 +60,26 @@ jobs:
       - name: Verify both are single-page PDFs
         run: node scripts/check-resume.mjs
 
+      # Pull requests never see the secret and never get the gated copy.
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'pull_request'
+        with:
+          node-version: 22
+
+      - name: Re-encrypt gated resume for /generate
+        if: github.event_name != 'pull_request'
+        env:
+          GATED_RESUME_KEY: ${{ secrets.GATED_RESUME_KEY }}
+        run: |
+          if [ -z "$GATED_RESUME_KEY" ]; then
+            echo "GATED_RESUME_KEY secret not set; skipping the gated copy."
+            exit 0
+          fi
+          export GATED_KEY_FILE="$RUNNER_TEMP/gated-resume.json"
+          printf '%s' "$GATED_RESUME_KEY" > "$GATED_KEY_FILE"
+          node scripts/encrypt-resume.mjs
+          rm -f "$GATED_KEY_FILE"
+
       - name: Upload for inspection
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +98,6 @@ jobs:
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/kenneth-chen-ko-han-resume.pdf public/kenneth-chen-ko-han-resume-letter.pdf
-          git commit -m "chore(resume): rebuild PDFs [skip ci]"
+          git add public/kenneth-chen-ko-han-resume.pdf public/kenneth-chen-ko-han-resume-letter.pdf public/generate/resume.enc.json
+          git commit -m "chore(resume): rebuild PDFs and gated copy [skip ci]"
           git push
