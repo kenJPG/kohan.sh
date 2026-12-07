@@ -2,18 +2,26 @@
 // real phone number, then encrypts the resulting PDF so the static site ships
 // only ciphertext. The page decrypts it in the browser and shows the PDF.
 //
-//   CONTACT_PHONE="+65 ..." PASSWORD="..." node scripts/encrypt-resume.mjs
+//   First time, or to change the password:
+//     CONTACT_PHONE="+65 ..." PASSWORD="..." node scripts/encrypt-resume.mjs
+//   Every time after that:
+//     pnpm resume:gated        (no password or phone needed)
 //
 // Output: public/generate/resume.enc.json  (ciphertext of the PDF bytes)
 //
-// The passphrase is a KEY, not a memorable password. It defaults to a random
-// high-entropy string, printed on completion. The plaintext PDF is written to
-// a temp file only, then deleted - nothing readable is left behind.
+// Given PASSWORD, the script derives the AES key with PBKDF2 once and saves the
+// derived key, its salt and the phone number to a local key file OUTSIDE the
+// repo (~/.config/kohan/gated-resume.json, or $GATED_KEY_FILE). Later runs reuse
+// that key and salt, so the same /generate password keeps working and the
+// password itself is never needed again. The key file decrypts the gated resume:
+// never commit or share it. With no PASSWORD and no key file, a random
+// passphrase is generated and printed. The plaintext PDF is written to a temp
+// file only, then deleted.
 
 import { execFileSync } from "child_process";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "fs";
-import { resolve, join } from "path";
-import { tmpdir } from "os";
+import { resolve, join, dirname } from "path";
+import { tmpdir, homedir } from "os";
 import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes, timingSafeEqual } from "crypto";
 
 const ITERATIONS = 600_000; // OWASP 2023 floor for PBKDF2-HMAC-SHA256
@@ -26,8 +34,11 @@ const RESUME_TYP = join(ROOT, "resume", "resume.typ");
 const OUT_DIR = join(ROOT, "public", "generate");
 const OUT = join(OUT_DIR, "resume.enc.json");
 const TMP_PDF = join(tmpdir(), `gated-resume-${process.pid}.pdf`);
+const KEY_FILE = process.env.GATED_KEY_FILE || join(homedir(), ".config", "kohan", "gated-resume.json");
 
-const phone = (process.env.CONTACT_PHONE || "").trim();
+const saved = existsSync(KEY_FILE) ? JSON.parse(readFileSync(KEY_FILE, "utf8")) : null;
+
+const phone = (process.env.CONTACT_PHONE || saved?.phone || "").trim();
 if (!phone) {
   console.error("  ✗ Set CONTACT_PHONE so the gated PDF carries the real number:");
   console.error('     CONTACT_PHONE="+65 ..." PASSWORD="..." node scripts/encrypt-resume.mjs');
@@ -51,7 +62,8 @@ if (!pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
   process.exit(1);
 }
 
-// 2. Encrypt the PDF bytes with a passphrase-derived key (AES-256-GCM).
+// 2. Get the AES key: derive it from PASSWORD, reuse the saved key, or (first
+//    run with neither) derive it from a fresh random passphrase.
 const b62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const randomPassphrase = (n = 24) => {
   const bytes = randomBytes(n);
@@ -60,12 +72,45 @@ const randomPassphrase = (n = 24) => {
   return out;
 };
 
-const password = process.env.PASSWORD || randomPassphrase();
-const usesGenerated = !process.env.PASSWORD;
-const salt = randomBytes(SALT_BYTES);
-const nonce = randomBytes(NONCE_BYTES);
-const key = pbkdf2Sync(password, salt, ITERATIONS, KEY_BYTES, "sha256");
+let salt;
+let key;
+let generatedPassword = null;
+if (process.env.PASSWORD || !saved) {
+  const password = process.env.PASSWORD || (generatedPassword = randomPassphrase());
+  salt = randomBytes(SALT_BYTES);
+  key = pbkdf2Sync(password, salt, ITERATIONS, KEY_BYTES, "sha256");
+} else {
+  if (saved.iterations !== ITERATIONS || saved.keyBytes !== KEY_BYTES) {
+    console.error(`  ✗ ${KEY_FILE} uses different KDF settings; re-run once with PASSWORD=...`);
+    process.exit(1);
+  }
+  salt = Buffer.from(saved.salt, "base64");
+  key = Buffer.from(saved.key, "base64");
+}
 
+// Save (or refresh) the local key file so later runs need no password or phone.
+mkdirSync(dirname(KEY_FILE), { recursive: true });
+writeFileSync(
+  KEY_FILE,
+  JSON.stringify(
+    {
+      note: "Derived key for kohan.sh/generate. It decrypts the gated resume: never commit or share.",
+      kdf: "PBKDF2",
+      hash: "SHA-256",
+      iterations: ITERATIONS,
+      keyBytes: KEY_BYTES,
+      salt: salt.toString("base64"),
+      key: key.toString("base64"),
+      phone,
+    },
+    null,
+    2,
+  ) + "\n",
+  { mode: 0o600 },
+);
+
+// 3. Encrypt the PDF bytes (AES-256-GCM, fresh random nonce every run).
+const nonce = randomBytes(NONCE_BYTES);
 const cipher = createCipheriv("aes-256-gcm", key, nonce);
 const ct = Buffer.concat([cipher.update(pdf), cipher.final()]);
 const tag = cipher.getAuthTag();
@@ -87,9 +132,8 @@ const blob = {
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT, JSON.stringify(blob, null, 2) + "\n");
 
-// 3. Round-trip: decrypt and compare to the source PDF before shipping.
-const reKey = pbkdf2Sync(password, Buffer.from(blob.salt, "base64"), ITERATIONS, KEY_BYTES, "sha256");
-const decipher = createDecipheriv("aes-256-gcm", reKey, Buffer.from(blob.nonce, "base64"));
+// 4. Round-trip: decrypt and compare to the source PDF before shipping.
+const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(blob.nonce, "base64"));
 decipher.setAuthTag(Buffer.from(blob.tag, "base64"));
 const back = Buffer.concat([decipher.update(Buffer.from(blob.ciphertext, "base64")), decipher.final()]);
 if (!timingSafeEqual(back, pdf)) {
@@ -102,7 +146,8 @@ rmSync(join(OUT_DIR, "contact.enc.json"), { force: true });
 
 console.log("\n  ✓ Encrypted resume PDF -> public/generate/resume.enc.json");
 console.log(`      ${(pdf.length / 1024).toFixed(1)} KB PDF, ${blob.kdf}-${blob.hash} ${ITERATIONS.toLocaleString()} iters, ${blob.cipher}`);
-if (usesGenerated) {
-  console.log("\n  KEY (save this - it is the passphrase; re-run with PASSWORD=... to change it):");
-  console.log(`    ${password}`);
+console.log(`      key file: ${KEY_FILE}`);
+if (generatedPassword) {
+  console.log("\n  PASSWORD for /generate (save this; re-run with PASSWORD=... to change it):");
+  console.log(`    ${generatedPassword}`);
 }
