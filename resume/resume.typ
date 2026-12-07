@@ -81,7 +81,7 @@
 #entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], [Resumify (AI resume non-profit, #link("https://resumify.org")[resumify.org])], "Singapore", stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
   - Delivered AI resume services to *600+ users*, built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
   - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
-  - Built the LLM-agent platform end to end; featured in The Business Times and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
+  - Built the LLM-agent platform end to end; featured in #link("https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112")[The Business Times] and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
 ]
 
 #entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore", stack: "Speech recognition, speaker diarisation, LLM serving, PyTorch, edge deployment")[
