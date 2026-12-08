@@ -91,6 +91,7 @@
   - Delivered AI resume services to *600+ users*, built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
   - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
   - Built the LLM-agent platform end to end; featured in #link("https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112")[The Business Times] and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
+  - Collaborated with SPD (Society for the Physically Disabled); hosted a session training career facilitators to use the platform.
 ]
 
 #entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore", stack: "Speech recognition, speaker diarisation, LLM serving, PyTorch, edge deployment")[
@@ -106,7 +107,7 @@
 ]
 
 #entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore", stack: "Computer vision, zero-shot learning, AWS (EKS, SageMaker), explainable AI")[
-  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App with zero-shot ensembles.
+  - Led AI engineering of a computer vision pipeline classifying *thousands of daily municipal reports* for MSO's OneService App.
   - Secured *executive-board funding* for NParks animal welfare detection using OWLv2 and Bayesian optimisation.
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
   - Prototyped an explainability method for object detection using SegGPT and SAM.
@@ -117,7 +118,7 @@
 
 #row([*LLM Agent Controlling Minecraft* (independent research project) #h(0.3em)|#h(0.3em) #emph[Node.js, Java (Fabric), SQLite, OpenRouter]], [2026])
 - Researching how far better planning and execution code, not a bigger model, can take a low-cost LLM (DeepSeek V4.1 Flash).
-- Built the agent to carry out plain-language requests like "get six hay bales": it gathers resources, crafts tools, smelts, navigates terrain and hands items over.
+- Carries out plain-language requests like "get six hay bales": gathers resources, crafts tools, smelts, navigates terrain and hands items over.
 - Designed a harness where the model plans actions, code executes each step and checks completion against live game state.
 #v(gap * 0.4)
 
@@ -137,13 +138,15 @@
 })
 
 // ---------- awards ----------
-#section("Awards")
+#section("Awards and Leadership")
 
 #block(below: 0.9em, {
   set block(spacing: 0.5em)
   row[*USA Computing Olympiad*: Gold Division][2025]
   row[*DSTA BrainHack CODE_EXP*: finalist; built a "pocket data scientist" advising hawkers on sales and demand trends][2024]
   row[*TCS CodeVita S10*: 8th of 100,000+ students globally; Grand Finalist in Hyderabad][2023]
+  row[*Founder, SP Competitive Programming Interest Group*: grew a 150+ member community; ran 3 workshops and 3 contests][2022]
+  row[*Vice President, SP AI Club*: organised a hackathon across all 5 polytechnics, sponsored by Google and AI Singapore][2022]
 })
 
 // ---------- skills ----------
