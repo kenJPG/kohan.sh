@@ -16,12 +16,12 @@ import { multiply, perspective, rotateY, scale, transform, translation, view, ty
 
 const VERT = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec2 t; layout(location=2) in float row; layout(location=3) in float light;
-uniform mat4 vp, model; uniform float frame; out vec3 uv; out float l; out vec3 world;
+uniform mat4 vp, model; uniform float frame; centroid out vec3 uv; out float l; out vec3 world;
 void main(){ vec4 q = model * vec4(p,1.); world = q.xyz; gl_Position = vp * q; uv = vec3(t,row+frame); l = light; }`;
 const FRAG = `#version 300 es
 precision highp float; precision mediump sampler2DArray;
 uniform sampler2DArray tex; uniform float alpha; uniform bool plain;
-in vec3 uv; in float l; in vec3 world; out vec4 o;
+centroid in vec3 uv; in float l; in vec3 world; out vec4 o;
 ${SUNLIGHT}
 void main(){
   vec4 c = texture(tex, uv); if(c.a<.4) discard;
@@ -36,7 +36,7 @@ void main(){
 }`;
 const DEPTH_FRAG = `#version 300 es
 precision mediump float; precision mediump sampler2DArray;
-uniform sampler2DArray tex; in vec3 uv; void main(){ if(texture(tex, uv).a<.4) discard; }`;
+uniform sampler2DArray tex; centroid in vec3 uv; void main(){ if(texture(tex, uv).a<.4) discard; }`;
 const LINE_VERT = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 c; uniform mat4 vp; out vec3 color; void main(){ gl_Position = vp * vec4(p,1.); color = c; }`;
 const LINE_FRAG = `#version 300 es
@@ -105,10 +105,19 @@ const FRAME_SECONDS = 0.1, FRAME_COUNT = 16;
 const PRINT = 128;
 /**
  * Pixels per CSS pixel to draw at, and frames between shadow updates. Starts at
- * the best and steps down for good whenever a device cannot keep up.
+ * the best and steps down when a device cannot keep up and drawing less helps.
  */
-const QUALITY = [{ ratio: 2, shadows: 1 }, { ratio: 1.5, shadows: 1 }, { ratio: 1.25, shadows: 2 }, { ratio: 1, shadows: 3 }];
-const SLOW_MS = 24, JUDGED_FRAMES = 45;
+const QUALITY = [{ ratio: 3, shadows: 1 }, { ratio: 2, shadows: 1 }, { ratio: 1.5, shadows: 2 }, { ratio: 1.25, shadows: 2 }, { ratio: 1, shadows: 3 }];
+const SLOW_MS = 24, JUDGED_FRAMES = 45, TRIAL_FRAMES = 18, SETTLING_FRAMES = 3;
+/** The most pixels to smooth the edges of. Every phone is under it; big sharp screens can do without. */
+const SMOOTHED_PIXELS = 4.5e6;
+
+/** The steps that make a difference on this screen, and never so few pixels that it looks blocky. */
+function qualitySteps(): typeof QUALITY {
+  const density = window.devicePixelRatio || 1, least = Math.min(1.5, density / 2);
+  const drawn = ({ ratio, shadows }: (typeof QUALITY)[number]) => `${Math.min(density, ratio)} ${shadows}`;
+  return QUALITY.filter((step, i) => step.ratio >= least && QUALITY.findIndex((other) => drawn(other) === drawn(step)) === i);
+}
 /** On screens faster than 100 Hz, every other frame is plenty and easier on the battery. */
 const LEAST_MS = 9.5;
 /** Script time a frame may spend on blocks that changed; the rest wait for the next one. */
@@ -127,8 +136,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /** Starts the world, or resolves to null where WebGL 2 is missing. */
 export async function createWorld(options: WorldOptions): Promise<World | null> {
-  // At two pixels to one, edges are already fine enough without smoothing.
-  const gl = options.canvas.getContext('webgl2', { antialias: window.devicePixelRatio < 2, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  const density = Math.min(window.devicePixelRatio || 1, QUALITY[0].ratio);
+  const antialias = density < 2 || window.innerWidth * window.innerHeight * density ** 2 < SMOOTHED_PIXELS;
+  const gl = options.canvas.getContext('webgl2', { antialias, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
   const [tiles, sheet] = await Promise.all([loadImage('/textures/world.png'), loadImage('/textures/entities.png')]);
   return new World(gl, options, tiles, sheet);
@@ -181,7 +191,12 @@ export class World {
   private vp: Mat4 = new Float32Array(16);
   private eye: Vec3 = [0, 0, 0];
 
+  private steps = qualitySteps();
   private quality = 0;
+  /** Frames slower than this are worth doing something about. */
+  private limit = SLOW_MS;
+  /** Drawing as little as allowed for a moment, to see whether that is any faster. */
+  private trial: { from: number; pace: number } | null = null;
   private judged = { frames: 0, ms: 0 };
   private frames = 0;
   /** What a still frame was drawn from, to tell when it needs drawing again. */
@@ -381,16 +396,33 @@ export class World {
     this.raf = requestAnimationFrame(loop);
   }
 
-  /** Drops the quality a notch if the last stretch of frames came too slowly. */
+  /**
+   * Drops the quality a notch if frames come too slowly, but only where that
+   * helps. A phone saving its battery shows 30 frames a second however little
+   * there is to draw, and should keep its sharp picture.
+   */
   private judge(ms: number): void {
     const { judged } = this;
     // Long gaps are the page loading or the tab waking up, not the drawing.
-    if (this.frames < 20 || ms > 250 || this.quality === QUALITY.length - 1) return;
+    if (this.frames < 20 || ms > 250) return;
     judged.frames += 1;
+    // The first few after a change of size are slow for that reason alone.
+    if (judged.frames <= SETTLING_FRAMES) return;
     judged.ms += ms;
-    if (judged.frames < JUDGED_FRAMES) return;
-    if (judged.ms / judged.frames > SLOW_MS) this.quality += 1;
+    const counted = judged.frames - SETTLING_FRAMES;
+    if (counted < (this.trial ? TRIAL_FRAMES : JUDGED_FRAMES)) return;
+    const pace = judged.ms / counted, last = this.steps.length - 1;
     this.judged = { frames: 0, ms: 0 };
+    if (this.trial) {
+      const { from, pace: before } = this.trial;
+      const helped = pace < before * 0.85;
+      this.quality = helped ? from + 1 : from;
+      if (!helped) this.limit = before * 1.25;
+      this.trial = null;
+    } else if (pace > this.limit && this.quality < last) {
+      this.trial = { from: this.quality, pace };
+      this.quality = last;
+    }
   }
 
   stop(): void {
@@ -794,7 +826,7 @@ export class World {
   private render(): void {
     const { gl } = this;
     const { canvas } = this.o;
-    const ratio = Math.min(window.devicePixelRatio || 1, QUALITY[this.quality].ratio);
+    const ratio = Math.min(window.devicePixelRatio || 1, this.steps[this.quality].ratio);
     const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
@@ -811,7 +843,7 @@ export class World {
       this.stillOf = now;
     }
     this.entities.pose(this.mobs, this.exposure ? () => true : (x, y, z) => this.sees(this.vp, x - 2, y - 2, z - 2, x + 2, y + 2, z + 2));
-    if (this.frames % QUALITY[this.quality].shadows === 0 || this.exposure) { this.shadowSun = this.sun; this.drawShadows(); }
+    if (this.frames % this.steps[this.quality].shadows === 0 || this.exposure) { this.shadowSun = this.sun; this.drawShadows(); }
     this.sun = this.shadowSun;
     this.frames += 1;
     if (this.exposure) this.develop();

@@ -237,7 +237,7 @@ layout(location=0) in vec3 p; layout(location=1) in vec3 n;
 layout(location=2) in vec3 across; layout(location=3) in vec3 mirrored; layout(location=4) in vec3 down;
 layout(location=5) in vec4 r0; layout(location=6) in vec4 r1; layout(location=7) in vec4 r2;
 layout(location=8) in vec4 size; layout(location=9) in vec3 at;
-uniform mat4 vp; out vec2 uv; out float light; out vec3 world; out vec3 normal;
+uniform mat4 vp; centroid out vec2 uv; out float light; out vec3 world; out vec3 normal;
 void main(){
   vec4 q = vec4(p * (size.xyz * .5 + size.w), 1.);
   world = vec3(dot(r0, q), dot(r1, q), dot(r2, q)); gl_Position = vp * vec4(world, 1.);
@@ -246,11 +246,11 @@ void main(){
   uv = (at.xy + vec2(dot(at.z > .5 ? mirrored : across, size.xyz), dot(down, size.xyz))) / vec2(${WIDTH}., ${SHEET * SHEET_ROWS}.);
 }`;
 const FRAG = `#version 300 es
-precision highp float; uniform sampler2D tex; in vec2 uv; in float light; in vec3 world; in vec3 normal; out vec4 o;
+precision highp float; uniform sampler2D tex; centroid in vec2 uv; in float light; in vec3 world; in vec3 normal; out vec4 o;
 ${SUNLIGHT}
 void main(){ vec4 c = texture(tex, uv); if(c.a<.5) discard; o = vec4(lit(c.rgb*light, sunlight(world, normalize(normal))), 1.); }`;
 const DEPTH_FRAG = `#version 300 es
-precision mediump float; uniform sampler2D tex; in vec2 uv; void main(){ if(texture(tex, uv).a<.5) discard; }`;
+precision mediump float; uniform sampler2D tex; centroid in vec2 uv; void main(){ if(texture(tex, uv).a<.5) discard; }`;
 
 /** Rows of the matrix, size and grow, then u, v and whether it is mirrored. */
 const PER_BOX = 19;
