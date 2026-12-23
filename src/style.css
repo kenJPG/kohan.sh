@@ -1,499 +1,499 @@
+/* Two voices. Schibsted Grotesk is Kenneth talking: headlines, body, buttons.
+   Jersey 15 is the game talking: his name, the name tags, the way onward, "Say hi".
+   Anything longer than a few words is never set in pixels. */
 @font-face {
-  font-family: "Geist";
-  src: url("/fonts/geist-variable.woff2") format("woff2");
-  font-weight: 100 700;
-  font-style: normal;
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jersey 15";
+  src: url("/fonts/jersey-15.woff2") format("woff2");
   font-display: swap;
 }
 
 :root {
-  --paper: #ffffff;
-  --ink: #171717;
-  --muted: #6b6b6b;
-  --rule: #e8e8e6;
-  --surface: #f2f2f0;
+  --sky-top: #548ee5; /* deep enough behind the name for white letters to hold */
+  --sky-name: #5c95e9;
+  --sky-mid: #a6cbf8;
+  --sky-low: #e4edf6;
+  --ink: #0f1c35;
+  --title-shadow: #203b60;
 
-  --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display",
-          "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --paper: #fffaee; /* the book's own page colour, and brown inks to go on it */
+  --quill: #2a1a10;
+  --quill-soft: #46342a;
+  --quill-quiet: #6b5443;
+  --paper-hair: #e2d2ae;
 
-  --t--2: 0.8125rem;
-  --t--1: 0.9375rem;
-  --t-0: 1.0625rem;
-  --t-1: 1.3125rem;
-  --t-2: clamp(1.35rem, 1.1rem + 1.2vw, 1.6875rem);
-  --t-3: clamp(1.6rem, 1.2rem + 2vw, 2.125rem);
-  --t-4: clamp(2.375rem, 1.5rem + 3vw, 3.5rem);
-  --t-5: clamp(2.75rem, 1.5rem + 4.5vw, 5rem);
+  --rock: #17171b;
+  --rock-hair: #35353c;
+  --chalk: #f4f3f0;
+  --chalk-quiet: #aeadb3;
 
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-5: 1.5rem;
-  --s-6: 2rem;
-  --s-7: 3rem;
-  --s-8: 4.5rem;
+  --signal: #ffe45c; /* arrows and focus: things that light up */
 
-  --measure: 66ch;
-  --rail: 7.5rem;
-
-  /* Shape system. Containers: 8px. Controls: 6px. */
-  --radius-container: 0.5rem;
-  --radius-control: 0.375rem;
+  --sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --pixel: "Jersey 15", ui-monospace, Consolas, monospace;
+  --edge: max(clamp(1.25rem, 6.4vw, 7rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --tile: 40px;
+  --peek: 3.25rem; /* how much of the ground shows at the end of the tour */
+  --name-ends: 25%; /* how far down the screen the big name reaches */
 }
+@media (min-width: 700px) { :root { --tile: 48px; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { :root { --name-ends: 39%; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-
 * { margin: 0; }
-
-html {
-  -webkit-text-size-adjust: 100%;
-  color-scheme: light;
-}
-
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--rock); }
 body {
-  background: var(--paper);
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: var(--t-0);
-  line-height: 1.6;
-  font-synthesis-weight: none;
+  font: 400 1.0625rem/1.55 var(--sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
+img, canvas { display: block; }
+img { max-width: 100%; }
+ul, dl, dd { list-style: none; padding: 0; margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+[hidden] { display: none !important; }
 
-img { max-width: 100%; display: block; }
-ul { list-style: none; padding: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 120ms; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ground :focus-visible { outline-color: var(--signal); }
+[tabindex="-1"]:focus { outline: 0; }
+::selection { background: var(--signal); color: #000; }
 
-/* ── Focus ───────────────────────────────────────────────────────────── */
-/* One rule, applied globally, so a new interactive element cannot ship
-   without a visible focus ring. */
+.skip { position: absolute; left: 1rem; top: -6rem; z-index: 20; padding: 0.5rem 1rem; background: var(--ink); color: #fff; }
+.skip:focus { top: 1rem; }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
+/* ── The journey: words scroll, the island stays ───────────────────────── */
 
-.skip {
-  position: absolute;
-  left: var(--s-4);
-  top: calc(-1 * var(--s-8));
-  z-index: 10;
-  padding: var(--s-2) var(--s-4);
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: var(--radius-control);
-  text-decoration: none;
-  transition: top 120ms ease;
-}
+.journey { display: grid; position: relative; }
+.track, .stage { grid-area: 1 / 1; min-width: 0; }
 
-.skip:focus { top: var(--s-4); }
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
+.stage {
+  position: sticky; top: 0; align-self: start;
+  /* As tall as the screen gets once a phone's address bar has slid away, so nothing shows beneath. */
+  height: 100vh; height: 100lvh; min-height: 34rem;
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  background: linear-gradient(var(--sky-top), var(--sky-name) var(--name-ends), var(--sky-mid) calc(var(--name-ends) + 28%), var(--sky-low));
+}
+.stage__world {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: pan-y; /* sideways drags turn the island, vertical ones scroll */
+  opacity: 0;
+}
+.has-world .stage__world { opacity: 1; transition: opacity 500ms; }
+
+/* Lets every click that is not on words reach the island underneath. */
+.track { position: relative; z-index: 2; pointer-events: none; }
+.track :is(a, p, h1, h2, .book, .brk) { pointer-events: auto; }
+
+.no-world .nametags, .no-world .writing, .no-world .stage__world { display: none; }
+.no-world .stage::before {
+  content: ""; position: absolute; right: 1.5vw; top: 50%; width: min(60vw, 64rem); aspect-ratio: 1500 / 1277; translate: 0 -50%;
+  background: url("/island.webp") center / contain no-repeat;
 }
 
-::selection { background: var(--ink); color: var(--paper); }
+/* ── Opening ───────────────────────────────────────────────────────────── */
 
-.page {
-  max-width: 76rem;
-  margin-inline: auto;
-  padding: 0 var(--s-5) var(--s-8);
-}
+.hero { position: relative; height: 100svh; min-height: 34rem; padding-inline: var(--edge); }
+.menu { position: absolute; top: 1.5rem; left: var(--edge); display: flex; gap: 1.75rem; font-weight: 500; }
+.menu a { text-decoration: none; padding-block: 0.3rem; }
+.menu a:hover { text-decoration: underline; }
 
-main {
-  max-width: 46rem;
-  margin-inline: auto;
-  width: 100%;
-}
+.hero__text { position: absolute; left: var(--edge); top: 50%; translate: 0 -52%; max-width: 30rem; }
+.hero__text > * { width: fit-content; }
+.hero__title { position: relative; }
+/* White with a hard shadow, one font pixel down and across: how the game draws text. */
+.hero__name { font: 400 clamp(5.25rem, min(10.4vw, 17vh), 10.5rem)/0.72 var(--pixel); max-width: 4em; margin-left: -0.02em; color: #fff; text-shadow: 0.045em 0.045em 0 var(--title-shadow); }
 
-/* flex-start, not center: the content is positioned from the top by
-   padding-top, and the block is pinned to the bottom by its own margin-top:
-   auto. Centring on top of that fought both. */
-.hero {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: center;
-  gap: var(--s-4);
-  padding-top: clamp(2rem, 8vh, 6rem);
-}
-
-/* 20vh of headroom only once the viewport is tall enough to pay for it. The
-   budget is padding-top + photo (22vh) + ~330px of type and gaps + block
-   (15vh) + its tail; at 720px tall a 20vh top would push the block ~46px past
-   the fold. Above ~900px there is room. */
-@media (min-height: 56rem) {
-  .hero { padding-top: 20vh; }
-}
-
-/* Fixed gaps do not shrink with the viewport, so on a short screen the
-   vh-sized photo and block can still push past the fold. */
-@media (max-height: 44rem) {
-  .hero { gap: var(--s-3); }
-}
-
-.hero__title {
-  position: relative;
-}
-
-.hero__name {
-  font-size: var(--t-5);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
-/* Texturing only inside @supports: the technique needs transparent text, and
-   without background-clip the word would render invisible rather than merely
-   unstyled. Outside it, "Hi" is plain ink and nothing is lost.
-
-   Two stacked layers, both clipped to the glyphs - the break overlay on top,
-   the block texture beneath - sized to cover the word exactly once rather
-   than tiling, so "Hi" reads as a single block. multiply is how the game
-   composites destroy_stage over a block: the frames are near-transparent
-   white with opaque grey cracks, so multiply darkens through the texture
-   instead of pasting flat grey over it.
-
-   JS swaps --tex and --crack; the CSS never needs to know which exist. */
+/* "Hi" is painted with one 16x16 block. `cover` keeps its pixels square;
+   multiply is how the game lays the break frames over a block. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .brk[data-textures] {
-    background-image: var(--crack, none), var(--tex, none);
-    /* cover, not 100% 100%: the word's box is ~0.7 aspect, so stretching a
-       16x16 tile to fill it would make every texel a 1.4:1 rectangle. cover
-       scales uniformly and crops the sides instead, keeping pixels square -
-       which is the whole point of using the real texture. */
+    background: var(--crack, none), var(--tex, none);
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
     background-blend-mode: multiply, normal;
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
     -webkit-text-fill-color: transparent;
-    /* Keeps the 16px source hard-edged rather than smoothed when scaled up. */
+    /* A text shadow would show through the clear letters, so this one is a filter. */
+    text-shadow: none;
+    filter: brightness(1.14) drop-shadow(0.045em 0.045em 0 var(--title-shadow));
     image-rendering: pixelated;
+    cursor: pointer;
+    user-select: none;
   }
 }
+.shard { position: absolute; top: 0; left: 0; z-index: 4; width: 7px; height: 7px; pointer-events: none; }
 
-/* Break particles: spawned by JS, positioned over the heading, animated with
-   the Web Animations API so there is no keyframe per particle. */
-.shard {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  pointer-events: none;
-  will-change: transform, opacity;
+.hero__opener { margin-top: clamp(1.75rem, 4.2vh, 2.75rem); max-width: 25rem; font-size: clamp(1.25rem, 1.7vw, 1.625rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; }
+.hero__intro { margin-top: 0.7rem; max-width: 25.5rem; font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.5; }
+.hero__now { margin-top: 0.7rem; max-width: 25.5rem; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.hero__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-top: 1.25rem; }
+
+/* The way onward: a few words and an arrow drawn the way the game draws its icons. */
+.cue {
+  position: absolute; left: 50%; bottom: 1.5rem; translate: -50%;
+  display: grid; justify-items: center; gap: 0.35rem; padding: 0.3rem 1rem;
+  font: 400 1.75rem/1 var(--pixel); text-decoration: none; white-space: nowrap;
 }
-
-.hero__role {
-  color: var(--muted);
-  font-size: var(--t-1);
+.cue::after {
+  content: ""; width: 44px; height: 44px; background: url("/arrow-down.svg") center / contain no-repeat;
+  animation: hop 1.2s steps(1) infinite;
 }
+.cue:hover::after { animation-play-state: paused; translate: 0 4px; }
+/* One of its pixels at a time. */
+@keyframes hop { 0%, 100% { translate: 0 0; } 25% { translate: 0 4px; } 50% { translate: 0 8px; } 75% { translate: 0 4px; } }
 
-.hero__bio {
-  max-width: 38rem;
-  color: var(--muted);
-}
-
-.hero__photos {
-  display: flex;
-  justify-content: center;
-}
-
-/* Sized from the height, because the height is what has to be budgeted against
-   the 100dvh hero - width follows from the 4:5 ratio. The rem bounds keep it
-   sane on very short and very tall viewports; without them a 22vh photo is a
-   thumbnail on a laptop and a poster on a 4K display.
-
-   width: auto and height being explicitly set both matter: the markup carries
-   width/height attributes, which become presentational hints that any author
-   rule beats. Leaving one axis unset lets the raw attribute through, which is
-   what previously pinned this to 600px and blew the hero past the fold.
-
-   The mask fades the photo into the page instead of ending it on a hard edge.
-   Border and shadow are gone - an outline that dissolves halfway down reads as
-   a rendering bug, and box-shadow is drawn from the masked shape, so it would
-   fade out unevenly too. */
-.hero__photos img {
-  width: auto;
-  height: clamp(8rem, 22vh, 15rem);
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: var(--radius-container);
-  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero__photos img:hover {
-  transform: translateY(-0.35rem);
-}
-
-/* margin-top: auto pins the block to the bottom of the 100dvh hero, so it is
-   the last thing above the fold on load and reads as a floor for the type. */
-.hero__block {
-  margin-top: auto;
-  padding-bottom: clamp(1rem, 3.5vh, 3rem);
-}
-
-.hero__block picture { display: block; }
-
-/* Driven from height so it can be budgeted against the hero. image-rendering
-   keeps the nearest-neighbour upscale of the 16x16 gif hard-edged rather than
-   smoothing it into mush. The animation is baked into the file, not CSS -
-   see the <picture> in generate.mjs for the reduced-motion path. */
-.block {
-  display: block;
-  width: auto;
-  height: clamp(4rem, 15vh, 10rem);
-  image-rendering: pixelated;
-}
-
-/* ── Actions ─────────────────────────────────────────────────────────── */
-/* The resume link opens the PDF in a new tab; the browser's own viewer
-   renders it. It reads as a quiet text link like the rest of the row -
-   the page leads with type, not with a filled control. */
-
-/* One gap value, not two: a wider column gap made "Resume" look detached from
-   the rest of the row rather than like the first item in it. */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-4);
-  margin-top: var(--s-2);
-}
-
-/* Same ink as .link - it sits in a row of links, so weighting it darker read
-   as an inconsistency rather than as emphasis. */
+/* A block seen from the front: flat face, darker underside. */
 .button {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--s-2);
-  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-  padding-bottom: 1px;
-  transition: border-color 140ms ease, color 140ms ease;
+  --face: var(--ink); --under: #050a16;
+  padding: 0.72rem 1.4rem 0.95rem;
+  background: var(--face); color: #fff;
+  box-shadow: inset 0 -5px 0 var(--under);
+  font-weight: 600; line-height: 1.3; text-decoration: none;
+  transition: background-color 120ms;
+}
+.button:hover { --face: #24365e; }
+.button:active { translate: 0 2px; box-shadow: inset 0 -3px 0 var(--under); }
+.button--quiet { --face: #fff; --under: #c3d2e6; color: var(--ink); }
+.button--quiet:hover { --face: #eef4fc; }
+
+/* ── The book ──────────────────────────────────────────────────────────── */
+
+/* It stays put while the page scrolls, and each step scrolled past turns a leaf. */
+.tour { --step: 70svh; display: grid; padding-inline: var(--edge); }
+.book, .steps { grid-area: 1 / 1; }
+.step { height: var(--step); }
+/* Room to keep the book in place for the whole of its last page. */
+.steps { padding-bottom: calc(100svh - var(--step)); }
+
+/* The leather, the stitching and the page edges are the game's own texture, kept on
+   its pixel grid; the paper between them is flat so the words have nothing to compete with. */
+.book {
+  --px: 3px; --tall: min(41rem, calc(100svh - 1.5rem)); --pad: 0.8rem 0.35rem;
+  position: sticky; top: calc(50svh - var(--tall) / 2); align-self: start; z-index: 1;
+  display: flex; flex-direction: column;
+  width: min(100%, 33rem); min-height: var(--tall);
+  border: solid transparent;
+  border-width: calc(14 * var(--px)) calc(14 * var(--px)) calc(21 * var(--px));
+  border-image: url("/textures/book.png") 14 14 21 / calc(14 * var(--px)) calc(14 * var(--px)) calc(21 * var(--px)) round;
+  image-rendering: pixelated;
+  background: var(--paper) padding-box;
+  color: var(--quill);
+  touch-action: pan-y; /* a sideways swipe turns the page */
+}
+.book :focus-visible { outline-color: var(--quill); }
+.book__leaves { flex: 1; display: grid; perspective: 1500px; }
+
+/* Leaves lie on top of each other and turn over the stitching. One is let go of, not
+   dragged, so the book never rests half open. */
+.leaf {
+  --turn: 640ms;
+  grid-area: 1 / 1; position: relative; z-index: calc(20 - var(--n, 0));
+  padding-left: 0.8rem; padding-right: 0.35rem;
+  background: var(--paper);
+  transform-origin: 0 50%; backface-visibility: hidden;
+  visibility: hidden;
+  transition: transform var(--turn) cubic-bezier(0.42, 0.02, 0.3, 1), visibility 0s var(--turn);
+}
+.leaf.is-open { visibility: visible; transition-delay: 0s; }
+.leaf.is-turned { transform: rotateY(-94deg); }
+/* The light leaves a page as it lifts. */
+.leaf::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgb(70 45 20 / 0.5), rgb(70 45 20 / 0.12) 45%, rgb(70 45 20 / 0.28));
+  transition: opacity var(--turn) ease-out;
+}
+.leaf.is-turned::after { opacity: 1; }
+
+/* Who it was for comes first, and largest after the headline. */
+.org { display: grid; grid-template-columns: auto 1fr; column-gap: 0.85rem; align-items: center; line-height: 1.3; }
+.org__logo { grid-row: span 2; width: 3rem; height: 3rem; object-fit: contain; image-rendering: auto; }
+/* Logos that are words. */
+.org__logo--wide { width: auto; height: 2.75rem; }
+.org__logo--pixel { image-rendering: pixelated; padding: 3px; }
+.org__name { align-self: end; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; }
+.org__role { grid-column: 2; align-self: start; color: var(--quill-quiet); font-size: 0.9375rem; }
+.leaf__title { margin-top: 1.2rem; font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: 1.07; font-weight: 650; letter-spacing: -0.028em; }
+.leaf__text { margin-top: 0.75rem; color: var(--quill-soft); line-height: 1.53; }
+.leaf__title + .leaf__text { margin-top: 1rem; }
+
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 1.1rem; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--paper-hair); font-size: 0.9375rem; line-height: 1.4; }
+.facts dt { color: var(--quill-quiet); }
+.facts dd { font-weight: 600; }
+
+/* The arrows at the foot of the page, which redden under the pointer as they do in the
+   game. They belong to the book, not the leaf, so they stay under the thumb. */
+.turns { display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.9rem; align-items: center; min-height: 2.75rem; margin: 0.6rem 0 -0.75rem; padding: 0 0.35rem 0 0.8rem; }
+.turns__page { color: var(--quill-quiet); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.turn { display: flex; align-items: center; gap: 0.7rem; min-width: 2.75rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+.turn--back { justify-self: start; }
+.turn--next { grid-column: 3; justify-self: end; text-align: right; line-height: 1.2; }
+.turn--next::after, .turn--back::before { content: ""; flex: none; width: calc(18 * var(--px)); height: calc(10 * var(--px)); background: url("/textures/book_next.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+/* The game draws this one almost paper-coloured; darker here, so it can be found. */
+.turn--back::before { background-image: url("/textures/book_back_idle.png"); filter: brightness(0.74) saturate(1.2); }
+.turn--back:is(:hover, :focus-visible)::before { background-image: url("/textures/book_back.png"); filter: none; }
+.turn--next:hover { text-decoration: underline; }
+.turn--next:hover::after { translate: var(--px) 0; }
+
+.chart { margin: 1.2rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--paper-hair); font-size: 0.9375rem; line-height: 1.4; }
+.chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; color: var(--quill-quiet); }
+.chart dl { display: grid; gap: 0.65rem; margin-top: 0.7rem; }
+.chart__row { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; }
+.chart__row--own { font-weight: 600; }
+.chart__bar { grid-column: 1 / -1; height: 10px; width: var(--size); background: #cdb994; }
+.chart__row--own .chart__bar { background: #397c32; }
+
+/* After the last page the camera pulls back, with the grass of the next part already showing below. */
+.finale { position: relative; height: 115svh; }
+.finale .cue { bottom: calc(var(--peek) + 1rem); }
+
+/* The request, as it is typed into the game. */
+.leaf .chat { width: fit-content; margin-top: 1.3rem; padding: 0.35rem 0.8rem 0.5rem; background: #2a2d33; color: #fff; font: 400 1.5rem/1.1 var(--pixel); }
+.chat span { color: #b9bec9; }
+/* On the island Kenneth asks for it himself. */
+.has-world .leaf .chat { display: none; }
+
+/* ── The game's own interface ──────────────────────────────────────────── */
+
+.nametag, .sign, .caption {
+  position: absolute; left: 0; top: 0; visibility: hidden;
+  padding: 0 0.5rem 0.15rem; white-space: nowrap;
+  font: 400 1.5rem/1.2 var(--pixel);
+}
+.nametag { background: rgb(8 12 24 / 0.8); color: #fff; text-decoration: none; }
+.nametag::before { content: ""; position: absolute; inset: -0.5rem 0; }
+.nametag:hover, .nametag:focus-visible { background: #05080f; color: var(--signal); z-index: 1; }
+
+/* Writing in the world: name tags, a line of text over the action, and the
+   scoreboard. The four colours are the game's own chat colours. */
+.writing { pointer-events: none; }
+.sign, .caption { background: rgb(8 12 24 / 0.82); color: #fff; }
+.sign { font-size: clamp(1.25rem, 1.7vw, 1.625rem); padding: 0 0.4rem 0.1rem; }
+.caption { display: grid; justify-items: center; padding: 0.3rem 0.9rem 0.5rem; font-size: clamp(1.5rem, 2.4vw, 2.375rem); line-height: 1.1; }
+.caption span { min-height: 1.15em; }
+.range { white-space: nowrap; }
+.caption, .tally { opacity: 0; transition: opacity 200ms; }
+.is-shown { opacity: 1; }
+[data-tone="yellow"] { color: #ffff55; }
+[data-tone="green"], .is-done { color: #55ff55; }
+[data-tone="red"], .tally__count { color: #ff7070; }
+[data-tone="grey"] { color: #aeb4c0; }
+.tally {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  display: grid; grid-template-columns: 1fr auto; gap: 0 1.4rem;
+  padding: 0.1rem 0.6rem 0.4rem; background: rgb(8 12 24 / 0.8); color: #fff;
+  font: 400 clamp(1.375rem, 1.9vw, 1.75rem)/1.2 var(--pixel);
+}
+.tally__title { grid-column: 1 / -1; text-align: center; }
+.tally span:nth-child(2n + 3) { text-align: right; }
+
+/* Walking is for a mouse and keyboard. */
+.controls { position: absolute; bottom: 1.75rem; right: var(--edge); }
+.controls .button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.is-ending .controls { bottom: calc(var(--peek) + 1.5rem); }
+
+/* The tour hides the name tags; they return when the whole island does. */
+.nametags, .controls { transition: opacity 250ms, visibility 250ms; }
+.journey[data-at]:not([data-at="surface"]):not(.is-walking) :is(.nametags, .controls) { opacity: 0; visibility: hidden; }
+.journey[data-at]:not([data-at="surface"]):not(.is-walking) .nametag { visibility: hidden !important; }
+
+.crosshair, .walk-hint { display: none; }
+.is-walking .track { visibility: hidden; }
+.is-walking .controls { display: none; }
+:root:has(.is-walking) .ground { visibility: hidden; }
+.is-walking .crosshair {
+  display: block; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%;
+  background: linear-gradient(#fff, #fff) center / 100% 3px no-repeat, linear-gradient(#fff, #fff) center / 3px 100% no-repeat;
+  mix-blend-mode: difference; pointer-events: none;
+}
+.is-walking .walk-hint {
+  display: block; position: absolute; left: 50%; bottom: 2rem; translate: -50%;
+  padding: 0.25rem 0.8rem 0.4rem; background: rgb(8 12 24 / 0.72); color: #fff;
+  font: 400 1.5rem/1.2 var(--pixel); text-align: center; width: max-content; max-width: 92vw;
 }
 
-.button:hover { color: var(--ink); border-bottom-color: var(--ink); }
-.button:active { transform: translateY(1px); }
+/* ── Under the ground ──────────────────────────────────────────────────── */
 
-.actions__links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-4);
+.ground { position: relative; margin-top: calc(-1 * var(--peek)); z-index: 3; background: var(--rock); color: var(--chalk); overflow: clip; }
+.band { image-rendering: pixelated; max-width: none; }
+.ground__body { max-width: 78rem; margin-inline: auto; padding: clamp(3rem, 7vw, 5.5rem) var(--edge) clamp(3rem, 6vw, 5rem); }
+
+.group { display: grid; gap: 1rem 3rem; }
+.group + .group { margin-top: 3.5rem; }
+.group__title { font-size: 1.0625rem; font-weight: 500; color: var(--chalk-quiet); }
+.row { display: grid; gap: 0.15rem 1.5rem; padding-block: 1.15rem; border-top: 1px solid var(--rock-hair); }
+.group li:last-child { border-bottom: 1px solid var(--rock-hair); }
+.row__title { font-size: 1.1875rem; line-height: 1.35; font-weight: 600; }
+.row__detail { color: #d6d5d8; max-width: 34rem; }
+.row__date { color: var(--chalk-quiet); }
+
+.ground__title { font: 400 clamp(3.5rem, 6vw, 5rem)/0.8 var(--pixel); }
+#school { scroll-margin-top: 4rem; }
+.schools { display: grid; gap: 3.5rem clamp(2rem, 5vw, 5rem); margin: 2.75rem 0 clamp(4rem, 7vw, 6rem); }
+.school { display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-content: start; }
+/* The logos were drawn for paper, so they get some. */
+.school__logo { grid-row: span 2; width: 4.25rem; height: 4.25rem; padding: 0.55rem; object-fit: contain; background: var(--paper); box-shadow: inset 0 0 0 2px #c9b58c; }
+.school__name { align-self: end; font-size: 1.375rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; }
+.school__degree { color: var(--chalk-quiet); }
+.school__score { grid-column: 1 / -1; margin-top: 1.6rem; color: #d6d5d8; }
+.school__score strong { margin-right: 0.3rem; color: var(--chalk); font: 400 3.5rem/0.9 var(--pixel); }
+.awards { grid-column: 1 / -1; display: grid; gap: 0.95rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--rock-hair); }
+.awards li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.9rem; line-height: 1.4; color: #d6d5d8; }
+.awards strong { font-weight: 600; color: var(--chalk); }
+.awards img { width: 2rem; height: 2rem; image-rendering: pixelated; }
+
+@media (min-width: 700px) { .schools { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .group { grid-template-columns: 9rem 1fr; }
+  .group__title { padding-top: 1.25rem; }
+  .row { grid-template-columns: 14rem 1fr auto; align-items: baseline; }
 }
 
-.link {
-  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-  padding-bottom: 1px;
-  transition: color 140ms ease, border-color 140ms ease;
+.contact { display: grid; gap: 2rem; align-items: center; margin-top: clamp(4.5rem, 10vw, 8rem); }
+.contact__title { font: 400 clamp(6rem, 13vw, 11rem)/0.7 var(--pixel); }
+.contact__email { margin-top: 1.9rem; font-size: clamp(1.1875rem, 2.4vw, 1.75rem); font-weight: 600; letter-spacing: -0.01em; }
+.contact__links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 0.7rem; }
+/* Hung like a painting, in an oak plank frame. */
+.painting { width: 13.5rem; padding: 14px; background: url("/textures/oak_planks.png") 0 0 / 56px; image-rendering: pixelated; box-shadow: inset 0 0 0 3px #4b3a20, inset 0 0 0 11px rgb(0 0 0 / 0.12); }
+.painting img { width: 100%; height: auto; image-rendering: auto; box-shadow: 0 0 0 3px #4b3a20; }
+@media (min-width: 700px) { .contact { grid-template-columns: auto 1fr; gap: 3.5rem; } }
+
+.footer { margin-top: clamp(4rem, 8vw, 6rem); color: var(--chalk-quiet); font-size: 0.9375rem; }
+
+/* ── Short laptop windows ─────────────────────────────────────────────── */
+
+@media (min-width: 900px) and (max-height: 780px) {
+  .hero__text { top: 48.5%; }
+  .hero__name { font-size: clamp(5.25rem, min(10.4vw, 15.5vh), 10.5rem); }
 }
 
-.link:hover {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
+/* ── Phones and upright tablets: the picture above, the book below ─────── */
+
+@media (max-width: 899px) and (min-height: 541px), (max-aspect-ratio: 1/1), (max-width: 899px) and (max-aspect-ratio: 8/5) {
+  .menu { top: 1rem; }
+  .menu a { padding-block: 0.6rem; margin-block: -0.3rem; }
+  .hero__text { top: 4.6rem; translate: 0; right: var(--edge); }
+  .hero__name { font-size: clamp(4.5rem, 22vw, 8.5rem); }
+  .hero__opener { margin-top: 1.3rem; }
+  .hero__intro, .hero__now { margin-top: 0.6rem; }
+  .hero__actions { margin-top: 1.1rem; }
+  .hero__links { margin-top: 0.9rem; }
+  .controls { display: none; }
+
+  .tour { padding-inline: 0.5rem; }
+  /* Held to the bottom of the screen, where the thumb is. */
+  .book { --tall: 40rem; width: 100%; max-width: 40rem; justify-self: center; align-self: end; top: auto; bottom: 0.75rem; margin-bottom: 0.75rem; }
+  .finale { height: 100svh; }
+  .no-world .stage::before { right: 2vw; width: 96vw; top: auto; bottom: 8%; translate: 0; }
+  .no-world[data-at]:not([data-at="surface"]) .stage::before { top: 1rem; bottom: auto; }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .hero__text { max-width: 34rem; }
+  .hero__opener, .hero__intro, .hero__now { max-width: 30rem; }
+  .book { --tall: 37rem; }
+}
+@media (max-width: 599px) {
+  .hero__intro, .nametags { display: none; }
+  .hero__opener { font-size: 1.375rem; }
+  .cue { bottom: 0.9rem; font-size: 1.5rem; }
+  .cue::after { width: 33px; height: 33px; }
+
+  .book { --px: 1.5px; --tall: clamp(23.5rem, 60svh, 27rem); }
+  .leaf { padding: 0.15rem 0.35rem 0 0.7rem; }
+  .leaf__text--more { display: none; }
+  .leaf__title { margin-top: 0.75rem; font-size: 1.5rem; }
+  .leaf__title + .leaf__text { margin-top: 0.6rem; }
+  .leaf__text { font-size: 1rem; line-height: 1.45; }
+  .org { column-gap: 0.75rem; }
+  .org__logo { width: 2.5rem; height: 2.5rem; }
+  .org__logo--wide { width: auto; height: 1.75rem; }
+  .org__name { font-size: 0.9375rem; line-height: 1.25; }
+  .org__role { font-size: 0.875rem; }
+  .facts { gap: 0.25rem 0.9rem; margin-top: 0.8rem; padding-top: 0.75rem; font-size: 0.875rem; }
+  .chart__source { display: none; }
+  .chart { margin-top: 0.8rem; padding-top: 0.7rem; font-size: 0.875rem; }
+  .chart dl { gap: 0.4rem; margin-top: 0.4rem; }
+  .chart__row { gap: 0.1rem 1rem; }
+  .chart__bar { height: 6px; }
+  .turns { grid-template-columns: 1fr auto 1fr; margin: 0.25rem 0 -0.35rem; padding-left: 0.5rem; }
+  .turns__page { grid-column: 2; }
+  .turn { --px: 2px; }
+  .turn--next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .nametag, .sign { font-size: 1.125rem; padding-inline: 0.35rem; }
+  .caption { font-size: min(1.3125rem, 5.3vw); padding: 0.25rem 0.7rem 0.4rem; }
+  .tally { top: 0.6rem; right: 0.6rem; gap: 0 0.9rem; padding: 0 0.45rem 0.25rem; font-size: 1.125rem; }
+}
+/* What is left of a phone screen once the browser has had its share. */
+@media (max-width: 599px) and (max-height: 760px) {
+  .hero__links { display: none; }
+  .hero__text { top: 3.9rem; }
+  .hero__name { font-size: min(20vw, 5.25rem); }
+  .hero__opener { margin-top: 1.1rem; font-size: 1.25rem; }
+  .hero__now { margin-top: 0.4rem; font-size: 1rem; line-height: 1.45; }
+  .hero__actions { margin-top: 0.9rem; }
+  /* The words would land on the island. The arrow is enough. */
+  .hero .cue { bottom: 0.5rem; font-size: 0; }
+  .book { --tall: 23.5rem; bottom: 0.4rem; margin-bottom: 0.4rem; }
 }
 
-.entry__body a, .hero__bio a {
-  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
-  text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--ink) 24%, transparent);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-  transition: color 140ms ease, text-decoration-color 140ms ease;
+/* ── Phones on their side ─────────────────────────────────────────────── */
+
+@media (max-height: 540px) and (min-aspect-ratio: 8/5) {
+  .stage, .hero { min-height: 0; }
+  .menu { top: 0.6rem; font-size: 1rem; }
+  .hero__text { top: 3.1rem; translate: 0; max-width: 21rem; }
+  .hero__name { font-size: clamp(3rem, 17vh, 4.5rem); }
+  .hero__opener { margin-top: 0.8rem; font-size: 1.125rem; }
+  .hero__intro, .hero__links, .controls, .nametags { display: none; }
+  .hero__now { font-size: 0.9375rem; }
+  .hero__actions { margin-top: 0.8rem; }
+  .button { padding: 0.45rem 1rem 0.7rem; }
+  .cue { bottom: 0.6rem; font-size: 1.25rem; }
+  .cue::after { width: 33px; height: 33px; }
+  .hero .cue { font-size: 0; }
+
+  .book { --px: 1.5px; --tall: calc(100svh - 0.75rem); width: 49%; }
+  .leaf__text--more, .chart figcaption { display: none; }
+  .leaf__title { margin-top: 0.5rem; font-size: 1.25rem; }
+  .leaf__text, .leaf__title + .leaf__text { margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.4; }
+  .org__logo { width: 2.25rem; height: 2.25rem; }
+  .org__logo--wide { width: auto; height: 1.75rem; }
+  .org__name { font-size: 0.9375rem; line-height: 1.25; }
+  .org__role { font-size: 0.875rem; }
+  .facts { gap: 0.15rem 0.9rem; margin-top: 0.6rem; padding-top: 0.5rem; font-size: 0.875rem; }
+  .chart { margin-top: 0.6rem; padding-top: 0.5rem; font-size: 0.875rem; }
+  .chart dl { gap: 0.3rem; margin-top: 0; }
+  .chart__bar { height: 5px; }
+  .turns { grid-template-columns: 1fr auto 1fr; margin: 0 0 -0.6rem; }
+  .turns__page { grid-column: 2; }
+  .turn { --px: 2px; }
+  .turn--next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sign { font-size: 1.125rem; }
+  .caption { font-size: 1.25rem; }
+  .tally { top: 0.6rem; right: max(0.6rem, env(safe-area-inset-right)); font-size: 1.125rem; }
 }
 
-.entry__body a:hover, .hero__bio a:hover {
-  color: var(--ink);
-  text-decoration-color: var(--ink);
+/* On a touch screen one swipe is one page, and a short swipe is enough. */
+@media (pointer: coarse) {
+  .tour { --step: 52svh; }
+  html { scroll-snap-type: y proximity; }
+  .hero, .step { scroll-snap-align: start; scroll-snap-stop: always; }
+  .finale { scroll-snap-align: end; scroll-snap-stop: always; }
 }
-
-.section {
-  padding-block: var(--s-8);
-  border-bottom: 1px solid var(--rule);
-}
-
-.section:last-of-type { border-bottom: 0; }
-
-.section__title {
-  font-size: var(--t--1);
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0;
-  margin-bottom: var(--s-5);
-}
-
-.entry {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--s-1) var(--s-5);
-  padding-block: var(--s-5);
-}
-
-.entry:first-child { padding-top: 0; }
-.entry:last-child { padding-bottom: 0; }
-
-.entry__date {
-  font-size: var(--t--2);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  padding-top: 0.35em;
-}
-
-.entry__title {
-  font-size: var(--t-1);
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  line-height: 1.25;
-}
-
-.entry__source {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  color: var(--muted);
-  font-size: var(--t--1);
-  margin-top: var(--s-1);
-}
-
-.entry__source a {
-  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
-  text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--ink) 24%, transparent);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-  transition: color 140ms ease, text-decoration-color 140ms ease;
-}
-
-.entry__source a:hover {
-  color: var(--ink);
-  text-decoration-color: var(--ink);
-}
-
-.entry__gpa {
-  margin-top: var(--s-2);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.entry__logo {
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  object-fit: contain;
-  flex: none;
-}
-
-.entry__body {
-  margin-top: var(--s-3);
-  max-width: var(--measure);
-}
-
-@media (min-width: 46rem) {
-  .entry { grid-template-columns: var(--rail) 1fr; }
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-3);
-  margin-top: var(--s-3);
-}
-
-.tags li {
-  font-size: var(--t--2);
-  color: var(--muted);
-  padding: 0;
-  white-space: nowrap;
-}
-
-.skills { display: grid; gap: var(--s-5); }
-
-.skill { display: grid; gap: var(--s-1); }
-
-.skill dt {
-  font-size: var(--t--2);
-  color: var(--muted);
-}
-
-.skill .tags { margin-top: 0; }
-
-@media (min-width: 46rem) {
-  .skill { grid-template-columns: var(--rail) 1fr; gap: var(--s-5); }
-  .skill dt { padding-top: 0.15em; }
-}
-
-.footer { padding-top: var(--s-8); }
-
-.footer__note {
-  margin-top: var(--s-7);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--rule);
-  font-size: var(--t--2);
-  color: var(--muted);
-}
-
-/* ── Motion ──────────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .motion-safe .hero {
-    animation: rise-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .motion-safe .reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: calc(var(--reveal-index, 0) * 60ms);
-  }
-
-  .motion-safe .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+  .cue::after { animation: none; }
 }

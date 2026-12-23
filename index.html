@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Kenneth Chen Ko Han · AI Engineer · Singapore">
-  <title>Kenneth Chen Ko Han · AI Engineer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
+  <title>Kenneth Chen Ko Han, AI Engineer</title>
   <link rel="canonical" href="https://kohan.sh/">
   <!-- Favicons are pre-upscaled with nearest-neighbour: browsers ignore
        image-rendering on tab icons, so a bare 16x16 gets smoothed into mush on
@@ -13,191 +13,248 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/command-block.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#548ee5">
+  <meta property="og:title" content="Kenneth Chen Ko Han, AI Engineer">
+  <meta property="og:description" content="AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kohan.sh/">
+  <meta property="og:image" content="https://kohan.sh/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <header class="hero">
-      <div class="hero__photos">
-        <img src="/portraits/me.webp" alt="Kenneth as a kid, at the ice rink" width="480" height="600" loading="lazy">
-      </div>
-      <div class="hero__title">
-        <h1 class="hero__name"><span class="brk" data-textures="/textures/bricks.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/dirt.png,/textures/oak_planks.png,/textures/stone.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0UlEQVQ4y42SoQ4CMRBE95cw2BMESQKGD8CAwmDBYgjB4HA4JD/Bb5VMk2kme9texeSafb1NZ3btu1sl6LVdpNtxn36HTREZ+ft6GdUNAHqsh3zhvJznM+sR17qhcBpmWZ/nvZzxA6QcDchQhwzPhgDRAF/WlNW4eb94Vsuz8tzAe6Jf1DUTL3LT0OiLvjUTbUSeG/R4rt0Bt2jOmkuUieYy2oNoB2gv4qaeGZr3q5n4UG1qzlN7YvRYm3NrD8oYI8+9mRhn7KV70OLW49nfIYP+d4RKtAhLyaYAAAAASUVORK5CYII=')">Hi</span>! I'm Kenneth</h1>
-      </div>
-      <p class="hero__role">Singapore · AI Engineer</p>
-      <p class="hero__bio">I build AI systems that ship to production - computer vision pipelines, speech recognition, voice agents. Most of my work sits at the intersection of &quot;make the model work&quot; and &quot;make it work reliably&quot;.</p>
-      <nav class="actions" aria-label="Contact and documents">
-        <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">resume</a>
-        <div class="actions__links">
-          <a class="link" href="mailto:kenneth.chen1337@gmail.com">email</a>
-          <a class="link" href="https://github.com/kenJPG" rel="noreferrer">github</a>
-      <a class="link" href="https://linkedin.com/in/kenneth-chen-ko-han" rel="noreferrer">linkedin</a>
-      <a class="link" href="https://huggingface.co/qenneth" rel="noreferrer">huggingface</a>
+  <a class="skip" href="#work">Skip to work</a>
+  <main class="journey" id="top">
+    <div class="track">
+      <header class="hero">
+        <nav class="menu" aria-label="Sections">
+          <a href="#work">Work</a>
+          <a href="#school">School</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="hero__text">
+          <div class="hero__title">
+            <h1 class="hero__name"><span class="brk" data-textures="/textures/bricks.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/dirt.png,/textures/oak_planks.png,/textures/stone.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0UlEQVQ4y42SoQ4CMRBE95cw2BMESQKGD8CAwmDBYgjB4HA4JD/Bb5VMk2kme9texeSafb1NZ3btu1sl6LVdpNtxn36HTREZ+ft6GdUNAHqsh3zhvJznM+sR17qhcBpmWZ/nvZzxA6QcDchQhwzPhgDRAF/WlNW4eb94Vsuz8tzAe6Jf1DUTL3LT0OiLvjUTbUSeG/R4rt0Bt2jOmkuUieYy2oNoB2gv4qaeGZr3q5n4UG1qzlN7YvRYm3NrD8oYI8+9mRhn7KV70OLW49nfIYP+d4RKtAhLyaYAAAAASUVORK5CYII=')">Hi</span>! I’m Kenneth</h1>
+          </div>
+          <p class="hero__opener">I got into programming by making Minecraft mods.</p>
+          <p class="hero__intro">I still like building things you can watch working: models that listen, models that see, and lately an agent that plays the game for me.</p>
+          <p class="hero__now">AI engineer, studying computer science at NUS. Available May to Aug 2027.</p>
+          <div class="hero__actions">
+            <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+            <a class="button button--quiet" href="mailto:kenneth.chen1337@gmail.com">Email me</a>
+          </div>
+          <p class="hero__links">
+          <a href="https://github.com/kenJPG" rel="noreferrer">GitHub</a>
+          <a href="https://linkedin.com/in/kenneth-chen-ko-han" rel="noreferrer">LinkedIn</a>
+          <a href="https://huggingface.co/qenneth" rel="noreferrer">Hugging Face</a>
+          </p>
         </div>
-      </nav>
-      <div class="hero__block" aria-hidden="true">
-        <picture>
-          <source srcset="/command-block.png" media="(prefers-reduced-motion: reduce)">
-          <img class="block" src="/command-block.gif" alt="" width="16" height="16" decoding="async">
-        </picture>
+        <a class="cue" href="#raid">Scroll for the tour</a>
+      </header>
+      <section class="tour" id="work" aria-label="Work">
+        <div class="book">
+          <div class="book__leaves">
+          <article class="leaf is-open" data-scene="raid" data-tag-name="RAiD" aria-label="Republic of Singapore Air Force">
+            <header class="org">
+              <img class="org__logo org__logo--wide" src="/logos/raid.webp" alt="" width="342" height="132">
+              <p class="org__name">Republic of Singapore Air Force</p>
+              <p class="org__role">AI Engineer, volunteer, <span class="range">2023–2026</span></p>
+            </header>
+            <h2 class="leaf__title">Air traffic control, transcribed in real time</h2>
+            <p class="leaf__text">My system turns air traffic control speech into text as it is spoken. It won the RSAF Vanguard Award for innovation.</p>
+            <p class="leaf__text leaf__text--more">It was trialled on edge devices in the control room. My <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">open model</a> is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month.</p>
+            
+            <figure class="chart">
+          <figcaption>Word error rate, lower is better<span class="chart__source">Jacktol ATC-ASR test set</span></figcaption>
+          <dl>
+            <div class="chart__row chart__row--own"><dt>My model</dt><dd>5.99%</dd><span class="chart__bar" style="--size: 74.9%"></span></div>
+            <div class="chart__row"><dt>Next best, Whisper large-v3</dt><dd>6.5%</dd><span class="chart__bar" style="--size: 81.3%"></span></div>
+          </dl>
+        </figure>
+            
+          </article>
+          <article class="leaf" data-scene="resumify" data-tag-name="Resumify" aria-label="Resumify">
+            <header class="org">
+              <img class="org__logo" src="/logos/resumify.webp" alt="" width="48" height="48">
+              <p class="org__name"><a href="https://resumify.org" rel="noreferrer">Resumify</a></p>
+              <p class="org__role">Co-founder and AI Lead, <span class="range">2023–2026</span></p>
+            </header>
+            <h2 class="leaf__title">An AI resume service with 600+ users</h2>
+            <p class="leaf__text">A non-profit I co-founded. I built its LLM-agent platform end to end.</p>
+            <dl class="facts"><dt>Delivered with</dt><dd>YellowRibbon.gov.sg, HTX, Singapore Prison Service</dd><dt>Backed by</dt><dd>National Youth Council, with SGD&nbsp;24,000</dd><dt>Covered by</dt><dd><a href="https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112" rel="noreferrer">The Business Times</a>, <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751" rel="noreferrer">Lianhe Zaobao</a></dd></dl>
+            
+            
+          </article>
+          <article class="leaf" data-scene="govtech" data-tag-name="GovTech" aria-label="GovTech Singapore">
+            <header class="org">
+              <img class="org__logo" src="/logos/govtech.webp" alt="" width="48" height="48">
+              <p class="org__name">GovTech Singapore</p>
+              <p class="org__role">AI Engineer Intern, <span class="range">2023–2024</span></p>
+            </header>
+            <h2 class="leaf__title">Computer vision for thousands of city reports a day</h2>
+            <p class="leaf__text">I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.</p>
+            <p class="leaf__text leaf__text--more">I also built an animal detector, presented the results to the executive board and secured the funding.</p>
+            <dl class="facts"><dt>Reports for</dt><dd>Municipal Services Office</dd><dt>Animals for</dt><dd>National Parks Board (NParks)</dd></dl>
+            
+            
+          </article>
+          <article class="leaf" data-scene="bifrost" data-tag-name="Bifrost AI" aria-label="Bifrost AI">
+            <header class="org">
+              <img class="org__logo" src="/logos/bifrost.webp" alt="" width="48" height="48">
+              <p class="org__name">Bifrost AI</p>
+              <p class="org__role">AI Intern, <span class="range">2024</span></p>
+            </header>
+            <h2 class="leaf__title">Vision models that learn from synthetic worlds</h2>
+            <p class="leaf__text">Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its F1 score on tanks by 16%+.</p>
+            <p class="leaf__text leaf__text--more">I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing.</p>
+            <dl class="facts"><dt>Detector with</dt><dd>ST Engineering</dd><dt>Prototype for</dt><dd>NASA, BigBear AI, DSTA</dd><dt>Backed by</dt><dd>Sequoia</dd></dl>
+            
+            
+          </article>
+          <article class="leaf" data-scene="minecraft-agent" data-tag-name="Minecraft agent" aria-label="Independent research">
+            <header class="org">
+              <img class="org__logo org__logo--pixel" src="/command-block.png" alt="" width="48" height="48">
+              <p class="org__name">Independent research</p>
+              <p class="org__role"><span class="range">2026</span></p>
+            </header>
+            <h2 class="leaf__title">An LLM agent that plays Minecraft</h2>
+            <p class="leaf__text">A low-cost model plans. Code carries out each step and checks it against the live game, so the agent works from what actually happened.</p>
+            <p class="leaf__text leaf__text--more">Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over.</p>
+            <dl class="facts"><dt>Planner</dt><dd>DeepSeek V4.1 Flash</dd><dt>Built with</dt><dd>Node.js, Java (Fabric), SQLite</dd></dl>
+            
+            <p class="chat"><span>&lt;Kenneth&gt;</span> get six hay bales</p>
+          </article>
+          <article class="leaf" data-scene="nus-college-club" data-tag-name="NUS College" aria-label="NUS College Club">
+            <header class="org">
+              <img class="org__logo org__logo--wide" src="/logos/nusc-club.webp" alt="" width="371" height="150">
+              <p class="org__name"><a href="https://ticket.nusc.club" rel="noreferrer">NUS College Club</a></p>
+              <p class="org__role">Team lead, <span class="range">2026</span></p>
+            </header>
+            <h2 class="leaf__title">Ticketing for a dinner of 900+</h2>
+            <p class="leaf__text">I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.</p>
+            <p class="leaf__text leaf__text--more">Each check-in is one atomic update, so the same ticket cannot get in twice, and student data is encrypted.</p>
+            <dl class="facts"><dt>Team</dt><dd>3 engineers and a PM</dd><dt>Live at</dt><dd><a href="https://ticket.nusc.club" rel="noreferrer">ticket.nusc.club</a></dd></dl>
+            
+            
+          </article>
+          </div>
+          <nav class="turns" aria-label="Turn the page">
+            <a class="turn turn--back" href="#top" aria-label="Back" hidden></a>
+            <p class="turns__page" aria-live="polite">Page 1 of 6</p>
+            <a class="turn turn--next" href="#resumify"><span>Next: Resumify</span></a>
+          </nav>
+        </div>
+        <!-- Scrolling past one of these turns to its page. -->
+        <div class="steps"><div class="step" id="raid"></div><div class="step" id="resumify"></div><div class="step" id="govtech"></div><div class="step" id="bifrost"></div><div class="step" id="minecraft-agent"></div><div class="step" id="nus-college-club"></div></div>
+      </section>
+      <div class="finale">
+        <a class="cue" href="#school">School and awards</a>
       </div>
-    </header>
+    </div>
 
-    <main id="main">
-      <section class="section" aria-labelledby="experience">
-  <h2 class="section__title" id="experience">Experience</h2>
-  <div class="section__body">
-    <article class="entry">
-  <div class="entry__date">Oct 2026–Present</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Team Lead</h3>
-    <p class="entry__source"><span>NUS College Club</span></p>
-    
-    <p class="entry__body">Led a team of 3 engineers and 1 PM to ship the NUS College end-of-semester dinner ticketing system (<a href="https://ticket.nusc.club" rel="noreferrer">ticket.nusc.club</a>) for 900+ attendees. Built QR-code check-in with atomic updates and encryption of student data, and ensured compliance with NUS data privacy policy, making the case to NUS College administration on the system's security and reliability.</p>
-    
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">Nov 2023–Aug 2026</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Co-founder and AI Lead</h3>
-    <p class="entry__source"><img class="entry__logo" src="/img/logos/resumify.webp" alt="" width="18" height="18" loading="lazy"><a class="entry__org" href="https://resumify.org" rel="noreferrer">Resumify</a></p>
-    
-    <p class="entry__body">Non-profit built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service (<a href="https://resumify.org" rel="noreferrer">resumify.org</a>); AI-powered resume services delivered to 600+ users. Awarded SGD 24,000 in funding by the National Youth Council; signed a 12-month MOU with YellowRibbon; featured in The Business Times and <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751" rel="noreferrer">Lianhe Zaobao</a>. Collaborated with SPD (Society for the Physically Disabled); hosted a sharing session to train career facilitators on using the platform.</p>
-    <ul class="tags"><li>Next.js</li><li>LLM Agents</li><li>OpenAI API</li><li>ElevenLabs</li><li>Vercel</li><li>Render</li><li>Supabase</li><li>SQL</li></ul>
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">Oct 2023–Jun 2026</div>
-  <div class="entry__main">
-    <h3 class="entry__title">AI Engineer (Volunteer)</h3>
-    <p class="entry__source"><img class="entry__logo" src="/img/logos/raid.webp" alt="" width="18" height="18" loading="lazy"><span>Republic of Singapore Air Force (RAiD)</span></p>
-    
-    <p class="entry__body">Built the full-stack system that analyses Air Traffic Control situations: an NVIDIA NeMo speech recognition and speaker diarisation layer (fine-tuned parakeet-tdt, canary-1b and NGPU-LM) feeding a Qwen3 reasoning layer served with vLLM. Deployed it to edge devices for real-time transcription in the control room; presented to the Chief of Air Force. Built an LLM-powered internal search tool at a RAiD hackathon hosted at Microsoft's office.</p>
-    <ul class="tags"><li>NVIDIA NeMo</li><li>vLLM</li><li>Qwen3</li><li>PyTorch</li><li>Edge Deployment</li></ul>
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">Apr 2024–Jun 2024</div>
-  <div class="entry__main">
-    <h3 class="entry__title">AI Intern</h3>
-    <p class="entry__source"><img class="entry__logo" src="/img/logos/bifrost.webp" alt="" width="18" height="18" loading="lazy"><span>Bifrost AI</span></p>
-    
-    <p class="entry__body">Series A startup building synthetic data solutions for AI companies, backed by Sequoia Capital. Trained YOLOv6-lite for military tank detection with ST Engineering's Unmanned Vehicles Team; tuning for incremental learning lifted accuracy 16%+. Fine-tuned a StabilityAI VAE to improve text and high-frequency reconstruction for synthetic-to-real domain adaptation. Prototyped a zero-shot method with JinaCLIP to visualise missing data for NASA, BigBear AI and DSTA.</p>
-    <ul class="tags"><li>YOLO</li><li>VAE</li><li>JinaCLIP</li><li>OpenCV</li></ul>
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">Apr 2023–Mar 2024</div>
-  <div class="entry__main">
-    <h3 class="entry__title">AI Engineer Intern</h3>
-    <p class="entry__source"><img class="entry__logo" src="/img/logos/govtech.webp" alt="" width="18" height="18" loading="lazy"><span>GovTech Singapore</span></p>
-    
-    <p class="entry__body">Video Analytics team, Data Science and AI Division. Lead AI engineer on a computer vision pipeline for MSO's OneService App on AWS (EKS, SageMaker), classifying thousands of daily municipal reports via zero-shot ensembles. Built real-time animal welfare detection for NParks with OWLv2, tuned by Bayesian optimisation (Hyperopt); the pitch secured executive-board funding. Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes. Prototyped a novel feature-explainability method for object detection using SegGPT and SAM.</p>
-    <ul class="tags"><li>OWLv2</li><li>LoRA</li><li>Few-Shot Segmentation</li><li>XAI</li></ul>
-  </div>
-</article>
-  </div>
-</section>
-      <section class="section" aria-labelledby="research">
-  <h2 class="section__title" id="research">Research &amp; Community</h2>
-  <div class="section__body">
-    <article class="entry">
-  <div class="entry__date">2025</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Unserious research</h3>
-    
-    
-    <p class="entry__body">State-of-the-art 5.99% Word Error Rate on the <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">Air Traffic Control Automatic Speech Recognition (ATC-ASR) benchmark</a>, with a parakeet-tdt-0.6b-v3 finetuned in under an hour on a single H200. Peaked at 200+ downloads a month, now averaging around 70</p>
-    
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">SEACrowd, 2025</div>
-  <div class="entry__main">
-    <h3 class="entry__title">SEA-VL Contributor</h3>
-    
-    
-    <p class="entry__body">Co-author on <a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">Crowdsource, Crawl, or Generate? Creating SEA-VL</a>, ACL 2025 Main Conference — annotated Myanmar-specific imagery and contributed to the writing</p>
-    
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">SP, 2022</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Founder, Competitive Programming Interest Group</h3>
-    
-    
-    <p class="entry__body">150+ member Discord / 3 workshops / 3 competitions / team ranked top 6% globally at Reply CodeTeen</p>
-    
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">SP, 2022</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Vice President, AI Club</h3>
-    
-    
-    <p class="entry__body">Nationwide hackathon across all 5 polytechnics, sponsored by Google and AI Singapore</p>
-    
-  </div>
-</article>
-  </div>
-</section>
-      <section class="section" aria-labelledby="education">
-  <h2 class="section__title" id="education">Education</h2>
-  <div class="section__body">
-    <article class="entry">
-  <div class="entry__date">Aug 2026–May 2029</div>
-  <div class="entry__main">
-    <h3 class="entry__title">National University of Singapore</h3>
-    <p class="entry__source"><span>B.Comp. in Computer Science (NUS College), Minor in Mathematics</span></p>
-    
-    <p class="entry__body">NUS Merit Scholarship — awarded to high-calibre freshmen on academic results, leadership qualities and co-curricular record</p>
-    
-  </div>
-</article>
-<article class="entry">
-  <div class="entry__date">Apr 2021–Apr 2024</div>
-  <div class="entry__main">
-    <h3 class="entry__title">Singapore Polytechnic</h3>
-    <p class="entry__source"><span>Diploma in Applied AI and Analytics</span></p>
-    <p class="entry__gpa">GPA 4.0 / 4.0</p>
-    <p class="entry__body">Lee Kuan Yew Award for Mathematics &amp; Science (top tech graduate) / IMDA Gold Medal (top all-around achiever) / SP Scholarship</p>
-    <ul class="tags"><li>Deep Learning</li><li>Machine Learning</li><li>Reinforcement Learning</li><li>Full-Stack Development</li><li>DevOps</li><li>Data Analytics</li><li>Data Engineering</li><li>Data Visualisation</li></ul>
-  </div>
-</article>
-  </div>
-</section>
-      <section class="section" aria-labelledby="skills">
-  <h2 class="section__title" id="skills">Skills</h2>
-  <div class="section__body">
-    <dl class="skills">
-  <div class="skill">
-    <dt>Languages</dt>
-    <dd><ul class="tags"><li>Python</li><li>C++</li><li>TypeScript</li><li>JavaScript</li><li>SQL</li><li>HTML</li><li>CSS</li><li>Bash</li></ul></dd>
-  </div>
-  <div class="skill">
-    <dt>Machine Learning</dt>
-    <dd><ul class="tags"><li>PyTorch</li><li>Hugging Face</li><li>NVIDIA NeMo</li><li>vLLM</li><li>scikit-learn</li><li>NumPy</li><li>Pandas</li><li>OpenCV</li><li>LoRA</li><li>Hyperopt</li><li>Weights &amp; Biases</li></ul></dd>
-  </div>
-  <div class="skill">
-    <dt>Web &amp; Data</dt>
-    <dd><ul class="tags"><li>Next.js</li><li>React</li><li>FastAPI</li><li>Node.js</li><li>Tailwind CSS</li><li>MySQL</li><li>MongoDB</li><li>Supabase</li><li>OpenAI API</li></ul></dd>
-  </div>
-  <div class="skill">
-    <dt>Cloud &amp; Tooling</dt>
-    <dd><ul class="tags"><li>AWS</li><li>AWS EKS</li><li>AWS SageMaker</li><li>Docker</li><li>Vercel</li><li>Render</li><li>Git</li><li>LaTeX</li><li>Typst</li></ul></dd>
-  </div>
-</dl>
-  </div>
-</section>
-    </main>
+    <div class="stage">
+      <canvas class="stage__world" aria-hidden="true"></canvas>
+      <div class="nametags" aria-hidden="true">
+        <a class="nametag" tabindex="-1" href="#raid" data-tag="raid">RAiD</a>
+        <a class="nametag" tabindex="-1" href="#resumify" data-tag="resumify">Resumify</a>
+        <a class="nametag" tabindex="-1" href="#govtech" data-tag="govtech">GovTech</a>
+        <a class="nametag" tabindex="-1" href="#bifrost" data-tag="bifrost">Bifrost AI</a>
+        <a class="nametag" tabindex="-1" href="#minecraft-agent" data-tag="minecraft-agent">Minecraft agent</a>
+        <a class="nametag" tabindex="-1" href="#nus-college-club" data-tag="nus-college-club">NUS College</a>
+      </div>
+      <div class="writing" aria-hidden="true">
+        <span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span>
+        <p class="caption"><span></span><span></span></p>
+        <p class="tally"></p>
+      </div>
+      <div class="controls" hidden>
+        <button type="button" class="button button--quiet" data-walk>Walk around</button>
+      </div>
+      <div class="crosshair" aria-hidden="true"></div>
+      <p class="walk-hint" aria-live="polite"></p>
+    </div>
+  </main>
 
-    <footer class="footer">
-      <p class="footer__note">Kenneth Chen Ko Han · Singapore</p>
-    </footer>
+  <div class="ground">
+    <canvas class="band" data-band="surface" aria-hidden="true"></canvas>
+    <div class="ground__body">
+      <section id="school" aria-labelledby="school-title">
+        <h2 class="ground__title" id="school-title">School</h2>
+        <div class="schools">
+        <article class="school">
+          <img class="school__logo" src="/logos/nus.webp" alt="" width="64" height="64">
+          <h3 class="school__name">National University of Singapore</h3>
+          <p class="school__degree">Computer Science, minor in Mathematics, <span class="range">2026–2029</span></p>
+          <p class="school__score"><strong>4.88</strong> / 5.0 GPA</p>
+          <ul class="awards">
+            <li><img src="/textures/item_nether_star.png" alt="" width="16" height="16"><p><strong>NUS Merit Scholarship</strong></p></li>
+            <li><img src="/textures/item_enchanted_book.png" alt="" width="16" height="16"><p><strong>NUS College</strong><br>The university’s honours college</p></li>
+          </ul>
+        </article>
+        <article class="school">
+          <img class="school__logo" src="/logos/sp.webp" alt="" width="64" height="64">
+          <h3 class="school__name">Singapore Polytechnic</h3>
+          <p class="school__degree">Applied AI and Analytics, <span class="range">2021–2024</span></p>
+          <p class="school__score"><strong>1st</strong> of about&nbsp;120, GPA&nbsp;4.0&nbsp;/&nbsp;4.0</p>
+          <ul class="awards">
+            <li><img src="/textures/item_nether_star.png" alt="" width="16" height="16"><p><strong>Lee Kuan Yew Award</strong><br>Mathematics &amp; Science, top tech graduate</p></li>
+            <li><img src="/textures/item_gold_ingot.png" alt="" width="16" height="16"><p><strong>IMDA Gold Medal and SP Scholarship</strong></p></li>
+            <li><img src="/textures/item_name_tag.png" alt="" width="16" height="16"><p><strong>Competitive programming group</strong><br>Founded it and grew it to 150+ members</p></li>
+          </ul>
+        </article>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Competitions</h2>
+        <ul>
+          <li class="row">
+            <h3 class="row__title">TCS CodeVita</h3>
+            <p class="row__detail">8th of 100,000+, Grand Finalist</p>
+            <p class="row__date"><span class="range">2023</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">USACO</h3>
+            <p class="row__detail">Gold Division</p>
+            <p class="row__date"><span class="range">2025</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">DSTA BrainHack</h3>
+            <p class="row__detail">Finalist, with a data assistant for hawkers</p>
+            <p class="row__date"><span class="range">2024</span></p>
+          </li>
+        </ul>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Research</h2>
+        <ul>
+          <li class="row">
+            <h3 class="row__title"><a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">SEA-VL, ACL 2025</a></h3>
+            <p class="row__detail">Co-authored a vision-language dataset for Southeast Asia with 100+ researchers</p>
+            <p class="row__date"><span class="range">2025</span></p>
+          </li>
+        </ul>
+      </section>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="painting"><img src="/portraits/me.webp" alt="Kenneth as a kid, at the ice rink" width="480" height="600" loading="lazy"></div>
+        <div>
+          <h2 class="contact__title" id="contact-title">Say hi</h2>
+          <p class="contact__email"><a href="mailto:kenneth.chen1337@gmail.com">kenneth.chen1337@gmail.com</a></p>
+          <p class="contact__links">
+          <a href="https://github.com/kenJPG" rel="noreferrer">GitHub</a>
+          <a href="https://linkedin.com/in/kenneth-chen-ko-han" rel="noreferrer">LinkedIn</a>
+          <a href="https://huggingface.co/qenneth" rel="noreferrer">Hugging Face</a>
+          <a href="/kenneth-chen-ko-han-resume.pdf" rel="noreferrer">Resume</a>
+          </p>
+        </div>
+      </section>
+      <footer class="footer">
+        <p>Kenneth Chen Ko Han, Singapore</p>
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+      </footer>
+    </div>
+    <canvas class="band" data-band="floor" aria-hidden="true"></canvas>
   </div>
 
   <script type="module" src="./src/main.ts"></script>

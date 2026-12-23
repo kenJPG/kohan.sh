@@ -1,0 +1,10 @@
+/* Without scripts the island is a still picture and the stories are a plain list. */
+.tour .book { position: static; height: auto; margin-block: 4rem; }
+.tour .book__leaves { display: block; }
+.tour .leaf { visibility: visible; padding-block: 1.5rem; }
+.tour .turns, .tour .steps, .band { display: none; }
+.stage::before {
+  content: ""; position: absolute; right: 2vw; top: 50%; width: 58%; aspect-ratio: 1500 / 1277; translate: 0 -50%;
+  background: url("/island.webp") center / contain no-repeat;
+}
+@media (max-width: 899px) { .journey .stage::before { width: 96vw; top: auto; bottom: 5%; translate: 0; } }

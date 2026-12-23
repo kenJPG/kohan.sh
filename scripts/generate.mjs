@@ -1,24 +1,9 @@
-import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, mkdirSync, statSync } from "fs";
-import { resolve, join, basename, extname } from "path";
-
-// sharp ships prebuilt per-platform binaries. This repo gets run from both
-// Windows and WSL against the same node_modules on /mnt/c, so whichever OS
-// installed last is the only one that can load it. Logo optimisation is a
-// nice-to-have, not a reason to block the dev server - fall back to copying
-// the originals through unresized.
-let sharp = null;
-try {
-  ({ default: sharp } = await import("sharp"));
-} catch (error) {
-  console.warn(`  ! sharp unavailable (${error.code ?? "load failed"}) - copying logos unoptimised.`);
-  console.warn(`    To fix: pnpm install (from this OS), or see supportedArchitectures in package.json.`);
-}
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "fs";
+import { resolve, join, basename } from "path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CONTENT_PATH = join(ROOT, "content.json");
-const LOGOS_DIR = join(ROOT, "logos");
 const PUBLIC_DIR = join(ROOT, "public");
-const IMG_DIR = join(PUBLIC_DIR, "img");
 const OUT_PATH = join(ROOT, "index.html");
 
 const content = JSON.parse(readFileSync(CONTENT_PATH, "utf-8"));
@@ -32,45 +17,24 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
-function normalizeHeroBio(str) {
-  if (str == null) return "";
-  return String(str).replace(/—/g, "-");
+/** Copy as it should be set: curly quotes, and no line break inside "8th of". */
+function prose(str) {
+  return esc(String(str ?? "").replace(/(\w)'(\w)/g, "$1’$2").replace(/"([^"]*)"/g, "“$1”"))
+    .replace(/(\d) \/ (\d)/g, "$1&nbsp;/&nbsp;$2")
+    .replace(/(SGD|GPA|about) (\d)/g, "$1&nbsp;$2");
 }
 
 function linkify(str) {
   if (str == null) return "";
-  return esc(str).replace(
+  return prose(str).replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2" rel="noreferrer">$1</a>'
   );
 }
 
 function range(str) {
-  return esc(str).replace(/\s*-\s*/g, "–");
+  return `<span class="range">${esc(str).replace(/\s*-\s*/g, "–")}</span>`;
 }
-
-function items(str) {
-  return String(str ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-const LOGO_PX = 18;
-
-// ── Command block ─────────────────────────────────────────────────────────
-// A hand-placed asset, not a generated one, so it lives at public/ root
-// rather than public/img/ - that directory is gitignored as build output and
-// anything dropped in it would never reach the deployed site.
-//
-// No loading="lazy": it sits inside the first viewport, at the foot of the
-// hero, so deferring it would only make it pop in late.
-//
-// Both files are true 16x16 - the browser only ever scales UP, which
-// `image-rendering: pixelated` keeps crisp. Downscaling pixel art to an
-// arbitrary height drops rows unevenly and looks ragged.
-const COMMAND_BLOCK_SRC = "/command-block.gif";
-const COMMAND_BLOCK_STILL = "/command-block.png";
 
 // ── Block textures ────────────────────────────────────────────────────────
 // Real Minecraft assets, committed under public/textures/ rather than
@@ -86,7 +50,10 @@ const TEXTURE_DIR = join(PUBLIC_DIR, "textures");
 function readTextures() {
   if (!existsSync(TEXTURE_DIR)) return { names: [], cracks: [] };
 
-  const files = readdirSync(TEXTURE_DIR).filter((f) => f.endsWith(".png"));
+  // These belong to the island and the book, not the greeting.
+  const files = readdirSync(TEXTURE_DIR).filter(
+    (f) => f.endsWith(".png") && !/^(world|entities|item_.*|book.*)\.png$/.test(f)
+  );
 
   const names = files
     .filter((f) => !f.startsWith("destroy_stage_"))
@@ -113,7 +80,7 @@ const textures = readTextures();
 function renderGreeting(text) {
   const match = String(text ?? "").match(/^(.*?)\[([^\]]+)\](.*)$/);
   if (!match || textures.names.length === 0) {
-    return esc(String(text ?? "").replace(/[[\]]/g, ""));
+    return prose(String(text ?? "").replace(/[[\]]/g, ""));
   }
 
   const [, before, word, after] = match;
@@ -129,139 +96,95 @@ function renderGreeting(text) {
   const inlined = `data:image/png;base64,${readFileSync(first).toString("base64")}`;
 
   return (
-    esc(before) +
+    prose(before) +
     `<span class="brk" data-textures="${esc(textures.names.join(","))}"` +
     ` data-cracks="${esc(textures.cracks.join(","))}"` +
     ` style="--tex: url('${inlined}')">${esc(word)}</span>` +
-    esc(after)
+    prose(after)
   );
 }
 
-// The animated front face, built from Minecraft's own command_block_front
-// sprite strip (16x64, four keyframes) with the tweens its .mcmeta asks for
-// (frametime 10 ticks, interpolate true) baked in - a 2s loop, same as the
-// game. See the note by COMMAND_BLOCK_SRC for why it is a gif.
-//
-// <picture> serves the static first frame under prefers-reduced-motion: a gif
-// animates regardless of CSS, so it is the only way to actually honour that.
-const commandBlockMarkup = `<picture>
-          <source srcset="${COMMAND_BLOCK_STILL}" media="(prefers-reduced-motion: reduce)">
-          <img class="block" src="${COMMAND_BLOCK_SRC}" alt="" width="16" height="16" decoding="async">
-        </picture>`;
+const external = (url, label) => (url ? `<a href="${esc(url)}" rel="noreferrer">${esc(label)}</a>` : esc(label));
 
-async function buildLogos() {
-  const map = new Map();
-  if (!existsSync(LOGOS_DIR)) return map;
+// ── Stories ───────────────────────────────────────────────────────────────
+// Each slug names a camera position in src/world/island.ts. The panel here is
+// the words; the picture beside it is the island itself.
 
-  mkdirSync(join(IMG_DIR, "logos"), { recursive: true });
-
-  const files = readdirSync(LOGOS_DIR).filter((f) => /\.(png|jpe?g|gif|webp)$/i.test(f));
-
-  for (const file of files) {
-    const name = basename(file, extname(file));
-    const before = statSync(join(LOGOS_DIR, file)).size;
-
-    if (!sharp) {
-      copyFileSync(join(LOGOS_DIR, file), join(IMG_DIR, "logos", file));
-      map.set(file, `/img/logos/${file}`);
-      console.log(`  · Logo: ${file} copied as-is (${(before / 1024).toFixed(1)} KB)`);
-      continue;
-    }
-
-    const outName = `${name}.webp`;
-    const info = await sharp(join(LOGOS_DIR, file))
-      .resize(LOGO_PX * 2, LOGO_PX * 2, { fit: "contain", background: { r: 255, g: 255, b: 255, alpha: 0 } })
-      .webp({ quality: 88 })
-      .toFile(join(IMG_DIR, "logos", outName));
-
-    map.set(file, `/img/logos/${outName}`);
-    console.log(
-      `  ✓ Logo: ${file} ${(before / 1024).toFixed(1)} KB → ${(info.size / 1024).toFixed(1)} KB`
-    );
-  }
-
-  return map;
+function renderChart({ title, source, unit, max, bars }) {
+  return `<figure class="chart">
+          <figcaption>${prose(title)}${source ? `<span class="chart__source">${prose(source)}</span>` : ""}</figcaption>
+          <dl>
+            ${bars.map(([label, value], i) => `<div class="chart__row${i ? "" : " chart__row--own"}"><dt>${prose(label)}</dt><dd>${value}${unit}</dd><span class="chart__bar" style="--size: ${((value / max) * 100).toFixed(1)}%"></span></div>`).join("\n            ")}
+          </dl>
+        </figure>`;
 }
 
-const logos = await buildLogos();
+const pageCount = content.stories.length;
 
-function entry({ date, title, source, sourceLogo, sourceUrl, body, meta, gpa }) {
-  const logo = sourceLogo && logos.has(sourceLogo)
-    ? `<img class="entry__logo" src="${esc(logos.get(sourceLogo))}" alt="" width="18" height="18" loading="lazy">`
-    : "";
-  const sourceMarkup = sourceUrl
-    ? `<a class="entry__org" href="${esc(sourceUrl)}" rel="noreferrer">${esc(source)}</a>`
-    : `<span>${esc(source)}</span>`;
-
-  return `<article class="entry">
-  <div class="entry__date">${range(date)}</div>
-  <div class="entry__main">
-    <h3 class="entry__title">${esc(title)}</h3>
-    ${source ? `<p class="entry__source">${logo}${sourceMarkup}</p>` : ""}
-    ${gpa ? `<p class="entry__gpa">GPA ${esc(gpa)}</p>` : ""}
-    ${body ? `<p class="entry__body">${linkify(body)}</p>` : ""}
-    ${meta ? `<ul class="tags">${items(meta).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-  </div>
-</article>`;
+/** One leaf of the book. Only the first paragraph has room on a phone, so it has to stand alone. */
+function renderStory(s, i) {
+  const [width, height] = s.logoSize ?? [48, 48];
+  return `<article class="leaf${i ? "" : " is-open"}" data-scene="${esc(s.slug)}" data-tag-name="${esc(s.tag)}" aria-label="${esc(s.org)}">
+            <header class="org">
+              <img class="org__logo${s.pixel ? " org__logo--pixel" : ""}${s.logoSize ? " org__logo--wide" : ""}" src="${esc(s.logo)}" alt="" width="${width}" height="${height}">
+              <p class="org__name">${external(s.url, s.org)}</p>
+              <p class="org__role">${s.role ? `${prose(s.role)}, ` : ""}${range(s.date)}</p>
+            </header>
+            <h2 class="leaf__title">${prose(s.headline)}</h2>
+            ${s.body.map((p, k) => `<p class="leaf__text${k ? " leaf__text--more" : ""}">${linkify(p)}</p>`).join("\n            ")}
+            ${s.facts ? `<dl class="facts">${s.facts.map(([k, v]) => `<dt>${prose(k)}</dt><dd>${linkify(v)}</dd>`).join("")}</dl>` : ""}
+            ${s.chart ? renderChart(s.chart) : ""}
+            ${s.chat ? `<p class="chat"><span>&lt;${esc(s.chat[0])}&gt;</span> ${esc(s.chat[1])}</p>` : ""}
+          </article>`;
 }
 
-const renderExperience = (e) =>
-  entry({ date: e.date, title: e.role, source: e.company, sourceLogo: e.logo, sourceUrl: e.url, body: e.description, meta: e.tech });
+const renderRow = (r) => `<li class="row">
+            <h3 class="row__title">${external(r.url, r.title)}</h3>
+            <p class="row__detail">${prose(r.detail)}</p>
+            ${r.date ? `<p class="row__date">${range(r.date)}</p>` : ""}
+          </li>`;
 
-const renderResearch = (r) =>
-  entry({ date: r.org, title: r.title, body: r.detail });
+const renderSchool = (s) => `<article class="school">
+          <img class="school__logo" src="${esc(s.logo)}" alt="" width="64" height="64">
+          <h3 class="school__name">${prose(s.title)}</h3>
+          <p class="school__degree">${prose(s.degree)}, ${range(s.date)}</p>
+          <p class="school__score"><strong>${esc(s.score[0])}</strong> ${prose(s.score[1])}</p>
+          <ul class="awards">
+            ${s.awards.map((a) => `<li><img src="/textures/item_${esc(a.icon)}.png" alt="" width="16" height="16"><p><strong>${prose(a.title)}</strong>${a.detail ? `<br>${prose(a.detail)}` : ""}</p></li>`).join("\n            ")}
+          </ul>
+        </article>`;
 
-const renderEducation = (e) =>
-  entry({ date: e.date, title: e.school, source: e.degree, body: e.awards, gpa: e.gpa, meta: e.coursework });
+const renderGroup = ({ title, rows }) => `<section class="group">
+        <h2 class="group__title">${esc(title)}</h2>
+        <ul>
+          ${rows.map(renderRow).join("\n          ")}
+        </ul>
+      </section>`;
 
-function renderSkills(skills) {
-  return Object.entries(skills)
-    .map(
-      ([label, value]) => `<div class="skill">
-    <dt>${esc(label)}</dt>
-    <dd><ul class="tags">${items(value).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></dd>
-  </div>`
-    )
-    .join("\n  ");
+const LINK_NAMES = { github: "GitHub", linkedin: "LinkedIn", huggingface: "Hugging Face" };
+const renderLinks = (links = {}) =>
+  Object.entries(links).map(([name, url]) => external(url, LINK_NAMES[name] ?? name)).join("\n          ");
+
+function renderPhoto(photo) {
+  if (!photo?.src) return "";
+  return `<div class="painting"><img src="/portraits/${esc(basename(photo.src))}" alt="${esc(photo.alt ?? content.name)}" width="480" height="600" loading="lazy"></div>`;
 }
 
-function renderLinks(links = {}) {
-  return Object.entries(links)
-    .map(([name, url]) => `<a class="link" href="${esc(url)}" rel="noreferrer">${esc(name)}</a>`)
-    .join("\n      ");
-}
-
-function renderPhotos(photos = []) {
-  return photos
-    .filter((photo) => typeof photo?.src === "string" && photo.src.trim())
-    .map((photo) => {
-      const src = `/portraits/${basename(photo.src.trim())}`;
-      const alt = photo.alt ?? content.name;
-      return `<img src="${esc(src)}" alt="${esc(alt)}" width="480" height="600" loading="lazy">`;
-    })
-    .join("\n        ");
-}
-
-function section(id, title, body) {
-  return `<section class="section" aria-labelledby="${id}">
-  <h2 class="section__title" id="${id}">${esc(title)}</h2>
-  <div class="section__body">
-    ${body}
-  </div>
-</section>`;
-}
+const tags = content.stories
+  .map((e) => `<a class="nametag" tabindex="-1" href="#${esc(e.slug)}" data-tag="${esc(e.slug)}">${esc(e.tag)}</a>`)
+  .join("\n        ");
 
 const resume = content.resume;
 const role = content.role ?? "";
-const description = [content.name, role, content.location].filter(Boolean).join(" · ");
+const description = content.description;
 
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="${esc(description)}">
-  <title>${esc(content.name)}${role ? ` · ${esc(role)}` : ""}</title>
+  <title>${esc(content.name)}, ${esc(role)}</title>
   <link rel="canonical" href="https://kohan.sh/">
   <!-- Favicons are pre-upscaled with nearest-neighbour: browsers ignore
        image-rendering on tab icons, so a bare 16x16 gets smoothed into mush on
@@ -270,46 +193,108 @@ const html = `<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="16x16" href="/command-block.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#548ee5">
+  <meta property="og:title" content="${esc(content.name)}, ${esc(role)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kohan.sh/">
+  <meta property="og:image" content="https://kohan.sh/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <header class="hero">
-      <div class="hero__photos">
-        ${renderPhotos(content.photos)}
-      </div>
-      <div class="hero__title">
-        <h1 class="hero__name">${renderGreeting(content.greeting ?? content.name)}</h1>
-      </div>
-      <p class="hero__role">${esc([content.location, role].filter(Boolean).join(" · "))}</p>
-      <p class="hero__bio">${linkify(normalizeHeroBio(content.bio))}.</p>
-      <nav class="actions" aria-label="Contact and documents">
-        ${
-          resume
-            ? `<a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>`
-            : ""
-        }
-        <div class="actions__links">
-          <a class="link" href="mailto:${esc(content.email)}">email</a>
+  <a class="skip" href="#work">Skip to work</a>
+  <main class="journey" id="top">
+    <div class="track">
+      <header class="hero">
+        <nav class="menu" aria-label="Sections">
+          <a href="#work">Work</a>
+          <a href="#school">School</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="hero__text">
+          <div class="hero__title">
+            <h1 class="hero__name">${renderGreeting(content.greeting ?? content.name)}</h1>
+          </div>
+          <p class="hero__opener">${prose(content.opener)}</p>
+          <p class="hero__intro">${linkify(content.intro)}</p>
+          <p class="hero__now">${prose(content.now)}</p>
+          <div class="hero__actions">
+            <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
+            <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
+          </div>
+          <p class="hero__links">
           ${renderLinks(content.links)}
+          </p>
         </div>
-      </nav>
-      <div class="hero__block" aria-hidden="true">
-        ${commandBlockMarkup}
+        <a class="cue" href="#${esc(content.stories[0].slug)}">${esc(content.cue)}</a>
+      </header>
+      <section class="tour" id="work" aria-label="Work">
+        <div class="book">
+          <div class="book__leaves">
+          ${content.stories.map(renderStory).join("\n          ")}
+          </div>
+          <nav class="turns" aria-label="Turn the page">
+            <a class="turn turn--back" href="#top" aria-label="Back" hidden></a>
+            <p class="turns__page" aria-live="polite">Page 1 of ${pageCount}</p>
+            <a class="turn turn--next" href="#${esc(content.stories[1].slug)}"><span>Next: ${esc(content.stories[1].tag)}</span></a>
+          </nav>
+        </div>
+        <!-- Scrolling past one of these turns to its page. -->
+        <div class="steps">${content.stories.map((s) => `<div class="step" id="${esc(s.slug)}"></div>`).join("")}</div>
+      </section>
+      <div class="finale">
+        <a class="cue" href="#school">${esc(content.more)}</a>
       </div>
-    </header>
+    </div>
 
-    <main id="main">
-      ${section("experience", "Experience", content.experience.map(renderExperience).join("\n"))}
-      ${section("research", "Research & Community", content.research.map(renderResearch).join("\n"))}
-      ${section("education", "Education", content.education.map(renderEducation).join("\n"))}
-      ${section("skills", "Skills", `<dl class="skills">\n  ${renderSkills(content.skills)}\n</dl>`)}
-    </main>
+    <div class="stage">
+      <canvas class="stage__world" aria-hidden="true"></canvas>
+      <div class="nametags" aria-hidden="true">
+        ${tags}
+      </div>
+      <div class="writing" aria-hidden="true">
+        ${'<span class="sign"></span>'.repeat(6)}
+        <p class="caption"><span></span><span></span></p>
+        <p class="tally"></p>
+      </div>
+      <div class="controls" hidden>
+        <button type="button" class="button button--quiet" data-walk>Walk around</button>
+      </div>
+      <div class="crosshair" aria-hidden="true"></div>
+      <p class="walk-hint" aria-live="polite"></p>
+    </div>
+  </main>
 
-    <footer class="footer">
-      <p class="footer__note">${esc(content.name)} · ${esc(content.location)}</p>
-    </footer>
+  <div class="ground">
+    <canvas class="band" data-band="surface" aria-hidden="true"></canvas>
+    <div class="ground__body">
+      <section id="school" aria-labelledby="school-title">
+        <h2 class="ground__title" id="school-title">School</h2>
+        <div class="schools">
+        ${content.schools.map(renderSchool).join("\n        ")}
+        </div>
+      </section>
+      ${content.groups.map(renderGroup).join("\n      ")}
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        ${renderPhoto(content.photos?.[0])}
+        <div>
+          <h2 class="contact__title" id="contact-title">Say hi</h2>
+          <p class="contact__email"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
+          <p class="contact__links">
+          ${renderLinks(content.links)}
+          ${external(resume.href, resume.label)}
+          </p>
+        </div>
+      </section>
+      <footer class="footer">
+        <p>${esc(content.name)}, ${esc(content.location)}</p>
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+      </footer>
+    </div>
+    <canvas class="band" data-band="floor" aria-hidden="true"></canvas>
   </div>
 
   <script type="module" src="./src/main.ts"></script>

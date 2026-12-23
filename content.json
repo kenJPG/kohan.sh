@@ -2,12 +2,12 @@
   "name": "Kenneth Chen Ko Han",
   "greeting": "[Hi]! I'm Kenneth",
   "role": "AI Engineer",
-  "tagline": "Also just a passenger on this train",
   "email": "kenneth.chen1337@gmail.com",
   "location": "Singapore",
+  "now": "AI engineer, studying computer science at NUS. Available May to Aug 2027.",
   "resume": {
     "href": "/kenneth-chen-ko-han-resume.pdf",
-    "label": "resume"
+    "label": "Resume"
   },
   "photos": [
     {
@@ -20,90 +20,258 @@
     "linkedin": "https://linkedin.com/in/kenneth-chen-ko-han",
     "huggingface": "https://huggingface.co/qenneth"
   },
-  "bio": "I build AI systems that ship to production — computer vision pipelines, speech recognition, voice agents. Most of my work sits at the intersection of \"make the model work\" and \"make it work reliably\"",
-  "experience": [
+  "opener": "I got into programming by making Minecraft mods.",
+  "intro": "I still like building things you can watch working: models that listen, models that see, and lately an agent that plays the game for me.",
+  "description": "AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.",
+  "stories": [
     {
-      "company": "NUS College Club",
-      "role": "Team Lead",
-      "date": "Oct 2026 - Present",
-      "description": "Led a team of 3 engineers and 1 PM to ship the NUS College end-of-semester dinner ticketing system ([ticket.nusc.club](https://ticket.nusc.club)) for 900+ attendees. Built QR-code check-in with atomic updates and encryption of student data, and ensured compliance with NUS data privacy policy, making the case to NUS College administration on the system's security and reliability."
+      "slug": "raid",
+      "tag": "RAiD",
+      "org": "Republic of Singapore Air Force",
+      "role": "AI Engineer, volunteer",
+      "date": "2023 - 2026",
+      "headline": "Air traffic control, transcribed in real time",
+      "body": [
+        "My system turns air traffic control speech into text as it is spoken. It won the RSAF Vanguard Award for innovation.",
+        "It was trialled on edge devices in the control room. My [open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC) is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month."
+      ],
+      "chart": {
+        "title": "Word error rate, lower is better",
+        "source": "Jacktol ATC-ASR test set",
+        "unit": "%",
+        "max": 8,
+        "bars": [
+          [
+            "My model",
+            5.99
+          ],
+          [
+            "Next best, Whisper large-v3",
+            6.5
+          ]
+        ]
+      },
+      "logo": "/logos/raid.webp",
+      "logoSize": [
+        342,
+        132
+      ]
     },
     {
-      "company": "Resumify",
-      "logo": "resumify.png",
+      "slug": "resumify",
+      "tag": "Resumify",
+      "org": "Resumify",
+      "url": "https://resumify.org",
       "role": "Co-founder and AI Lead",
-      "date": "Nov 2023 - Aug 2026",
-      "description": "Non-profit built with YellowRibbon.gov.sg, HTX and the Singapore Prison Service ([resumify.org](https://resumify.org)); AI-powered resume services delivered to 600+ users. Awarded SGD 24,000 in funding by the National Youth Council; signed a 12-month MOU with YellowRibbon; featured in The Business Times and [Lianhe Zaobao](https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751). Collaborated with SPD (Society for the Physically Disabled); hosted a sharing session to train career facilitators on using the platform.",
-      "tech": "Next.js, LLM Agents, OpenAI API, ElevenLabs, Vercel, Render, Supabase, SQL",
-      "url": "https://resumify.org"
+      "date": "2023 - 2026",
+      "headline": "An AI resume service with 600+ users",
+      "body": [
+        "A non-profit I co-founded. I built its LLM-agent platform end to end."
+      ],
+      "logo": "/logos/resumify.webp",
+      "facts": [
+        [
+          "Delivered with",
+          "YellowRibbon.gov.sg, HTX, Singapore Prison Service"
+        ],
+        [
+          "Backed by",
+          "National Youth Council, with SGD 24,000"
+        ],
+        [
+          "Covered by",
+          "[The Business Times](https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112), [Lianhe Zaobao](https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751)"
+        ]
+      ]
     },
     {
-      "company": "Republic of Singapore Air Force (RAiD)",
-      "logo": "raid.png",
-      "role": "AI Engineer (Volunteer)",
-      "date": "Oct 2023 - Jun 2026",
-      "description": "Built the full-stack system that analyses Air Traffic Control situations: an NVIDIA NeMo speech recognition and speaker diarisation layer (fine-tuned parakeet-tdt, canary-1b and NGPU-LM) feeding a Qwen3 reasoning layer served with vLLM. Deployed it to edge devices for real-time transcription in the control room; presented to the Chief of Air Force. Built an LLM-powered internal search tool at a RAiD hackathon hosted at Microsoft's office.",
-      "tech": "NVIDIA NeMo, vLLM, Qwen3, PyTorch, Edge Deployment"
-    },
-    {
-      "company": "Bifrost AI",
-      "logo": "bifrost.jpeg",
-      "role": "AI Intern",
-      "date": "Apr 2024 - Jun 2024",
-      "description": "Series A startup building synthetic data solutions for AI companies, backed by Sequoia Capital. Trained YOLOv6-lite for military tank detection with ST Engineering's Unmanned Vehicles Team; tuning for incremental learning lifted accuracy 16%+. Fine-tuned a StabilityAI VAE to improve text and high-frequency reconstruction for synthetic-to-real domain adaptation. Prototyped a zero-shot method with JinaCLIP to visualise missing data for NASA, BigBear AI and DSTA.",
-      "tech": "YOLO, VAE, JinaCLIP, OpenCV"
-    },
-    {
-      "company": "GovTech Singapore",
-      "logo": "govtech.png",
+      "slug": "govtech",
+      "tag": "GovTech",
+      "org": "GovTech Singapore",
       "role": "AI Engineer Intern",
-      "date": "Apr 2023 - Mar 2024",
-      "description": "Video Analytics team, Data Science and AI Division. Lead AI engineer on a computer vision pipeline for MSO's OneService App on AWS (EKS, SageMaker), classifying thousands of daily municipal reports via zero-shot ensembles. Built real-time animal welfare detection for NParks with OWLv2, tuned by Bayesian optimisation (Hyperopt); the pitch secured executive-board funding. Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes. Prototyped a novel feature-explainability method for object detection using SegGPT and SAM.",
-      "tech": "OWLv2, LoRA, Few-Shot Segmentation, XAI"
+      "date": "2023 - 2024",
+      "headline": "Computer vision for thousands of city reports a day",
+      "body": [
+        "I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.",
+        "I also built an animal detector, presented the results to the executive board and secured the funding."
+      ],
+      "logo": "/logos/govtech.webp",
+      "facts": [
+        [
+          "Reports for",
+          "Municipal Services Office"
+        ],
+        [
+          "Animals for",
+          "National Parks Board (NParks)"
+        ]
+      ]
+    },
+    {
+      "slug": "bifrost",
+      "tag": "Bifrost AI",
+      "org": "Bifrost AI",
+      "role": "AI Intern",
+      "date": "2024",
+      "headline": "Vision models that learn from synthetic worlds",
+      "body": [
+        "Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its F1 score on tanks by 16%+.",
+        "I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing."
+      ],
+      "logo": "/logos/bifrost.webp",
+      "facts": [
+        [
+          "Detector with",
+          "ST Engineering"
+        ],
+        [
+          "Prototype for",
+          "NASA, BigBear AI, DSTA"
+        ],
+        [
+          "Backed by",
+          "Sequoia"
+        ]
+      ]
+    },
+    {
+      "slug": "minecraft-agent",
+      "tag": "Minecraft agent",
+      "org": "Independent research",
+      "date": "2026",
+      "headline": "An LLM agent that plays Minecraft",
+      "body": [
+        "A low-cost model plans. Code carries out each step and checks it against the live game, so the agent works from what actually happened.",
+        "Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over."
+      ],
+      "chat": [
+        "Kenneth",
+        "get six hay bales"
+      ],
+      "logo": "/command-block.png",
+      "pixel": true,
+      "facts": [
+        [
+          "Planner",
+          "DeepSeek V4.1 Flash"
+        ],
+        [
+          "Built with",
+          "Node.js, Java (Fabric), SQLite"
+        ]
+      ]
+    },
+    {
+      "slug": "nus-college-club",
+      "tag": "NUS College",
+      "org": "NUS College Club",
+      "url": "https://ticket.nusc.club",
+      "role": "Team lead",
+      "date": "2026",
+      "headline": "Ticketing for a dinner of 900+",
+      "body": [
+        "I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.",
+        "Each check-in is one atomic update, so the same ticket cannot get in twice, and student data is encrypted."
+      ],
+      "logo": "/logos/nusc-club.webp",
+      "facts": [
+        [
+          "Team",
+          "3 engineers and a PM"
+        ],
+        [
+          "Live at",
+          "[ticket.nusc.club](https://ticket.nusc.club)"
+        ]
+      ],
+      "logoSize": [
+        371,
+        150
+      ]
     }
   ],
-  "research": [
+  "cue": "Scroll for the tour",
+  "more": "School and awards",
+  "schools": [
     {
-      "title": "Unserious research",
-      "org": "2025",
-      "detail": "State-of-the-art 5.99% Word Error Rate on the [Air Traffic Control Automatic Speech Recognition (ATC-ASR) benchmark](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), with a parakeet-tdt-0.6b-v3 finetuned in under an hour on a single H200. Averaging 500+ downloads a month"
+      "title": "National University of Singapore",
+      "logo": "/logos/nus.webp",
+      "degree": "Computer Science, minor in Mathematics",
+      "date": "2026 - 2029",
+      "score": [
+        "4.88",
+        "/ 5.0 GPA"
+      ],
+      "awards": [
+        {
+          "title": "NUS Merit Scholarship",
+          "icon": "nether_star"
+        },
+        {
+          "title": "NUS College",
+          "detail": "The university's honours college",
+          "icon": "enchanted_book"
+        }
+      ]
     },
     {
-      "title": "SEA-VL Contributor",
-      "org": "SEACrowd, 2025",
-      "detail": "Co-author on [Crowdsource, Crawl, or Generate? Creating SEA-VL](https://aclanthology.org/2025.acl-long.916/), ACL 2025 Main Conference — annotated Myanmar-specific imagery and contributed to the writing"
-    },
-    {
-      "title": "Founder, Competitive Programming Interest Group",
-      "org": "SP, 2022",
-      "detail": "150+ member Discord / 3 workshops / 3 competitions / team ranked top 6% globally at Reply CodeTeen"
-    },
-    {
-      "title": "Vice President, AI Club",
-      "org": "SP, 2022",
-      "detail": "Nationwide hackathon across all 5 polytechnics, sponsored by Google and AI Singapore"
+      "title": "Singapore Polytechnic",
+      "logo": "/logos/sp.webp",
+      "degree": "Applied AI and Analytics",
+      "date": "2021 - 2024",
+      "score": [
+        "1st",
+        "of about 120, GPA 4.0 / 4.0"
+      ],
+      "awards": [
+        {
+          "title": "Lee Kuan Yew Award",
+          "detail": "Mathematics & Science, top tech graduate",
+          "icon": "nether_star"
+        },
+        {
+          "title": "IMDA Gold Medal and SP Scholarship",
+          "icon": "gold_ingot"
+        },
+        {
+          "title": "Competitive programming group",
+          "detail": "Founded it and grew it to 150+ members",
+          "icon": "name_tag"
+        }
+      ]
     }
   ],
-  "education": [
+  "groups": [
     {
-      "school": "National University of Singapore",
-      "date": "Aug 2026 - May 2029",
-      "degree": "B.Comp. in Computer Science (NUS College), Minor in Mathematics",
-      "awards": "NUS Merit Scholarship — awarded to high-calibre freshmen on academic results, leadership qualities and co-curricular record"
+      "title": "Competitions",
+      "rows": [
+        {
+          "title": "TCS CodeVita",
+          "detail": "8th of 100,000+, Grand Finalist",
+          "date": "2023"
+        },
+        {
+          "title": "USACO",
+          "detail": "Gold Division",
+          "date": "2025"
+        },
+        {
+          "title": "DSTA BrainHack",
+          "detail": "Finalist, with a data assistant for hawkers",
+          "date": "2024"
+        }
+      ]
     },
     {
-      "school": "Singapore Polytechnic",
-      "date": "Apr 2021 - Apr 2024",
-      "degree": "Diploma in Applied AI and Analytics",
-      "awards": "Lee Kuan Yew Award for Mathematics & Science (top tech graduate) / IMDA Gold Medal (top all-around achiever) / SP Scholarship",
-      "gpa": "4.0 / 4.0",
-      "coursework": "Deep Learning, Machine Learning, Reinforcement Learning, Full-Stack Development, DevOps, Data Analytics, Data Engineering, Data Visualisation"
+      "title": "Research",
+      "rows": [
+        {
+          "title": "SEA-VL, ACL 2025",
+          "url": "https://aclanthology.org/2025.acl-long.916/",
+          "detail": "Co-authored a vision-language dataset for Southeast Asia with 100+ researchers",
+          "date": "2025"
+        }
+      ]
     }
-  ],
-  "skills": {
-    "Languages": "Python, C++, TypeScript, JavaScript, SQL, HTML, CSS, Bash",
-    "Machine Learning": "PyTorch, Hugging Face, NVIDIA NeMo, vLLM, scikit-learn, NumPy, Pandas, OpenCV, LoRA, Hyperopt, Weights & Biases",
-    "Web & Data": "Next.js, React, FastAPI, Node.js, Tailwind CSS, MySQL, MongoDB, Supabase, OpenAI API",
-    "Cloud & Tooling": "AWS, AWS EKS, AWS SageMaker, Docker, Vercel, Render, Git, LaTeX, Typst"
-  }
+  ]
 }

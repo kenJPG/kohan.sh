@@ -139,7 +139,7 @@
 #v(gap * 0.4)
 
 #row([*Air Traffic Control Automatic Speech Recognition (ATC-ASR)* (#link("https://huggingface.co/qenneth")[huggingface.co/qenneth])], [2025])
-- State-of-the-art *5.99% word error rate* on the Jacktol ATC-ASR test split (next best: Whisper large-v3, 6.5%), fine-tuning parakeet-tdt-0.6b-v3 in under an hour on one H200; *500+ Hugging Face downloads a month*.
+- State-of-the-art *5.99% word error rate* on the Jacktol ATC-ASR test split (next best: Whisper large-v3, 6.5%), fine-tuning parakeet-tdt-0.6b-v3 in under an hour on one H200; *peaked at 1,100 Hugging Face downloads in a month*.
 #v(gap * 0.4)
 
 // ---------- publications ----------
