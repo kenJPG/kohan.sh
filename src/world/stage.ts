@@ -46,6 +46,8 @@ export interface Stage {
   caption(lines: Line[], at: Vec3): void;
   tally(title: string, rows: Tally[]): void;
   note(line: Line, at: Vec3): void;
+  /** Who to keep an eye on. A phone's camera, being so close, leans their way. */
+  watch(at: Vec3): void;
 }
 
 export interface Act {

@@ -16,10 +16,10 @@
 #show link: underline
 
 // The phone number is a build input on purpose. The public PDF is compiled
-// without --input phone, so it ships the placeholder and never the real number;
+// without --input phone, so it leaves the line out and never ships the real number;
 // the real number only ever appears after the browser decrypts the contact blob
 // at kohan.sh/generate. See scripts/encrypt-contact.mjs.
-#let phone = sys.inputs.at("phone", default: "+65 XXXX XXXX")
+#let phone = sys.inputs.at("phone", default: none)
 
 // ---------- helpers ----------
 // En dash in date ranges, set in math mode to match the original NewCM Math glyph.
@@ -61,7 +61,7 @@
     #text(size: 8pt, ("Singapore Citizen", "Available May to Aug 2027").join("  |  "))
   ],
   text(size: 8pt, {
-    (phone, link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com]).join("  |  ")
+    (phone, link("mailto:kenneth.chen1337@gmail.com")[kenneth.chen1337\@gmail.com]).filter(it => it != none).join("  |  ")
     linebreak()
     (
       link("https://kohan.sh")[kohan.sh],

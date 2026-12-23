@@ -124,7 +124,8 @@ function renderChart({ title, source, unit, max, bars }) {
 
 const pageCount = content.stories.length;
 
-/** One leaf of the book. Only the first paragraph has room on a phone, so it has to stand alone. */
+/** One leaf of the book. Only the first paragraph has room on a phone, so it has to stand alone;
+    `brief` is a line in place of the rest. */
 function renderStory(s, i) {
   const [width, height] = s.logoSize ?? [48, 48];
   return `<article class="leaf${i ? "" : " is-open"}" data-scene="${esc(s.slug)}" data-tag-name="${esc(s.tag)}" aria-label="${esc(s.org)}">
@@ -137,6 +138,7 @@ function renderStory(s, i) {
             ${s.body.map((p, k) => `<p class="leaf__text${k ? " leaf__text--more" : ""}">${linkify(p)}</p>`).join("\n            ")}
             ${s.facts ? `<dl class="facts">${s.facts.map(([k, v]) => `<dt>${prose(k)}</dt><dd>${linkify(v)}</dd>`).join("")}</dl>` : ""}
             ${s.chart ? renderChart(s.chart) : ""}
+            ${s.brief ? `<p class="leaf__text leaf__text--brief">${linkify(s.brief)}</p>` : ""}
             ${s.chat ? `<p class="chat"><span>&lt;${esc(s.chat[0])}&gt;</span> ${esc(s.chat[1])}</p>` : ""}
           </article>`;
 }
@@ -244,6 +246,7 @@ const html = `<!DOCTYPE html>
           </div>
           <p class="hero__role">${esc(role)}</p>
           <p class="hero__opener">${prose(content.opener)}</p>
+          <p class="hero__free">${prose(content.available)}</p>
           <div class="hero__actions">
             <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
             <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
@@ -262,7 +265,7 @@ const html = `<!DOCTYPE html>
           <a class="button button--quiet book__close" href="#top">Back to start</a>
           <nav class="turns" aria-label="Turn the page">
             <a class="turn turn--back" href="#top" aria-label="Back to start"></a>
-            <p class="turns__page" aria-live="polite">Page 1 of ${pageCount}</p>
+            <p class="turns__page" aria-live="polite"><span>Page </span><span class="turns__number">1 of ${pageCount}</span></p>
             <a class="turn turn--next" href="#${esc(content.stories[1].slug)}"><span>Next: ${esc(content.stories[1].tag)}</span></a>
           </nav>
         </div>
@@ -307,7 +310,7 @@ const html = `<!DOCTYPE html>
         <div>
           <h2 class="contact__title" id="contact-title">Say hi</h2>
           <p class="contact__email"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
-          <p class="contact__now">${prose(content.now)}</p>
+          <p class="contact__now">${prose(content.now)} ${prose(content.available)}.</p>
           <p class="contact__links">
           ${renderLinks(content.links)}
           ${external(resume.href, resume.label)}

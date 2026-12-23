@@ -41,6 +41,16 @@ export const SHOTS: Record<string, Shot> = {
   'nus-college-club': { target: [19, 0.7, 20], yaw: -0.2, pitch: 0.42, size: [20, 13] },
   'minecraft-agent': { target: [0.2, 0, 18.4], yaw: 0.14, pitch: 0.46, size: [16.4, 12] },
 };
+/** The same places on a phone. The picture is about as tall as it is wide there, so the camera
+    comes in close and looks along the action rather than across it. */
+export const CLOSE_UPS: Record<string, Shot> = {
+  raid: { target: [12.8, 14, -15.6], yaw: 1, pitch: 0.24, size: [14.5, 13.5] },
+  resumify: { target: [-2.9, 2.3, -3], yaw: 0.2, pitch: 0.24, size: [10, 7.2] },
+  govtech: { target: [20, 1.6, 3.4], yaw: 1, pitch: 0.42, size: [10.5, 8.6] },
+  bifrost: { target: [-16, 7.3, -21.5], yaw: 0, pitch: 0.24, size: [14.4, 9] },
+  'nus-college-club': { target: [16, 1.1, 20.4], yaw: -0.3, pitch: 0.38, size: [10, 7.2] },
+  'minecraft-agent': { target: [1.6, 0.9, 19.2], yaw: 0.75, pitch: 0.42, size: [11, 8] },
+};
 
 // ── Places the acts and the builder both need ─────────────────────────────
 

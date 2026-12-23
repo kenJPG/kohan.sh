@@ -92,6 +92,8 @@ type Uniforms = Record<string, WebGLUniformLocation | null>;
 interface Camera { target: Vec3; yaw: number; pitch: number; distance: number; x: number; y: number }
 
 const FOV = 0.5;
+/** How much of the way to the action a phone's camera moves. */
+const LEAN = 0.4;
 const INTRO_SECONDS = 1.6;
 const IDENTITY = translation(0, 0, 0);
 const CARD = [0, 1, 2, 0, 2, 3];
@@ -170,6 +172,9 @@ export class World {
   private signs: { line: Line; at: Vec3 }[] = [];
   private written = '';
   private caption: { lines: Line[]; at: Vec3 } | null = null;
+  /** Who a phone's camera leans towards, and how far it has leaned. */
+  private star: Vec3 | null = null;
+  private lean: Vec3 = [0, 0, 0];
   /** The camera has all but stopped, so there is time to read. */
   private arrived = true;
   private bookEnds = 0;
@@ -536,7 +541,7 @@ export class World {
   /** Runs every act, watched or not, so the whole place is always busy. */
   private perform(dt: number, moment?: number): void {
     this.mobs = []; this.loose = []; this.sprites = []; this.hitboxes = []; this.signs = []; this.prints = [];
-    this.caption = null;
+    this.caption = this.star = null;
     const watching = this.walking ? this.near : this.scene;
     const roomy = this.o.roomy();
     let tally: [string, Tally[]] | null = null;
@@ -563,6 +568,7 @@ export class World {
         caption: (lines, at) => { if (watched && roomy) this.caption = { lines, at }; },
         tally: (title, rows) => { if (watched && roomy) tally = [title, rows]; },
         note: (line, at) => { if (watched && !roomy && this.arrived && line.text) this.caption = { lines: [line], at }; },
+        watch: (at) => { if (watched && !roomy) this.star = at; },
       };
       act.play(stage, t, dt, watched);
     }
@@ -641,8 +647,11 @@ export class World {
     const { canvas } = this.o;
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const span = 2 * Math.tan(FOV / 2);
+    // Slow and only part of the way, so the picture drifts and never chases.
+    const drift = this.o.reducedMotion ? 0 : 1 - Math.exp(-dt * 1.8);
+    this.lean = this.lean.map((v, i) => v + ((this.star ? (this.star[i] - shot.target[i]) * LEAN : 0) - v) * drift) as Vec3;
     const goal: Camera = {
-      target: shot.target, yaw: shot.yaw, pitch: shot.pitch,
+      target: shot.target.map((v, i) => v + this.lean[i]) as Vec3, yaw: shot.yaw, pitch: shot.pitch,
       distance: Math.max(shot.size[0] / (area.w * aspect * span), shot.size[1] / (area.h * span)),
       x: area.x * 2 - 1, y: 1 - area.y * 2,
     };

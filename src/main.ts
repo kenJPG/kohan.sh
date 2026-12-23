@@ -1,6 +1,6 @@
 import { burst, palette } from './shards';
 import { createBand } from './bands';
-import { SHOTS, WIDE, type Shot } from './world/island';
+import { CLOSE_UPS, SHOTS, WIDE, type Shot } from './world/island';
 import type { Rig, World } from './world/world';
 
 declare global {
@@ -86,7 +86,7 @@ function createTour(canvas: HTMLCanvasElement): Tour {
   const steps = Array.from(document.querySelectorAll<HTMLElement>('.step'));
   const back = $<HTMLAnchorElement>('.turn--back'), next = $<HTMLAnchorElement>('.turn--next');
   const close = $<HTMLAnchorElement>('.book__close');
-  const number = $('.turns__page');
+  const number = $('.turns__number');
   leaves.forEach((leaf, i) => leaf.style.setProperty('--n', String(i)));
 
   type View = { shot: Shot; area: Rig['area'] };
@@ -124,7 +124,7 @@ function createTour(canvas: HTMLCanvasElement): Tour {
           : { x: 0.5, y: (wordsEnd + gap / 2) / height, w: 0.95, h: gap / height },
       },
       ...steps.map((step): Stop => ({
-        at: top(step), shot: SHOTS[step.id], scene: step.id,
+        at: top(step), shot: (ROOMY.matches ? SHOTS : CLOSE_UPS)[step.id], scene: step.id,
         area: wide ? { x: 1 - free / 2, y: 0.5, w: free * 0.95, h: 0.88 } : { x: 0.5, y: (above * 0.52) / height, w: 0.98, h: (above * 0.94) / height },
       })),
       {
@@ -143,7 +143,7 @@ function createTour(canvas: HTMLCanvasElement): Tour {
       leaf.classList.toggle('is-turned', i < open);
     });
     const name = (i: number) => leaves[i].dataset.tagName!;
-    number.textContent = `Page ${open + 1} of ${leaves.length}`;
+    number.textContent = `${open + 1} of ${leaves.length}`;
     back.hash = open ? steps[open - 1].id : 'top';
     back.ariaLabel = open ? `Back: ${name(open - 1)}` : 'Back to start';
     const last = open === leaves.length - 1;

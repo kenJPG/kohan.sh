@@ -4,7 +4,8 @@
   "role": "AI Engineer / Software Engineer",
   "email": "kenneth.chen1337@gmail.com",
   "location": "Singapore",
-  "now": "Studying computer science at NUS. Available May to Aug 2027.",
+  "now": "Studying computer science at NUS.",
+  "available": "Available May to Aug 2027",
   "resume": {
     "href": "/kenneth-chen-ko-han-resume.pdf",
     "label": "Resume"
@@ -34,6 +35,7 @@
         "My system turns air traffic control speech into text as it is spoken. It won the RSAF Vanguard Award for innovation.",
         "It was trialled on edge devices in the control room. My [open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC) is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month."
       ],
+      "brief": "[Open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), 1,100 downloads in its best month.",
       "chart": {
         "title": "Word error rate, lower is better",
         "source": "Jacktol ATC-ASR test set",
@@ -170,7 +172,7 @@
       "headline": "Ticketing for a dinner of 900+",
       "body": [
         "I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.",
-        "Each check-in is one atomic update, so the same ticket cannot get in twice, and student data is encrypted."
+        "Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted."
       ],
       "logo": "/logos/nusc-club.webp",
       "facts": [

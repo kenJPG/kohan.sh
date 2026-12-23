@@ -133,6 +133,7 @@ export const farm: Act = {
     if (t > 0.3 && t < FIRST) stage.note({ text: `<Kenneth> ${typed('get six hay bales', t - 0.3, 18)}` }, beside);
     else if (t > DONE + 0.2 && t < REGROW) stage.note({ text: '<Kenneth> ty!' }, beside);
     const head: Vec3 = [agent.x, 1.2 + nod, agent.z];
+    stage.watch([agent.x, 0, agent.z]);
     if (t > FIRST && t < DONE) {
       const held = cut - crafted * PER_BALE;
       const step = agent.doing === 'harvest' ? `picking wheat, ${held} of ${ROW * 2}`
