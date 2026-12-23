@@ -244,8 +244,6 @@ const html = `<!DOCTYPE html>
           </div>
           <p class="hero__role">${esc(role)}</p>
           <p class="hero__opener">${prose(content.opener)}</p>
-          <p class="hero__intro">${linkify(content.intro)}</p>
-          <p class="hero__now">${content.now.split(/(?<=\.) /).map((s) => `<span>${prose(s)}</span>`).join(" ")}</p>
           <div class="hero__actions">
             <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
             <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
@@ -261,8 +259,9 @@ const html = `<!DOCTYPE html>
           <div class="book__leaves">
           ${content.stories.map(renderStory).join("\n          ")}
           </div>
+          <a class="button button--quiet book__close" href="#top">Back to start</a>
           <nav class="turns" aria-label="Turn the page">
-            <a class="turn turn--back" href="#top" aria-label="Back" hidden></a>
+            <a class="turn turn--back" href="#top" aria-label="Back to start"></a>
             <p class="turns__page" aria-live="polite">Page 1 of ${pageCount}</p>
             <a class="turn turn--next" href="#${esc(content.stories[1].slug)}"><span>Next: ${esc(content.stories[1].tag)}</span></a>
           </nav>
@@ -308,6 +307,7 @@ const html = `<!DOCTYPE html>
         <div>
           <h2 class="contact__title" id="contact-title">Say hi</h2>
           <p class="contact__email"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
+          <p class="contact__now">${prose(content.now)}</p>
           <p class="contact__links">
           ${renderLinks(content.links)}
           ${external(resume.href, resume.label)}

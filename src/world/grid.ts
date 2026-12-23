@@ -34,6 +34,11 @@ export class Grid {
     }
     return true;
   }
+  each(visit: (x: number, y: number, z: number, block: number) => void): void {
+    this.cells.forEach((block, i) => {
+      if (block) visit(MIN[0] + (i % SIZE[0]), MIN[1] + Math.floor(i / (SIZE[0] * SIZE[2])), MIN[2] + (Math.floor(i / SIZE[0]) % SIZE[2]), block);
+    });
+  }
   opaque(x: number, y: number, z: number): boolean {
     return BLOCKS[this.get(x, y, z)]?.opaque ?? false;
   }

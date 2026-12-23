@@ -1,5 +1,6 @@
-import { AIR, BLOCKS, RAIL, WATER, tile, type Box } from './blocks';
+import { AIR, BLOCKS, RAIL, WATER, tile, type Box, type Part } from './blocks';
 import { CHUNK, MIN, SIZE, type Grid } from './grid';
+import { partsAt } from './shape';
 
 /** x, y, z, u, v, tile row, light */
 export const STRIDE = 7;
@@ -39,10 +40,13 @@ export const FACES: Face[] = [
 ];
 const AO = [0.52, 0.7, 0.86, 1];
 
-/** Pushes one face of a box (block-local, 0..1) as two triangles. */
+/**
+ * Pushes one face of a box (in sixteenths) as two triangles. Four lights are those of
+ * the corners of a full face, and a smaller one picks up what falls on its part of it.
+ */
 export function pushFace(
   out: Sink, f: Face, ox: number, oy: number, oz: number,
-  b: Box, row: number, light: number | number[], flip = false,
+  b: Box, row: number, light: number | number[], flip = false, look?: NonNullable<Part['faces']>[number], tilt = 0,
 ): void {
   const order = flip ? FLIPPED : QUAD;
   for (let i = 0; i < 6; i++) {
@@ -54,7 +58,19 @@ export function pushFace(
       else if (f.u[a]) { P[a] = (f.u[a] > 0) === right ? to : from; u = f.u[a] > 0 ? P[a] : 1 - P[a]; }
       else { P[a] = (f.v[a] > 0) === low ? to : from; v = f.v[a] > 0 ? P[a] : 1 - P[a]; }
     }
-    out.vertex(ox + P[0], oy + P[1], oz + P[2], u, v, row, typeof light === 'number' ? light : light[at]);
+    const l = typeof light === 'number' ? light
+      : (light[0] * (1 - u) + light[1] * u) * (1 - v) + (light[3] * (1 - u) + light[2] * u) * v;
+    if (look) {
+      const [, u0, v0, u1, v1, turns = 0] = look, corner = (at + 3 * turns) % 4;
+      u = (corner === 1 || corner === 2 ? u1 : u0) / 16;
+      v = (corner >= 2 ? v1 : v0) / 16;
+    }
+    if (tilt) {
+      const y = P[1] - 0.5, z = P[2] - 0.5, c = Math.cos(tilt), s = Math.sin(tilt);
+      P[1] = 0.5 + y * c - z * s;
+      P[2] = 0.5 + y * s + z * c;
+    }
+    out.vertex(ox + P[0], oy + P[1], oz + P[2], u, v, row, l);
   }
 }
 const P = [0, 0, 0];
@@ -99,7 +115,7 @@ export function meshChunk(g: Grid, chunk: number): { still: Float32Array; moving
 
     if (def.shape === 'cross' || def.shape === 'crop') {
       const sheets = def.shape === 'cross'
-        ? [[0.15, 0.15, 0.85, 0.85], [0.15, 0.85, 0.85, 0.15]]
+        ? [[0.05, 0.05, 0.95, 0.95], [0.05, 0.95, 0.95, 0.05]]
         : [[0, 0.25, 1, 0.25], [0, 0.75, 1, 0.75], [0.25, 0, 0.25, 1], [0.75, 0, 0.75, 1]];
       // Crops stand on farmland, which is a pixel lower than other blocks.
       const base = def.shape === 'crop' ? y - 1 / 16 : y;
@@ -138,16 +154,14 @@ export function meshChunk(g: Grid, chunk: number): { still: Float32Array; moving
       continue;
     }
 
-    for (const f of FACES) {
-      const row = (f.n[2] === 1 ? def.front : f.n[2] === -1 ? def.back : undefined) ?? def.tiles[f.slot];
-      if (def.shape === 'boxes') {
-        for (const b of def.boxes!) pushFace(out, f, x, y, z, b, row, f.shade);
-        continue;
-      }
+    const parts = partsAt(g, x, y, z);
+    FACES.forEach((f, side) => {
+      const row = (f.n[2] === 1 ? def.front : f.n[2] === -1 ? def.back : f.n[0] === -1 ? def.left : undefined) ?? def.tiles[f.slot];
       const [nx, ny, nz] = f.n;
       const next = g.get(x + nx, y + ny, z + nz);
+      const hidden = g.opaque(x + nx, y + ny, z + nz);
       // Same-type neighbours hide each other too, so glass panes read as one sheet.
-      if (g.opaque(x + nx, y + ny, z + nz) || (next === block && def.name === 'glass')) continue;
+      if (!parts && (hidden || (next === block && def.name === 'glass'))) return;
 
       // Corner darkening from the three cells that touch each vertex.
       const occ = (a: number, b: number) =>
@@ -156,8 +170,18 @@ export function meshChunk(g: Grid, chunk: number): { still: Float32Array; moving
         const s1 = occ(a, 0), s2 = occ(0, b);
         return AO[s1 && s2 ? 0 : 3 - s1 - s2 - occ(a, b)] * f.shade;
       });
-      pushFace(out, f, x, y, z, FULL, row, ao, ao[0] + ao[2] < ao[1] + ao[3]);
-    }
+      const flip = ao[0] + ao[2] < ao[1] + ao[3];
+      if (!parts) { pushFace(out, f, x, y, z, FULL, row, ao, flip); return; }
+      const axis = f.n.findIndex((n) => n), edge = f.n[axis] > 0 ? 16 : 0;
+      for (const { box, tiles, faces, tilt } of parts) {
+        const look = faces?.[side];
+        if (look === null) continue;
+        // Only a face in the plane of the block's own side can be covered or darkened by what is next to it.
+        const flush = box[f.n[axis] > 0 ? axis + 3 : axis] === edge && !tilt;
+        if (flush && (hidden || (next === block && parts.length === 1))) continue;
+        pushFace(out, f, x, y, z, box, look?.[0] ?? tiles?.[f.slot] ?? row, flush ? ao : f.shade, flush && flip, look, tilt);
+      }
+    });
   }
   return { still: out.view(), moving: moving.view() };
 }

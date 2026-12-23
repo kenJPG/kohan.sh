@@ -60,10 +60,10 @@ export const library: Act = {
         const given = ease((tau - ENCHANT + 0.5) / 0.5);
         const bob = Math.sin(t * 3) * 0.06;
         const [cx, cy, cz] = TOP;
-        if (tau > ARRIVE * 0.5 && tau < READY) stage.sprite('item_paper', mix(pose.x + 0.45, cx, given), mix(1.9, cy + 0.75, given) + bob * given, mix(pose.z + 0.4, cz, given), 0.75);
+        if (tau > ARRIVE * 0.5 && tau < READY) stage.sprite('item_paper', mix(pose.x + 0.38, cx, given), mix(2.05, cy + 0.75, given) + bob * given, mix(pose.z + 0.34, cz, given), 0.5);
         if (tau >= READY) {
           const taken = ease((tau - READY - 0.6) / 0.5);
-          stage.sprite('item_enchanted_book', mix(cx, pose.x + 0.45, taken), mix(cy + 0.8, 1.9, taken), mix(cz, pose.z + 0.4, taken), 0.95);
+          stage.sprite('item_enchanted_book', mix(cx, pose.x + 0.38, taken), mix(cy + 0.8, 2.05, taken), mix(cz, pose.z + 0.34, taken), 0.6);
         }
         if (tau > ENCHANT && tau < READY + 0.2) {
           // Letters leave the shelves and fall into the page.
@@ -76,7 +76,7 @@ export const library: Act = {
           }
         }
         if (passes(tau, dt, READY)) {
-          for (let i = 0; i < 26; i++) stage.emit(['glint'], [pose.x + jitter(0.7), 1.4 + Math.random() * 1.7, pose.z + 0.2 + jitter(0.6)], [jitter(0.4), 0.5 + Math.random() * 0.6, jitter(0.4)], 1 + Math.random() * 0.8, 0.17, 0);
+          for (let i = 0; i < 26; i++) stage.emit(['glint'], [pose.x + jitter(0.6), 1.2 + Math.random() * 1.7, pose.z + 0.2 + jitter(0.6)], [jitter(0.4), 0.5 + Math.random() * 0.6, jitter(0.4)], 1 + Math.random() * 0.8, 0.17, 0);
           for (let i = 0; i < 16; i++) stage.emit(['spark_gold', 'spark_5', 'spark_7'], [cx, cy + 0.8, cz], [jitter(2.4), jitter(2.4), jitter(2.4)], 0.6, 0.15, 0);
         }
         const above: [number, number, number] = [-3.4, 4.7, -3.2];
@@ -95,10 +95,10 @@ export const library: Act = {
           hop = Math.max(0, Math.sin(t * 6 + k)) * 0.1;
           for (let i = drizzle(2.5, dt); i > 0; i--) stage.emit(['glint'], [pose.x + jitter(0.6), 2 + Math.random(), pose.z + jitter(0.4)], [0, 0.3, 0], 1, 0.14, 0);
         }
-        stage.tag({ text: title, tone: 'green' }, [pose.x, 3.55 + hop, pose.z]);
+        stage.tag({ text: title, tone: 'green' }, [pose.x, 3.25 + hop, pose.z]);
       } else {
         // Home the long way, behind the library, and back into the queue in plain clothes.
-        const way: [number, number][] = [bench, [station.x + 0.5, PATH_Z], [7.2, -3.6], [7.2, -9.4], [-10.4, -9.4], [-10.6, -4.6], [-11.4, -3], QUEUE[2]];
+        const way: [number, number][] = [bench, [station.x + 0.5, PATH_Z], [6.4, -3.6], [6.4, -8.5], [-9.6, -8.5], [-9.7, -4.6], [-10.6, -3], QUEUE[2]];
         const arriveAt = SLOT * (CROWD - 2);
         const speed = lengthOf(way) / (arriveAt - SLOT * 3.1);
         if (tau < arriveAt) {
@@ -113,7 +113,7 @@ export const library: Act = {
         }
       }
       const model = (hired ? `villager_${station.job}` : 'villager_none') as ModelName;
-      stage.mob(model, { x: pose.x, y: 1 + hop, z: pose.z, yaw: pose.yaw, stride: pose.moving ? tau * 11 : 0, size: 1.15 });
+      stage.mob(model, { x: pose.x, y: 1 + hop, z: pose.z, yaw: pose.yaw, stride: pose.moving ? tau * 11 : 0 });
     }
 
     // The table's book, which opens for whoever is next.

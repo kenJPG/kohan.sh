@@ -12,8 +12,8 @@ const SWEEP = 0.085;
 const WALK = 1.35, BOX = 1.45, SNAP = 2.05, HUNG = 3.05;
 const YELLOW: [number, number, number] = [1, 0.89, 0.2];
 /** Where the golem stops for each picture, and which way it faces. */
-const MARKS: [x: number, z: number, yaw: number][] = [[-19.3, -21.4, -0.15], [-20.2, -22.1, 0.5], [-18.8, -21.9, -0.75], [-19.6, -20.9, 0.15], [-20.1, -21.8, -0.45], [-18.9, -21.2, 0.35], [-19.7, -22.2, -1]];
-const SIZE = 1.12, REACH = 0.98, HEIGHT = 3.02;
+const MARKS: [x: number, z: number, yaw: number][] = [[-19.2, -21.4, -0.15], [-20.1, -20.9, 0.5], [-18.8, -21.9, -0.75], [-19.6, -20.8, 0.15], [-20.2, -21, -0.45], [-18.9, -21.2, 0.35], [-19, -22, -1]];
+const REACH = 0.9, HEIGHT = 2.72;
 const EYE: Vec3 = [LENS[0] + 0.6, LENS[1] + 0.45, LENS[2] - 0.2];
 const COUNT = SCENES.length;
 const mark = (n: number) => MARKS[((n % MARKS.length) + MARKS.length) % MARKS.length];
@@ -41,7 +41,7 @@ export const filmset: Act = {
     const x = n ? mix(ax, bx, f) : bx, z = n ? mix(az, bz, f) : bz;
     const y = SET.y + 1;
     const wave = s > SNAP + 0.2 ? Math.sin(clamp((s - SNAP - 0.2) / 1) * Math.PI) * 1.9 : 0;
-    stage.mob('iron_golem', { x, y, z, yaw: n ? mix(heading > 1.6 ? heading - 6.283 : heading, facing, turn) : facing, stride: walking ? s * 9 : 0, arm: wave, size: SIZE });
+    stage.mob('iron_golem', { x, y, z, yaw: n ? mix(heading > 1.6 ? heading - 6.283 : heading, facing, turn) : facing, stride: walking ? s * 9 : 0, arm: wave });
     if (s > BOX) {
       const loose = 1 + (1 - ease((s - BOX) / 0.35)) * 0.7;
       stage.box([x - REACH * loose, y + 0.03, z - REACH * loose], [x + REACH * loose, y + HEIGHT * loose, z + REACH * loose], YELLOW);
@@ -49,7 +49,7 @@ export const filmset: Act = {
 
     // ── The picture ──
     if (passes(t, dt, n * EVERY + SNAP) || (!dt && Math.abs(s - SNAP) < 0.01)) {
-      stage.snap(n % FRAMES.length, EYE, [x, y + 1.45, z], sky);
+      stage.snap(n % FRAMES.length, EYE, [x, y + 1.35, z], sky);
       if (dt) for (let i = 0; i < 14; i++) stage.emit(['spark_7', 'spark_5', 'spark_1'], [EYE[0], EYE[1] + 0.2, EYE[2] - 0.4], [jitter(2.2), jitter(2.2), -1 - Math.random() * 2], 0.4, 0.16, 0);
     }
     const flash = s > SNAP - 0.12 && s < SNAP + 0.16;
@@ -69,7 +69,7 @@ export const filmset: Act = {
     }
     // The cartographer looks after the wall.
     const pleased = clamp((s - HUNG) / 0.8);
-    stage.mob('villager_cartographer', { x: -7.6, y: y + Math.abs(Math.sin(pleased * Math.PI * 2)) * 0.3, z: -21.4, yaw: -1.9 + Math.sin(t * 0.7) * 0.25, size: 1.1 });
+    stage.mob('villager_cartographer', { x: -7.6, y: y + Math.abs(Math.sin(pleased * Math.PI * 2)) * 0.3, z: -21.4, yaw: -1.9 + Math.sin(t * 0.7) * 0.25 });
 
     // ── Writing ──
     const above: Vec3 = [-19, 12.6, -22];

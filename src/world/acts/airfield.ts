@@ -48,7 +48,7 @@ function voice(stage: Stage, from: Vec3, to: Vec3, s: number): void {
     const f = (s - i * 0.13) / TRAVEL;
     if (f <= 0 || f >= 1) continue;
     const sway = Math.sin(f * 9 + i * 2) * 0.35;
-    stage.sprite(NOTES[i % 4], mix(from[0], to[0], f), mix(from[1], to[1], f) + Math.sin(f * Math.PI) * 1.4 + sway, mix(from[2], to[2], f), 0.62);
+    stage.sprite(NOTES[i % 4], mix(from[0], to[0], f), mix(from[1], to[1], f) + Math.sin(f * Math.PI) * 1.4 + sway, mix(from[2], to[2], f), 0.55);
   }
 }
 
@@ -66,7 +66,7 @@ export const airfield: Act = {
       const tau = mod(t + pilot.at, LAP);
       const [x, y, z] = circuit(tau);
       const airborne = tau > LAUNCH;
-      let head: Vec3 = [x, y + 2.3, z];
+      let head: Vec3 = [x, y + 2.1, z];
       if (airborne) {
         const next = circuit(Math.min(LAP - 0.001, tau + 0.08)), last = circuit(Math.max(LAUNCH, tau - 0.08));
         const [dx, dy, dz] = next.map((v, k) => v - last[k]);
@@ -76,11 +76,11 @@ export const airfield: Act = {
         // Out of the launch the body tips forward; over the threshold it stands up to land.
         const prone = ease((tau - LAUNCH) / 0.7) * (1 - ease((tau - 17.3) / 0.7));
         stage.mob(pilot.model, {
-          x, y: y - 0.55 * prone, z, yaw: tau < LAUNCH + 0.3 ? -Math.PI / 2 : yaw,
+          x, y: y - 0.4 * prone, z, yaw: tau < LAUNCH + 0.3 ? -Math.PI / 2 : yaw,
           pitch: (Math.PI / 2 - climb * 0.8) * prone, roll: clamp(-Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.1, -0.75, 0.75) * prone,
-          wings: Math.max(prone, ease((tau - 17) / 0.5)), size: 1.4,
+          wings: Math.max(prone, ease((tau - 17) / 0.5)),
         });
-        head = [x, y + 1.7, z];
+        head = [x, y + 1.5, z];
         if (tau < LAUNCH + 1.7) {
           stage.sprite('item_firework_rocket', x - 0.3, y + 0.5, z + 0.7, 0.4);
           for (let i = drizzle(70, dt); i > 0; i--) stage.emit(['spark_1', 'spark_3', 'spark_5', 'spark_7'], [x + jitter(0.2), y - 0.2, z + jitter(0.2)], [jitter(0.5), -1.6 + jitter(0.5), jitter(0.5)], 0.9 + Math.random() * 0.5, 0.17, 1);
@@ -88,7 +88,7 @@ export const airfield: Act = {
       } else {
         const rolling = 1 - tau / STOPPED;
         const salute = tau > STOPPED + 0.15 && tau < LAUNCH - 0.25;
-        stage.mob(pilot.model, { x, y, z, yaw: salute ? 0.4 : -Math.PI / 2, stride: rolling > 0 ? tau * 15 : 0, arm: salute ? 2.6 : 0, wings: ease(rolling * 2), size: 1.4 });
+        stage.mob(pilot.model, { x, y, z, yaw: salute ? 0.4 : -Math.PI / 2, stride: rolling > 0 ? tau * 15 : 0, arm: salute ? 2.6 : 0, wings: ease(rolling * 2) });
         if (rolling > 0.35) for (let i = drizzle(26, dt); i > 0; i--) stage.emit(['generic_7', 'generic_5', 'generic_3', 'generic_1'], [x + 0.4, y + 0.1, z + jitter(0.4)], [1 + jitter(0.4), 0.7, jitter(0.5)], 0.6, 0.2, 0);
       }
       if (passes(tau, dt, TOUCHDOWN + 0.02) || passes(tau, dt, LAUNCH)) stage.crumbs([x - 0.5, 7.6, z - 0.5], 'gray', 14);

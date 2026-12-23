@@ -85,6 +85,7 @@ function createTour(canvas: HTMLCanvasElement): Tour {
   const leaves = Array.from(book.querySelectorAll<HTMLElement>('.leaf'));
   const steps = Array.from(document.querySelectorAll<HTMLElement>('.step'));
   const back = $<HTMLAnchorElement>('.turn--back'), next = $<HTMLAnchorElement>('.turn--next');
+  const close = $<HTMLAnchorElement>('.book__close');
   const number = $('.turns__page');
   leaves.forEach((leaf, i) => leaf.style.setProperty('--n', String(i)));
 
@@ -143,8 +144,8 @@ function createTour(canvas: HTMLCanvasElement): Tour {
     });
     const name = (i: number) => leaves[i].dataset.tagName!;
     number.textContent = `Page ${open + 1} of ${leaves.length}`;
-    back.hidden = open === 0;
-    if (open) { back.hash = steps[open - 1].id; back.ariaLabel = `Back: ${name(open - 1)}`; }
+    back.hash = open ? steps[open - 1].id : 'top';
+    back.ariaLabel = open ? `Back: ${name(open - 1)}` : 'Back to start';
     const last = open === leaves.length - 1;
     next.hash = last ? 'school' : steps[open + 1].id;
     next.firstElementChild!.textContent = `Next: ${last ? 'School' : name(open + 1)}`;
@@ -167,7 +168,8 @@ function createTour(canvas: HTMLCanvasElement): Tour {
   document.addEventListener('keydown', (e) => {
     if (journey.dataset.at === 'surface' || journey.classList.contains('is-walking') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'ArrowRight') next.click();
-    if (e.key === 'ArrowLeft' && open) back.click();
+    if (e.key === 'ArrowLeft') back.click();
+    if (e.key === 'Escape') close.click();
   });
 
   const rig = (): Rig => {
@@ -267,7 +269,7 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     } else if (!upright && Math.abs(dx) > 32 && touch.inBook) {
       touch.state = 'done';
       if (dx < 0) go(at + 1);
-      else if (at > 1) go(at - 1);
+      else go(at - 1);
     }
   }, { passive: false });
   const count = (e: TouchEvent) => { fingers = e.touches.length; if (!fingers) rest(sent ? 500 : 160); };
@@ -333,8 +335,8 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     if (!link) return;
     e.preventDefault();
     const id = link.hash.slice(1);
-    const k = id === 'work' ? 1 : stops().findIndex((s) => s.scene === id);
-    if (k > 0) go(k);
+    const k = id === 'top' ? 0 : id === 'work' ? 1 : stops().findIndex((s) => s.scene === id);
+    if (k >= 0) go(k);
     else leave(id);
   });
 

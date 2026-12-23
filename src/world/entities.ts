@@ -51,6 +51,8 @@ const SHEET_ROWS = FIRST_SKIN + Object.keys(SKINS).length;
 const SHEET = 64;
 /** Most mobs fill half of this; the iron golem uses it all, two rows deep. */
 const WIDTH = 128;
+/** The game draws people a little under their modelled 32 pixels, and everything else as it comes. */
+const PERSON = 0.9375;
 const H = Math.PI / 2;
 
 const legs = (x: number, z: number, h: number, extra: Partial<Part> = {}): Part[] =>
@@ -81,12 +83,13 @@ const seated = (): Part[] => [
   { size: [4, 12, 4], uv: [0, 16], at: [-2, 1, 6], rotX: -H },
 ];
 const skinRow = (name: SkinName) => FIRST_SKIN + Object.keys(SKINS).indexOf(name);
-const pilot = (name: SkinName) => ({ row: skinRow(name), parts: [
+const person = (name: SkinName, parts: Part[]) => ({ row: skinRow(name), size: PERSON, parts });
+const pilot = (name: SkinName) => ({ row: skinRow(name), size: PERSON, parts: [
   ...standing(),
   { size: [10, 20, 2], uv: [22, 0], at: [0, 14, -3], pivot: [5, 24, -2], wing: 1, grow: 0.1, row: ENTITY_ROWS.elytra },
   { size: [10, 20, 2], uv: [22, 0], at: [0, 14, -3], pivot: [-5, 24, -2], wing: -1, grow: 0.1, mirror: true, row: ENTITY_ROWS.elytra },
 ] as Part[] });
-const villager = (row: number) => ({ row, parts: [
+const villager = (row: number) => ({ row, size: PERSON, parts: [
   { size: [8, 10, 8], uv: [0, 0], at: [0, 29, 0] },
   { size: [2, 4, 2], uv: [24, 0], at: [0, 25, 5] },
   { size: [8, 10, 8], uv: [32, 0], at: [0, 29, 0], grow: 0.51 },
@@ -100,6 +103,7 @@ const villager = (row: number) => ({ row, parts: [
   { size: [4, 12, 4], uv: [0, 22], at: [-2, 6, 0], swing: -1, mirror: true },
 ] as Part[] });
 
+interface Model { row: number; parts: Part[]; size?: number }
 const MODELS = {
   cow: { row: ENTITY_ROWS.cow, parts: [
     { size: [12, 18, 10], uv: [18, 4], at: [0, 17, -1], rotX: H },
@@ -166,23 +170,23 @@ const MODELS = {
   villager_librarian: villager(ENTITY_ROWS.villager_librarian),
   villager_armorer: villager(ENTITY_ROWS.villager_armorer),
   villager_cartographer: villager(ENTITY_ROWS.villager_cartographer),
-  agent: { row: skinRow('agent'), parts: standing() },
-  agent_carrying: { row: skinRow('agent'), parts: carrying() },
-  ana: { row: skinRow('ana'), parts: standing() },
-  bo: { row: skinRow('bo'), parts: standing() },
-  mei: { row: skinRow('mei'), parts: standing() },
-  ravi: { row: skinRow('ravi'), parts: standing() },
-  jo: { row: skinRow('jo'), parts: standing() },
-  ana_seated: { row: skinRow('ana'), parts: seated() },
-  bo_seated: { row: skinRow('bo'), parts: seated() },
-  mei_seated: { row: skinRow('mei'), parts: seated() },
-  ravi_seated: { row: skinRow('ravi'), parts: seated() },
-  jo_seated: { row: skinRow('jo'), parts: seated() },
+  agent: person('agent', standing()),
+  agent_carrying: person('agent', carrying()),
+  ana: person('ana', standing()),
+  bo: person('bo', standing()),
+  mei: person('mei', standing()),
+  ravi: person('ravi', standing()),
+  jo: person('jo', standing()),
+  ana_seated: person('ana', seated()),
+  bo_seated: person('bo', seated()),
+  mei_seated: person('mei', seated()),
+  ravi_seated: person('ravi', seated()),
+  jo_seated: person('jo', seated()),
   parrot: pilot('parrot'),
   bee: pilot('bee'),
   phantom: pilot('phantom'),
-  kenneth: { row: skinRow('kenneth'), parts: standing() },
-  kenneth_sitting: { row: skinRow('kenneth'), parts: sitting() },
+  kenneth: person('kenneth', standing()),
+  kenneth_sitting: person('kenneth', sitting()),
 };
 export type ModelName = keyof typeof MODELS;
 
@@ -201,8 +205,9 @@ export interface Pose {
   peck?: number;
   /** How far elytra are open, 0 to 1. */
   wings?: number;
-  size?: number;
 }
+
+
 const CHEST = 18;
 const NECK = 24;
 /** The game's own sneaking pose: how far each part drops, and how far the hips sit behind the neck. */
@@ -333,9 +338,9 @@ export class Entities {
     gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.count * PER_BOX), gl.DYNAMIC_DRAW);
   }
 
-  private add(name: ModelName, { x, y, z, yaw, pitch = 0, roll = 0, stride = 0, arm = 0, sneak = 0, peck = 0, wings = 0, size = 1 }: Pose): void {
+  private add(name: ModelName, { x, y, z, yaw, pitch = 0, roll = 0, stride = 0, arm = 0, sneak = 0, peck = 0, wings = 0 }: Pose): void {
     const { base, part: m } = this;
-    const { row, parts } = MODELS[name];
+    const { row, parts, size = 1 } = MODELS[name] as Model;
     base.reset();
     base.move(x, y, z);
     base.rotY(yaw);

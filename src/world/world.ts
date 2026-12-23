@@ -10,6 +10,7 @@ import { CHUNK, CHUNKS, MIN, SIZE, type Grid } from './grid';
 import { FRAMES, LANDMARKS, buildIsland, railway, type Shot } from './island';
 import { SHADOW_SIZE, SUNLIGHT, sunMatrix } from './light';
 import { FACES, STRIDE, Sink, meshChunk, pushFace } from './mesh';
+import { solidsAt } from './shape';
 import type { Act, Line, Particle, Stage, Tally } from './stage';
 import { multiply, perspective, rotateY, scale, transform, translation, view, type Mat4, type Vec3 } from './mat4';
 
@@ -29,7 +30,9 @@ void main(){
     vec3 n = l > 1.0005 ? SUN : normalize(cross(dFdx(world), dFdy(world)));
     rgb = lit(rgb, sunlight(world, n));
   }
-  o = vec4(min(rgb, 1.) * alpha, alpha);
+  // Falling water thins out on its way into the void.
+  float a = !plain && alpha < 1. ? alpha * smoothstep(-14., -5., world.y) : alpha;
+  o = vec4(min(rgb, 1.) * a, a);
 }`;
 const DEPTH_FRAG = `#version 300 es
 precision mediump float; precision mediump sampler2DArray;
@@ -109,8 +112,9 @@ const LEAST_MS = 9.5;
 /** Script time a frame may spend on blocks that changed; the rest wait for the next one. */
 const MESHING_MS = 3;
 const ACTS: Act[] = [airfield, library, yard, filmset, farm, dinner];
-const EYE = 1.62;
-const HALF_WIDTH = 0.3;
+/** The player's own measurements: blocks, blocks a second, and the default field of view. */
+const EYE = 1.62, TALL = 1.8, HALF_WIDTH = 0.3, STEP = 0.6;
+const WALK = 4.317, SPRINT = 5.612, GRAVITY = 32, JUMP = 8.95, SIGHT = (70 * Math.PI) / 180;
 const SPAWN: Vec3 = [-1.5, 1, 6.8];
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -140,7 +144,6 @@ export class World {
   private rehearsed = false;
   private chunks: { still: Mesh; moving: Mesh }[];
   private clouds: Mesh;
-  private jet: Mesh;
   private cubes = new Map<Tile, Mesh>();
   private scratch: Mesh;
   private lines: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer };
@@ -183,6 +186,8 @@ export class World {
   private particles: Particle[] = [];
 
   private walking = false;
+  /** How far the eyes still trail behind feet that have just gone up a step. */
+  private lag = 0;
   private body = { p: [...SPAWN] as Vec3, vy: 0, grounded: false, yaw: 0, pitch: 0 };
   private keys = new Set<string>();
   private near: string | null = null;
@@ -210,7 +215,6 @@ export class World {
     this.uploadTiles(tiles);
     this.chunks = Array.from({ length: CHUNKS }, () => ({ still: this.makeBuffer(), moving: this.makeBuffer() }));
     this.clouds = this.makeBuffer();
-    this.jet = this.makeBuffer();
     this.scratch = this.makeBuffer();
     this.fillProps();
 
@@ -336,13 +340,6 @@ export class World {
       cloud(-40, 14, -52, 13, 6), cloud(-35, 14, -55, 9, 4), cloud(12, 20, -66, 15, 6), cloud(18, 20, -69, 9, 4),
       cloud(46, 2, -30, 12, 6), cloud(51, 2, -34, 8, 5), cloud(20, -20, -24, 12, 5),
     ], 1.02);
-    // Nose towards +z, one unit to a sixteenth of a block.
-    build(this.jet, [
-      ['white_concrete', [-4, -4, -22, 4, 4, 20]], ['white_concrete', [-3, -3, 20, 3, 2, 25]],
-      ['gray_concrete', [-4.2, 0.5, 15, 4.2, 2.8, 20.2]], ['light_gray_concrete', [-28, -2, -4, 28, -0.6, 6]],
-      ['gray_concrete', [-15, -5, 0, -11, -2, 8]], ['gray_concrete', [11, -5, 0, 15, -2, 8]],
-      ['red_concrete', [-1, 4, -22, 1, 14, -14]], ['light_gray_concrete', [-10, 2, -22, 10, 3.2, -15]],
-    ]);
   }
 
   /** A loose block centred on the origin, made the first time it is asked for. */
@@ -548,7 +545,7 @@ export class World {
       this.times.set(act.slug, t);
       const watched = watching === act.slug;
       const stage: Stage = {
-        mob: (name, pose) => this.mobs.push([name, pose]),
+        mob: (name, pose) => this.mobs.push([name, { ...pose, y: pose.y - this.sunk(pose) }]),
         block: (name, x, y, z, size = 1, yaw = 0, glow = false) => this.loose.push({ tile: name, glow, model: [translation(x, y, z), rotateY(yaw), scale(size)].reduce(multiply) }),
         sprite: (name, x, y, z, size) => this.sprites.push({ row: tile(name), p: [x, y, z], size: size / 2 }),
         box: (low, high, color) => this.hitboxes.push([low, high, color]),
@@ -574,11 +571,18 @@ export class World {
     const forward = cart.yaw + (this.cart.dir < 0 ? Math.PI : 0);
     this.mobs.push(['minecart', { x: cart.x, y: cart.y + 0.12, z: cart.z, yaw: cart.yaw + Math.PI / 2 }]);
     // Kenneth cannot be on the train and at the farm; a pig minds his seat.
-    if (watching === 'minecraft-agent') this.mobs.push(['pig', { x: cart.x, y: cart.y + 0.2, z: cart.z, yaw: forward, size: 0.8 }]);
+    if (watching === 'minecraft-agent') this.mobs.push(['pig', { x: cart.x, y: cart.y + 0.2, z: cart.z, yaw: forward }]);
     else this.mobs.push(['kenneth_sitting', { x: cart.x, y: cart.y + 0.25, z: cart.z, yaw: forward }]);
     this.crowd();
     if (dt && this.finale && !this.walking) this.fireworks(dt);
     this.writeTally(tally);
+  }
+
+  /** Paths and farmland are a pixel lower than other ground, and so is whoever stands there. */
+  private sunk({ x, y, z }: Pose): number {
+    const top = Math.floor(y + 0.001);
+    const { name } = BLOCKS[this.grid.get(Math.floor(x), top - 1, Math.floor(z))] ?? {};
+    return y - top < 0.5 && (name === 'path' || name === 'farmland') ? 1 / 16 : 0;
   }
 
   /** Birds with nowhere in particular to be. */
@@ -657,28 +661,19 @@ export class World {
     };
   }
 
-  private blocked(p: Vec3): boolean {
-    for (let x = Math.floor(p[0] - HALF_WIDTH); x <= Math.floor(p[0] + HALF_WIDTH); x++)
-      for (let y = Math.floor(p[1]); y <= Math.floor(p[1] + 1.79); y++)
-        for (let z = Math.floor(p[2] - HALF_WIDTH); z <= Math.floor(p[2] + HALF_WIDTH); z++)
-        {
-          const def = BLOCKS[this.grid.get(x, y, z)];
-          if (def?.solid && y + (def.tall ?? 1) > p[1] + 0.0005) return true;
-        }
-    return false;
-  }
-
-  /** The highest thing under the feet, which on a slab is half a block up. */
-  private footing(): number {
-    const [px, py, pz] = this.body.p, y = Math.floor(py + 0.001);
-    let top = -Infinity;
-    for (let x = Math.floor(px - HALF_WIDTH); x <= Math.floor(px + HALF_WIDTH); x++)
-      for (let z = Math.floor(pz - HALF_WIDTH); z <= Math.floor(pz + HALF_WIDTH); z++)
-        for (const j of [y, y - 1]) {
-          const def = BLOCKS[this.grid.get(x, j, z)];
-          if (def?.solid && j + (def.tall ?? 1) <= py + 0.001) top = Math.max(top, j + (def.tall ?? 1));
-        }
-    return top === -Infinity ? py : top;
+  /** The top of the highest thing a body standing at `p` would overlap, or null if it fits. */
+  private bump(p: Vec3): number | null {
+    let top: number | null = null;
+    const low = p.map((v, i) => (i === 1 ? v : v - HALF_WIDTH) + 1e-4), high = p.map((v, i) => v + (i === 1 ? TALL : HALF_WIDTH) - 1e-4);
+    // From one block further down, for fences, which reach up into the block above.
+    for (let x = Math.floor(low[0]); x <= Math.floor(high[0]); x++)
+      for (let y = Math.floor(low[1]) - 1; y <= Math.floor(high[1]); y++)
+        for (let z = Math.floor(low[2]); z <= Math.floor(high[2]); z++)
+          for (const b of solidsAt(this.grid, x, y, z)) {
+            const cell = [x, y, z];
+            if (cell.every((c, i) => c + b[i] / 16 < high[i] && c + b[i + 3] / 16 > low[i])) top = Math.max(top ?? -Infinity, y + b[4] / 16);
+          }
+    return top;
   }
 
   private moveBody(dt: number): void {
@@ -686,33 +681,40 @@ export class World {
     const on = (...codes: string[]) => (codes.some((c) => keys.has(c)) ? 1 : 0);
     const forward = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown');
     const side = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft');
-    const speed = (on('ShiftLeft', 'ShiftRight') ? 7 : 4.6) / (Math.hypot(forward, side) || 1);
+    const speed = (on('ShiftLeft', 'ShiftRight') ? SPRINT : WALK) / (Math.hypot(forward, side) || 1);
     const sin = Math.sin(body.yaw), cos = Math.cos(body.yaw);
     const dx = (-sin * forward + cos * side) * speed * dt;
     const dz = (-cos * forward - sin * side) * speed * dt;
 
-    // One axis at a time, so walls are slid along rather than stuck to.
-    const tryMove = (axis: number, by: number): boolean => {
+    /** Moves along one axis if there is room; otherwise says how high the obstacle is. */
+    const move = (axis: number, by: number): number | null => {
       const next = [...body.p] as Vec3;
       next[axis] += by;
-      if (this.blocked(next)) return false;
-      body.p = next;
-      return true;
+      const top = this.bump(next);
+      if (top === null) body.p = next;
+      return top;
     };
+    // One axis at a time, so walls are slid along rather than stuck to.
     for (const [axis, by] of [[0, dx], [2, dz]]) {
-      if (!by || tryMove(axis, by) || !body.grounded) continue;
-      // Step straight up a single block instead of making visitors jump for it.
+      const top = by ? move(axis, by) : null;
+      if (top === null || !body.grounded) continue;
       const raised = [...body.p] as Vec3;
-      raised[1] += 1.01;
       raised[axis] += by;
-      if (!this.blocked(raised)) body.vy = Math.max(body.vy, 8);
+      raised[1] = top;
+      const rise = top - body.p[1];
+      if (rise > 1.001 || this.bump(raised) !== null) continue;
+      // Slabs and stairs are walked up. A whole block is jumped, as with the game's auto-jump.
+      if (rise <= STEP) { body.p = raised; this.lag += rise; } else body.vy = JUMP;
     }
-    if (on('Space') && body.grounded) body.vy = 8.4;
-    body.vy = Math.max(-40, body.vy - 26 * dt);
-    const falling = body.vy < 0;
-    if (tryMove(1, body.vy * dt)) body.grounded = false;
+    this.lag *= Math.exp(-dt * 14);
+    if (on('Space') && body.grounded) body.vy = JUMP;
+    // The average over the frame, so a jump is as high at 30 frames a second as at 144.
+    const before = body.vy;
+    body.vy = Math.max(-40, before - GRAVITY * dt);
+    const by = ((before + body.vy) / 2) * dt, falling = by < 0, floor = move(1, by);
+    if (floor === null) body.grounded = false;
     else {
-      if (falling) { body.p[1] = this.footing(); body.grounded = true; }
+      if (falling) { body.p[1] = floor; body.grounded = true; }
       body.vy = 0;
     }
     if (body.p[1] < -28) { body.p = [...SPAWN] as Vec3; body.vy = 0; }
@@ -736,8 +738,8 @@ export class World {
   private aim(aspect: number): void {
     if (this.walking) {
       const { p, yaw, pitch } = this.body;
-      this.eye = [p[0], p[1] + EYE, p[2]];
-      this.vp = multiply(perspective(1.25, aspect, 0.05, 200), view(this.eye, yaw, pitch));
+      this.eye = [p[0], p[1] + EYE - this.lag, p[2]];
+      this.vp = multiply(perspective(SIGHT, aspect, 0.05, 200), view(this.eye, yaw, pitch));
       return;
     }
     const c = this.camera!;
@@ -944,7 +946,7 @@ export class World {
     gl.bindTexture(gl.TEXTURE_2D, this.shadow.texture);
   }
 
-  /** The parked jet, and any loose blocks the acts are using. */
+  /** Any loose blocks the acts are using. */
   private drawProps(model: WebGLUniformLocation | null, plain: WebGLUniformLocation | null): void {
     const { gl } = this;
     const show = (mesh: Mesh, at: Mat4) => {
@@ -952,7 +954,6 @@ export class World {
       gl.bindVertexArray(mesh.vao);
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
-    show(this.jet, [translation(18.6, 8.62, -19), rotateY(-1.15), scale(1.7)].reduce(multiply));
     for (const { tile: name, model: at, glow } of this.loose) {
       if (plain) gl.uniform1i(plain, glow ? 1 : 0);
       show(this.cube(name), at);

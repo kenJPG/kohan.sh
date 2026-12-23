@@ -44,11 +44,11 @@ export const dinner: Act = {
         const shake = cheat && known ? Math.sin((tau - KNOWN) * 26) * 0.35 : 0;
         const held = ease((tau - ARRIVE + 0.4) / 0.4);
         stage.mob(who as ModelName, { x: walk.x, y: -1 + (!cheat && known ? Math.sin(clamp((tau - KNOWN) / 0.35) * Math.PI) * 0.35 : 0), z: walk.z, yaw: walk.yaw + shake, stride: walk.done ? 0 : tau * 11, arm: held * 1.5 });
-        if (held > 0) stage.sprite('item_paper', walk.x + 0.55, 0.55, walk.z + 0.35, 0.75 * held);
+        if (held > 0) stage.sprite('item_paper', walk.x + 0.55, 0.4, walk.z + 0.33, 0.5 * held);
         if (tau > SCAN && tau < KNOWN) {
           // A red line down the ticket, and back.
-          const y = 0.55 + Math.cos(((tau - SCAN) / (KNOWN - SCAN)) * Math.PI * 2) * 0.42;
-          stage.box([walk.x + 0.5, y, walk.z - 0.2], [walk.x + 0.62, y, walk.z + 0.95], [1, 0.2, 0.15]);
+          const y = 0.4 + Math.cos(((tau - SCAN) / (KNOWN - SCAN)) * Math.PI * 2) * 0.28;
+          stage.box([walk.x + 0.5, y, walk.z - 0.05], [walk.x + 0.62, y, walk.z + 0.71], [1, 0.2, 0.15]);
         }
         if (passes(tau, dt, KNOWN)) for (let i = 0; i < 16; i++) stage.emit([cheat ? 'spark_red' : 'spark_lime', 'spark_5', 'spark_7'], [walk.x + 0.6, 0.6, walk.z + 0.4], [jitter(2.2), jitter(2.2), jitter(2.2)], 0.5, 0.16, 0);
         if (tau > ARRIVE * 0.75) {
@@ -73,15 +73,17 @@ export const dinner: Act = {
       // In through the gate, along the aisle, and round to a seat.
       const [sx, sz] = SEATS[before(n) % SEATS.length];
       const aisle = 20.6;
-      const way: [number, number][] = [GATE, [17.4, 20.9], ...(sz < 20 ? [[18.3, 19.6], [18.3, 16.5], [sx, 16.5]] : [[sx, aisle]]) as [number, number][], [sx, sz]];
+      const way: [number, number][] = [GATE, [17.4, 20.9], ...(sz < 20 ? [[18.3, 19.6], [18.3, 16.4], [sx, 16.4]] : [[sx, aisle]]) as [number, number][], [sx, sz]];
       const walk = along(way, (tau - GO) * SPEED);
       if (tau < GO + 1.1) open = true;
       const left = STAY * EVERY - tau;
       if (left < 0) continue;
       if (left < 0.8) vanish(sx, sz);
-      if (!walk.done) { stage.mob(who as ModelName, { ...walk, y: -1, stride: tau * 11 }); continue; }
+      // Up onto the bench for the last step.
+      const up = ease((walk.z - Math.floor(sz) + 0.35) / 0.3) * (Math.abs(walk.x - sx) < 0.4 ? 0.5 : 0);
+      if (!walk.done) { stage.mob(who as ModelName, { ...walk, y: -1 + up, stride: tau * 11 }); continue; }
       const cheer = Math.max(0, Math.sin(t * 1.4 + n * 2.1));
-      stage.mob(`${who}_seated` as ModelName, { x: sx, y: -0.52 + Math.max(0, Math.sin(t * 6.4 + n)) * 0.06, z: sz + 0.05, yaw: Math.sin(t * 0.8 + n * 1.7) * 0.45, arm: cheer * cheer * 2.2 });
+      stage.mob(`${who}_seated` as ModelName, { x: sx, y: -0.44 + Math.max(0, Math.sin(t * 6.4 + n)) * 0.06, z: sz + 0.05, yaw: Math.sin(t * 0.8 + n * 1.7) * 0.45, arm: cheer * cheer * 2.2 });
     }
 
     for (const z of DOOR.z) stage.swap([DOOR.x, -1, z], open ? ['spruce_gate_shut'] : ['spruce_gate_open'], open ? 'spruce_gate_open' : 'spruce_gate_shut');

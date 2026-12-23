@@ -1,4 +1,4 @@
-import { AIR, id } from './blocks';
+import { AIR, BLOCKS, id, type Heading } from './blocks';
 import { Grid, MIN, SIZE, noise } from './grid';
 
 // Six islands: the village in the middle, the airfield above and behind it, the
@@ -39,7 +39,7 @@ export const SHOTS: Record<string, Shot> = {
   govtech: { target: [21, 1.5, 3], yaw: 0.42, pitch: 0.5, size: [16.6, 13] },
   bifrost: { target: [-16.2, 7.9, -21], yaw: 0.12, pitch: 0.24, size: [18.8, 13] },
   'nus-college-club': { target: [19, 0.7, 20], yaw: -0.2, pitch: 0.42, size: [20, 13] },
-  'minecraft-agent': { target: [1, 0, 18.4], yaw: 0.14, pitch: 0.46, size: [16.4, 12] },
+  'minecraft-agent': { target: [0.2, 0, 18.4], yaw: 0.14, pitch: 0.46, size: [16.4, 12] },
 };
 
 // ── Places the acts and the builder both need ─────────────────────────────
@@ -146,12 +146,19 @@ export function buildIsland(): Grid {
     }
   };
   lump(-2, 0, 11.5, 11, 0, 9);
-  lump(13, -17, 14.5, 7.5, 7, 7);
+  lump(13, -16.7, 14.5, 8.3, 7, 7);
   lump(21, 4.5, 9.5, 8, 0, 7);
   lump(-0.5, 19.5, 10.5, 7, -2, 7);
   lump(21, 20.5, 10, 5.8, -2, 5);
   lump(-12.5, -5, 4.4, 3.4, 0, 3);
   lump(-16, -21.4, 9.4, 6.4, 4, 5);
+
+  // Where a short column stands between deep ones it leaves a pit in the cliff. Filling one can make another.
+  for (let pass = 0; pass < 4; pass++) for (let y = MIN[1] + SIZE[1] - 2; y > MIN[1]; y--) for (let z = MIN[2]; z < MIN[2] + SIZE[2]; z++) for (let x = MIN[0]; x < MIN[0] + SIZE[0]; x++) {
+    if (g.get(x, y, z) !== AIR || g.get(x, y + 1, z) === AIR) continue;
+    const around = [g.get(x - 1, y, z), g.get(x + 1, y, z), g.get(x, y, z - 1), g.get(x, y, z + 1)].filter((b) => b !== AIR);
+    if (around.length >= 3) g.set(x, y, z, around.includes(id('dirt')) ? id('dirt') : around.includes(id('stone')) ? id('stone') : id('deepslate'));
+  }
 
   // Three diamonds, all low on the underside.
   for (const [x, z] of [[-3, 2], [1, -2], [2, 3]]) put('diamond_ore', x, -6, z);
@@ -170,7 +177,19 @@ export function buildIsland(): Grid {
   for (const [x, z] of [[8, -21], [12, -21], [8, -17], [12, -17]]) fill('gray', x, 16, z, x, 17, z);
   fill('gray', 8, 18, -21, 12, 18, -17);
   put('note_block', 10, 19, -19);
-  fill('smooth_stone', 15, 7, -21, 22, 7, -17);
+  // The jet, nine blocks from nose to tail: swept wings, a glass canopy, a red fin.
+  fill('smooth_stone', 14, 7, -23, 24, 7, -17);
+  for (const [x, z] of [[17, -20], [21, -21], [21, -19]]) put('black', x, 8, z);
+  put('quartz_stairs_e_top', 15, 9, -20);
+  fill('quartz', 16, 9, -20, 22, 9, -20);
+  put('black', 23, 9, -20);
+  put('quartz_stairs_e', 16, 10, -20); put('glass', 17, 10, -20); put('quartz_stairs_w', 18, 10, -20);
+  for (const side of [-1, 1]) {
+    for (const [out, from] of [[1, 18], [2, 19], [3, 20]]) fill('quartz_slab', from, 9, -20 + side * out, 21, 9, -20 + side * out);
+    put('quartz_slab', 23, 9, -20 + side);
+  }
+  put('quartz_stairs_e', 21, 10, -20); fill('red', 22, 10, -20, 23, 10, -20);
+  put('red', 23, 11, -20);
 
   // ── Resumify: a library, an enchanting table, and four workplaces ──
   fill('spruce', -9, 0, -8, 0, 0, -5);
@@ -178,8 +197,10 @@ export function buildIsland(): Grid {
   fill('bookshelf', -8, 1, -8, -1, 3, -8);
   fill('planks', -8, 4, -8, -1, 4, -8); fill('planks', -8, 4, -5, -1, 4, -5);
   for (const x of [-9, 0]) { fill('bookshelf', x, 1, -7, x, 2, -6); fill('glass', x, 3, -7, x, 4, -6); }
-  for (let i = 0; i < 3; i++) fill('bricks', -10 + i, 5 + i, -9 + Math.min(i, 1), 1 - i, 5 + i, -4 - Math.min(i, 1));
-  fill('path', -12, 0, -3, 8, 0, -2);
+  // A gabled roof: brick stairs up both sides, with plank ends.
+  fill('planks', -9, 5, -8, 0, 5, -5); fill('planks', -9, 6, -7, 0, 6, -6);
+  for (let i = 0; i < 3; i++) { fill('brick_stairs_n', -10, 5 + i, -4 - i, 1, 5 + i, -4 - i); fill('brick_stairs_s', -10, 5 + i, -9 + i, 1, 5 + i, -9 + i); }
+  fill('path', -12, 0, -3, 9, 0, -2);
   fill('stone_bricks', -4, 0, -5, -2, 0, -4);
   put('enchanting_table', ...TABLE);
   for (const s of STATIONS) put(s.block, s.x, 1, STATION_Z);
@@ -188,29 +209,33 @@ export function buildIsland(): Grid {
   fill('spruce', 9, -2, 20, 13, -2, 21);
   fill('path', 14, -2, 20, 17, -2, 21);
   fill('spruce', 18, -2, 17, 28, -2, 23);
-  for (let z = 17; z <= 24; z++) if (!DOOR.z.includes(z)) put('spruce_rail_z', DOOR.x, -1, z);
-  for (const z of [19, 22]) fill('spruce_post', DOOR.x, -1, z, DOOR.x, 2, z);
+  for (let z = 17; z <= 24; z++) if (!DOOR.z.includes(z)) put('spruce_fence', DOOR.x, -1, z);
+  for (const z of [19, 22]) fill('spruce_fence', DOOR.x, -1, z, DOOR.x, 2, z);
   fill('spruce', DOOR.x, 3, 19, DOOR.x, 3, 22);
   for (const cell of DOOR.lamps) put('lamp_off', ...cell);
   for (const z of DOOR.z) put('spruce_gate_shut', DOOR.x, -1, z);
   put('lectern', 14, -1, 18);
   for (const z of [18, 23]) {
-    fill('table', 19, -1, z, 27, -1, z);
+    fill('spruce_slab_top', 20, -1, z, 26, -1, z);
+    put('spruce_stairs_w_top', 19, -1, z); put('spruce_stairs_e_top', 27, -1, z);
     fill('spruce_slab', 19, -1, z - 1, 27, -1, z - 1);
     for (const x of [20, 23, 26]) put('cake', x, 0, z);
     for (const x of [21, 25]) put('lantern', x, 0, z);
   }
-  for (const [x, z] of [[18, 16], [28, 16], [18, 24], [28, 24]]) { fill('spruce_post', x, -1, z, x, 0, z); put('lantern', x, 1, z); }
+  for (const [x, z] of [[17, 16], [28, 16], [17, 24], [28, 24]]) { fill('spruce_fence', x, -1, z, x, 0, z); put('lantern', x, 1, z); }
   put('jukebox', ...JUKEBOX);
 
   // ── A command block by the pond, and the stream that runs off the edge ──
   put('stone_bricks', -10, 1, 4); put('command', -10, 2, 4);
   fill('water', -7, 0, 3, -4, 0, 5);
   fill('water', -6, 0, 6, -5, 0, 10);
-  for (const [x, end] of [[-6, -9], [-5, -11]]) fill('water', x, end, 11, x, 0, 11);
+  // It dips under the railway, and falls until it is out of sight.
+  fill('water', -6, -1, 7, -5, -1, 9);
+  fill('water', -6, MIN[1], 11, -5, 0, 11);
   // And one from the airfield, down into the gap.
-  fill('water', 19, 7, -10, 21, 7, -10);
-  for (const [x, end] of [[19, -7], [20, -12], [21, -5]]) fill('water', x, end, -9, x, 7, -9);
+  fill('grass', 18, 7, -10, 22, 7, -9);
+  fill('water', 19, 7, -10, 21, 7, -9);
+  fill('water', 19, MIN[1], -8, 21, 7, -8);
 
   // ── GovTech: a portal, a checkpoint, and a pen for each kind ──
   fill('path', 13, 0, 4, 27, 0, 5);
@@ -222,10 +247,10 @@ export function buildIsland(): Grid {
   put('lamp_off', 15, 5, 3); put('lamp_off', 15, 5, 6);
   put('observer', 15, 5, 4); put('observer', 15, 5, 5);
   for (let x = 16; x <= 27; x++) {
-    put('fence_x', x, 1, -2);
-    put(PENS.some((p) => p.gate === x) ? 'gate_shut' : 'fence_x', x, 1, GATE_Z);
+    put('fence', x, 1, -2);
+    put(PENS.some((p) => p.gate === x) ? 'gate_shut' : 'fence', x, 1, GATE_Z);
   }
-  for (const x of [15, 19, 23, 27]) for (let z = -2; z < GATE_Z; z++) put('fence_z', x, 1, z);
+  for (const x of [15, 19, 23, 27]) for (let z = -2; z < GATE_Z; z++) put('fence', x, 1, z);
   for (const cell of SLIME) put('slime', ...cell);
 
   // ── Minecraft agent: the wheat field and a crafting table ──
@@ -237,17 +262,22 @@ export function buildIsland(): Grid {
   put('crafting_table', ...BENCH);
   for (const cell of BALES) put('hay', ...cell);
 
-  // ── The bridge to Bifrost: an oak deck on spruce beams, half a step up at a time ──
-  for (let i = 0; i <= 8; i++) {
-    const z = -7 - i, top = 1 + i / 2, beam = Math.ceil(top) - 1;
-    for (const x of [-14, -13]) put(i % 2 ? 'oak_slab' : 'planks', x, Math.ceil(top) - 1, z);
+  /** Upside-down stairs under a slope or against a cliff, so that nothing hangs in steps. */
+  const brace = (name: string, way: Heading, x: number, y: number, z: number) => { if (g.get(x, y, z) === AIR) put(`${name}_stairs_${way}_top`, x, y, z); };
+
+  // ── The bridge to Bifrost: two flights of oak stairs with a landing between ──
+  const flights = [[-7, 1], [-8, 2], [-13, 3], [-14, 4]], landings = [[-9, 2], [-10, 2], [-11, 2], [-12, 2], [-15, 4]];
+  for (const [z, y] of flights) {
+    for (const x of [-14, -13]) put('oak_stairs_n', x, y, z);
+    for (const x of [-15, -12]) put('spruce_stairs_n', x, y, z);
+    for (let x = -15; x <= -12; x++) brace('spruce', 's', x, y - 1, z);
+  }
+  for (const [z, y] of landings) {
+    for (const x of [-14, -13]) put('planks', x, y, z);
     for (const x of [-15, -12]) {
-      put('spruce', x, beam, z);
-      put('spruce_rail_z', x, beam + 1, z);
-      if (i % 4 === 0) { put('spruce_post', x, beam + 2, z); put('lantern', x, beam + 3, z); }
-      if (i === 2 || i === 6) fill('spruce_log', x, beam - 4, z, x, beam - 1, z);
+      put('spruce', x, y, z); put('spruce_fence', x, y + 1, z);
+      if (z % 3 === 0) { put('spruce_fence', x, y + 2, z); put('lantern', x, y + 3, z); }
     }
-    if (i === 2 || i === 6) fill('spruce', -14, beam - 2, z, -13, beam - 2, z);
   }
   fill('path', -14, 0, -6, -13, 0, -2);
   fill('path', -14, SET.y, -18, -13, SET.y, -16);
@@ -257,40 +287,61 @@ export function buildIsland(): Grid {
     put(scenery(0, i, j, k), SET.x + i, SET.y + j, SET.z + k);
   }
   fill('path', -15, SET.y, -22, -8, SET.y, -19);
-  put('spruce_post', LENS[0], LENS[1] - 1, LENS[2]); put('camera', ...LENS); put('lamp_off', LENS[0], LENS[1] + 1, LENS[2]);
+  put('spruce_fence', LENS[0], LENS[1] - 1, LENS[2]); put('camera', ...LENS); put('lamp_off', LENS[0], LENS[1] + 1, LENS[2]);
   fill('spruce', -13, 5, -24, -9, 9, -24);
   for (const x of [-14, -8]) { fill('spruce_log', x, 5, -24, x, 10, -24); put('lantern', x, 11, -24); }
   fill('spruce_slab', -13, 10, -24, -9, 10, -24);
 
-  // ── Steps up to the airfield ──
-  for (let i = 0; i < 7; i++) fill('stone_bricks', 8, i < 3 ? 1 : i - 1, -4 - i, 9, 1 + i, -4 - i);
+  // ── Steps up to the airfield, the last of them cut into its edge ──
+  for (let i = 0; i < 7; i++) for (const x of [8, 9]) {
+    const y = 1 + i, z = -4 - i;
+    for (let above = y + 1; above <= 9; above++) put('air', x, above, z);
+    put('stone_brick_stairs_n', x, y, z);
+    if (i < 3) fill('stone_bricks', x, 0, z, x, y - 1, z);
+    else brace('stone_brick', 's', x, y - 1, z);
+  }
 
-  // ── The railway, with a trestle wherever there is no ground to carry it ──
+  // ── The railway, on planks wherever there is no ground to carry it ──
   const line = railway();
+  const bare = line.map(([x, y, z]) => g.get(x, y - 1, z) === AIR);
   line.forEach(([x, y, z], i) => {
     const under = g.get(x, y - 1, z);
-    if (under === AIR || under === id('water')) {
-      put('spruce', x, y - 1, z);
-      if (under === AIR && i % 4 === 0) fill('spruce_log', x, y - 4, z, x, y - 2, z);
-    }
+    if (under === AIR) put('spruce', x, y - 1, z);
+    else if (under === id('water')) put('spruce_slab_top', x, y - 1, z);
     for (let dy = 0; dy < 3; dy++) if (g.get(x, y + dy, z) !== AIR) put('air', x, y + dy, z);
     put('rail', x, y, z);
+    // Braced where each span leaves the ground, and under every drop.
+    for (const by of [-1, 1]) {
+      const at = (i + by + line.length) % line.length, [nx, ny, nz] = line[at];
+      if (!bare[i] || (ny === y ? bare[at] || !g.opaque(nx, ny - 2, nz) : ny > y)) continue;
+      brace('spruce', nx > x ? 'e' : nx < x ? 'w' : nz > z ? 's' : 'n', x, y - 2, z);
+    }
   });
   // A footpath beside each bridge, for anyone who would rather walk.
   for (let x = 9; x <= 12; x++) if (g.get(x, 0, 9) === AIR) put('spruce', x, 0, 9);
-  for (const [y, z] of [[0, 10], [0, 11], [-1, 12], [-2, 13]]) if (g.get(-9, y, z) === AIR) put('spruce', -9, y, z);
+  for (const z of [10, 11]) if (g.get(-9, 0, z) === AIR) put('spruce', -9, 0, z);
+  for (const [y, z] of [[0, 12], [-1, 13]]) { put('spruce_stairs_n', -9, y, z); brace('spruce', 's', -9, y - 1, z); }
 
   // ── Trees and undergrowth ──
   const tree = (x: number, y: number, z: number, h: number) => {
-    const top = y + h;
+    // As the game grows an oak: the trunk ends one block under the top leaves.
+    const top = y + h - 1;
     for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = -2; dy <= 1; dy++) {
       const reach = Math.max(Math.abs(dx), Math.abs(dz)), corner = Math.abs(dx) === reach && Math.abs(dz) === reach && reach > 0;
       if (dy >= 0 ? reach > 1 || (dy === 1 && corner) : corner && reach === 2 && noise(x + dx, z + dz, dy) < 0.7) continue;
       if (g.get(x + dx, top + dy, z + dz) === AIR) put('leaves', x + dx, top + dy, z + dz);
     }
-    fill('log', x, y, z, x, top - 1, z);
+    fill('log', x, y, z, x, top, z);
   };
-  tree(-12, 1, 6, 5); tree(27, 8, -20, 5); tree(1, 8, -21, 4);
+  tree(-12, 1, 6, 6); tree(27, 8, -20, 6); tree(1, 8, -21, 5);
+
+  // Grass dies under anything solid.
+  g.each((x, y, z, block) => {
+    if (block !== id('grass')) return;
+    const above = BLOCKS[g.get(x, y + 1, z)];
+    // Not under the bales, which come and go.
+    if ((above?.opaque && above.name !== 'hay') || /_stairs_|slab|path|water/.test(above?.name ?? '')) put('dirt', x, y, z);
+  });
 
   const clear = [
     [-13, -10, 9, -1], // the villagers' round
