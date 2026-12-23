@@ -110,31 +110,36 @@ export const farm: Act = {
     for (const at of CRAFTED) if (passes(t, dt, at)) for (let i = 0; i < 22; i++) stage.emit(['spark_gold', 'spark_5', 'spark_7'], [BENCH[0] + 0.5, 1.5, BENCH[2] + 0.5], [jitter(3), jitter(3), jitter(3)], 0.55, 0.17, 0);
 
     // ── The two of them ──
-    const sneak = t > DONE + 0.3 && t < DONE + 2.7 && Math.sin((t - DONE) * 15) > 0;
+    const sneak = t > DONE + 0.3 && t < DONE + 2.7 ? clamp(0.5 + Math.sin((t - DONE) * 15) * 2.5) : 0;
     const loaded = agent.doing === 'deliver' && t < STACKED[1 + 2 * Math.floor((t - FIRST) / TRIP)];
     const nod = agent.doing === 'wait' && t > 1.5 && t < 2.2 ? Math.abs(Math.sin((t - 1.5) * 9)) * 0.45 : 0;
     const chopping = agent.doing === 'harvest' || (agent.doing === 'craft' && agent.at > 0);
     stage.mob(loaded ? 'agent_carrying' : 'agent', {
-      x: agent.x, y: -1 + nod - (sneak ? 0.18 : 0), z: agent.z, yaw: agent.yaw, pitch: sneak ? 0.35 : agent.running ? 0.12 : 0,
+      x: agent.x, y: -1 + nod, z: agent.z, yaw: agent.yaw, sneak,
       stride: agent.running ? t * 17 : 0, arm: chopping ? 0.9 + Math.sin(t * 24) * 0.7 : 0, size: SCALE,
     });
     if (loaded) stage.block('hay_block_side', agent.x + Math.sin(agent.yaw) * 1.05, 0.7, agent.z + Math.cos(agent.yaw) * 1.05, 0.8, agent.yaw);
     if (watched) {
       const [x, y, z] = KENNETH;
       const wave = t < 1.9 || (t > DONE && !sneak && t < DONE + 0.4);
-      stage.mob('kenneth', { x, y: y - (sneak ? 0.18 : 0), z, yaw: -0.85, pitch: sneak ? 0.35 : 0, arm: wave ? 2.3 + Math.sin(t * 14) * 0.35 : 0, size: SCALE });
+      stage.mob('kenneth', { x, y, z, yaw: -0.85, sneak, arm: wave ? 2.3 + Math.sin(t * 14) * 0.35 : 0, size: SCALE });
       if (sneak) for (let i = drizzle(6, dt); i > 0; i--) stage.emit(['glint'], [x + jitter(0.7), 0.4 + Math.random(), z + jitter(0.5)], [0, 0.4, 0], 0.8, 0.15, 0);
     }
 
     // ── Writing ──
-    if (t < FIRST + 0.5) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: typed('get six hay bales', t - 0.3, 18) || ' ' }], [KENNETH[0] - 0.4, 2.1, KENNETH[2]]);
-    else if (t > DONE + 0.2 && t < REGROW) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: 'ty!' }], [KENNETH[0] - 0.4, 2.1, KENNETH[2]]);
+    const beside: Vec3 = [KENNETH[0] - 0.4, 2.1, KENNETH[2]];
+    if (t < FIRST + 0.5) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: typed('get six hay bales', t - 0.3, 18) || ' ' }], beside);
+    else if (t > DONE + 0.2 && t < REGROW) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: 'ty!' }], beside);
+    if (t > 0.3 && t < FIRST) stage.note({ text: `<Kenneth> ${typed('get six hay bales', t - 0.3, 18)}` }, beside);
+    else if (t > DONE + 0.2 && t < REGROW) stage.note({ text: '<Kenneth> ty!' }, beside);
     const head: Vec3 = [agent.x, 1.75 + nod, agent.z];
     if (t > FIRST && t < DONE) {
       const held = cut - crafted * PER_BALE;
       const step = agent.doing === 'harvest' ? `picking wheat, ${held} of ${ROW * 2}`
         : agent.doing === 'craft' ? (agent.at < CRAFT * 0.72 ? `checked: ${ROW * 2} wheat` : 'crafted 2 hay bales') : 'delivering';
-      stage.tag({ text: step, tone: agent.doing === 'craft' ? 'green' : 'white' }, agent.doing === 'craft' ? [BENCH_SPOT[0], 3.1, BENCH_SPOT[1]] : head);
+      const tone = agent.doing === 'craft' ? 'green' : 'white', over: Vec3 = agent.doing === 'craft' ? [BENCH_SPOT[0], 3.1, BENCH_SPOT[1]] : head;
+      stage.tag({ text: step, tone }, over);
+      stage.note({ text: agent.doing === 'deliver' ? `delivered ${stacked} of 6` : step, tone }, over);
     }
     stage.tally('Six hay bales', [
       { name: 'picked', count: `${cut}/54`, done: cut === 54 },

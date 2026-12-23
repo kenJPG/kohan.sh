@@ -1,7 +1,33 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+/** Writes the stylesheet into the page, so nothing is ever shown without it, and has the island's code fetched early. */
+const inlineStyles = (): Plugin => ({
+  name: 'inline-styles',
+  apply: 'build',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { bundle = {} }) {
+      for (const [file, item] of Object.entries(bundle)) {
+        if (item.type === 'chunk' && item.name === 'world') {
+          html = html.replace('</head>', () => `  <link rel="modulepreload" crossorigin href="./${file}">\n</head>`)
+        }
+        if (item.type !== 'asset' || !file.endsWith('.css')) continue
+        const link = new RegExp(`<link rel="stylesheet"[^>]*${file}">`)
+        if (!link.test(html)) this.error(`no link to ${file} in the page`)
+        // Its paths were written from inside assets/.
+        const css = String(item.source).replace(/url\((["']?)\.\.\//g, 'url($1./')
+        html = html.replace(link, () => `<style>${css.trim()}</style>`)
+        delete bundle[file]
+      }
+      return html
+    },
+  },
+})
 
 export default defineConfig({
   base: './',
+  plugins: [inlineStyles()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

@@ -42,22 +42,25 @@ function range(str) {
 // They are Mojang's textures, used here as fan art.
 //
 // The directory is the source of truth - drop a 16x16 png in and it joins the
-// rotation, no code change. destroy_stage_N are the game's own break overlay
+// end of the rotation, no code change. destroy_stage_N are the game's own break overlay
 // frames, so the fracture is the real animation rather than an imitation.
 
 const TEXTURE_DIR = join(PUBLIC_DIR, "textures");
+// Break the greeting and you dig: turf, earth, stone, diamonds. Then you build.
+const DIG = ["hi_grass", "dirt", "stone", "cobblestone", "diamond_ore", "oak_planks", "bricks"];
+const depth = (file) => (DIG.indexOf(basename(file, ".png")) + 1) || DIG.length + 1;
 
 function readTextures() {
   if (!existsSync(TEXTURE_DIR)) return { names: [], cracks: [] };
 
   // These belong to the island and the book, not the greeting.
   const files = readdirSync(TEXTURE_DIR).filter(
-    (f) => f.endsWith(".png") && !/^(world|entities|item_.*|book.*)\.png$/.test(f)
+    (f) => f.endsWith(".png") && !/^(world|entities|item_.*|book.*|sign.*)\.png$/.test(f)
   );
 
   const names = files
     .filter((f) => !f.startsWith("destroy_stage_"))
-    .sort()
+    .sort((a, b) => depth(a) - depth(b) || a.localeCompare(b))
     .map((f) => `/textures/${f}`);
 
   const cracks = files
@@ -170,6 +173,17 @@ function renderPhoto(photo) {
   return `<div class="painting"><img src="/portraits/${esc(basename(photo.src))}" alt="${esc(photo.alt ?? content.name)}" width="480" height="600" loading="lazy"></div>`;
 }
 
+// ── Loading screen ────────────────────────────────────────────────────────
+// Everything it needs is written into the page, so it shows as soon as the page does.
+const LOADING_DIR = join(import.meta.dirname, "loading");
+const inlined = (file, type) => `data:${type};base64,${readFileSync(join(LOADING_DIR, file)).toString("base64")}`;
+const strip = (code) => code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "").replace(/^\s+/gm, "");
+const loadingStyle = strip(readFileSync(join(LOADING_DIR, "loading.css"), "utf-8"))
+  .replace("LETTERS", inlined("letters.woff2", "font/woff2"))
+  .replace("EMPTY", inlined("bar_empty.png", "image/png"))
+  .replace("FULL", inlined("bar_full.png", "image/png"));
+const loadingScript = strip(readFileSync(join(LOADING_DIR, "loading.js"), "utf-8"));
+
 const tags = content.stories
   .map((e) => `<a class="nametag" tabindex="-1" href="#${esc(e.slug)}" data-tag="${esc(e.slug)}">${esc(e.tag)}</a>`)
   .join("\n        ");
@@ -200,11 +214,21 @@ const html = `<!DOCTYPE html>
   <meta property="og:url" content="https://kohan.sh/">
   <meta property="og:image" content="https://kohan.sh/og.png">
   <meta name="twitter:card" content="summary_large_image">
+  <style>${loadingStyle}</style>
+  <link rel="stylesheet" href="/src/style.css">
   <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/textures/world.png" as="image">
+  <link rel="preload" href="/textures/entities.png" as="image">
   <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
+  <div class="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+    <p>Building terrain</p>
+    <p class="loading__level">0%</p>
+    <div class="loading__bar"><i></i></div>
+  </div>
+  <script>${loadingScript}</script>
   <a class="skip" href="#work">Skip to work</a>
   <main class="journey" id="top">
     <div class="track">
@@ -218,9 +242,10 @@ const html = `<!DOCTYPE html>
           <div class="hero__title">
             <h1 class="hero__name">${renderGreeting(content.greeting ?? content.name)}</h1>
           </div>
+          <p class="hero__role">${esc(role)}</p>
           <p class="hero__opener">${prose(content.opener)}</p>
           <p class="hero__intro">${linkify(content.intro)}</p>
-          <p class="hero__now">${prose(content.now)}</p>
+          <p class="hero__now">${content.now.split(/(?<=\.) /).map((s) => `<span>${prose(s)}</span>`).join(" ")}</p>
           <div class="hero__actions">
             <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
             <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
@@ -229,7 +254,7 @@ const html = `<!DOCTYPE html>
           ${renderLinks(content.links)}
           </p>
         </div>
-        <a class="cue" href="#${esc(content.stories[0].slug)}">${esc(content.cue)}</a>
+        <a class="cue" href="#${esc(content.stories[0].slug)}"><span>${esc(content.cue)}</span></a>
       </header>
       <section class="tour" id="work" aria-label="Work">
         <div class="book">
@@ -246,7 +271,7 @@ const html = `<!DOCTYPE html>
         <div class="steps">${content.stories.map((s) => `<div class="step" id="${esc(s.slug)}"></div>`).join("")}</div>
       </section>
       <div class="finale">
-        <a class="cue" href="#school">${esc(content.more)}</a>
+        <a class="cue" href="#school"><span>${esc(content.more)}</span></a>
       </div>
     </div>
 

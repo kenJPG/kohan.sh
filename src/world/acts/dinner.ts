@@ -54,6 +54,7 @@ export const dinner: Act = {
         if (tau > ARRIVE * 0.75) {
           const line = tau < KNOWN ? { text: 'checking' } : cheat ? { text: 'already used', tone: 'red' as const } : { text: 'checked in', tone: 'green' as const };
           stage.caption([{ text: `Ticket ${ticket(n)}`, tone: 'grey' }, line], [DOOR.x + 0.5, 5.4, 20.5]);
+          stage.note({ ...line, text: `Ticket ${ticket(n)}: ${line.text}` }, [DOOR.x + 0.5, 5.4, 20.5]);
         }
         if (known && !cheat) { open = true; lit = true; }
         continue;
@@ -65,7 +66,7 @@ export const dinner: Act = {
         const walk = along(way, (tau - GO) * SPEED * 0.8);
         if (walk.done) continue;
         if (walk.x < 11) vanish(walk.x, walk.z);
-        stage.mob(who as ModelName, { ...walk, y: -1, pitch: 0.18, stride: tau * 9 });
+        stage.mob(who as ModelName, { ...walk, y: -1, sneak: 1, stride: tau * 9 });
         continue;
       }
 

@@ -40,10 +40,12 @@ export interface Stage {
   /** Crumbs of a block, as when it breaks or lands. */
   crumbs(cell: Vec3, block: string, count: number): void;
 
-  // Writing. Only shown while the visitor is at this act.
+  // Writing. Only shown while the visitor is at this act. A roomy screen gets the
+  // first three; a phone gets the note alone, once the camera has arrived.
   tag(line: Line, at: Vec3): void;
   caption(lines: Line[], at: Vec3): void;
   tally(title: string, rows: Tally[]): void;
+  note(line: Line, at: Vec3): void;
 }
 
 export interface Act {

@@ -75,6 +75,7 @@ export const filmset: Act = {
     const above: Vec3 = [-19, 12.6, -22];
     if (s < SNAP) stage.caption([{ text: 'New scene', tone: 'grey' }, { text: name }], above);
     else stage.caption([{ text: `Picture ${n + 1}`, tone: 'grey' }, { text: 'iron golem, already labelled', tone: 'yellow' }], above);
+    stage.note(s < SNAP ? { text: name } : { text: 'iron golem, labelled', tone: 'yellow' }, above);
     const taken = n + (s >= SNAP ? 1 : 0);
     stage.tally('Training data', [{ name: 'pictures', count: String(taken) }, { name: 'labelled', count: String(taken), done: taken > 0 }]);
   },

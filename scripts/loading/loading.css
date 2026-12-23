@@ -1,0 +1,23 @@
+/* Written into the page itself, so it is there before anything else has arrived. The sky
+   is the island's own, so when this fades only the bar goes and the rest appears. */
+@font-face { font-family: "Loading"; src: url("LETTERS") format("woff2"); }
+.loading { display: none; }
+.is-loading { background: #548ee5; }
+.is-loading .loading {
+  --bar: 364px; --ends: 25%;
+  position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;
+  background: linear-gradient(#548ee5, #5c95e9 var(--ends), #a6cbf8 calc(var(--ends) + 28%), #e4edf6);
+  color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;
+  transition: opacity 350ms;
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .is-loading .loading { --ends: 39%; } }
+@media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }
+.is-loading .loading.is-done { opacity: 0; pointer-events: none; }
+/* A quick visit never sees the bar, only the sky. */
+.loading > * { margin: 0; animation: loading 150ms 250ms both; }
+@keyframes loading { from { opacity: 0; } }
+/* The level sits on the bar in the game's green, with its black edge. */
+.loading__level { margin-top: 20px; color: #80ff20; text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000; }
+.loading__bar { position: relative; width: var(--bar); height: calc(var(--bar) * 5 / 182); margin-top: 6px; }
+.loading__bar, .loading__bar i { background: url("EMPTY") 0 0 / var(--bar) 100% no-repeat; image-rendering: pixelated; }
+.loading__bar i { position: absolute; inset: 0 auto 0 0; width: 0; background-image: url("FULL"); }

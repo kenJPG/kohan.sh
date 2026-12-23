@@ -18,6 +18,8 @@ interface Part {
   swing?: 1 | -1;
   /** The arm that works: chops, waves, throws. */
   hand?: boolean;
+  /** What this is on a person, for sneaking. Legs have none: they stay where they are. */
+  joint?: 'head' | 'torso' | 'arm';
   /** Elytra: which way this wing opens. */
   wing?: 1 | -1;
   /** Half of a book, hinged on its spine. */
@@ -57,10 +59,10 @@ const legs = (x: number, z: number, h: number, extra: Partial<Part> = {}): Part[
   }));
 
 const standing = (): Part[] => [
-  { size: [8, 8, 8], uv: [0, 0], at: [0, 28, 0] },
-  { size: [8, 12, 4], uv: [16, 16], at: [0, 18, 0] },
-  { size: [4, 12, 4], uv: [40, 16], at: [6, 18, 0], swing: -1, hand: true },
-  { size: [4, 12, 4], uv: [40, 16], at: [-6, 18, 0], swing: 1 },
+  { size: [8, 8, 8], uv: [0, 0], at: [0, 28, 0], joint: 'head' },
+  { size: [8, 12, 4], uv: [16, 16], at: [0, 18, 0], joint: 'torso' },
+  { size: [4, 12, 4], uv: [40, 16], at: [6, 18, 0], swing: -1, hand: true, joint: 'arm' },
+  { size: [4, 12, 4], uv: [40, 16], at: [-6, 18, 0], swing: 1, joint: 'arm' },
   { size: [4, 12, 4], uv: [0, 16], at: [2, 6, 0], swing: 1 },
   { size: [4, 12, 4], uv: [0, 16], at: [-2, 6, 0], swing: -1 },
 ];
@@ -121,9 +123,9 @@ const MODELS = {
     ...legs(3, 6, 6, { grow: 0.5, row: ENTITY_ROWS.sheep_fur }).map((p) => ({ ...p, at: [p.at[0], 9, p.at[2]] })),
   ] as Part[] },
   chicken: { row: ENTITY_ROWS.chicken, parts: [
-    { size: [4, 6, 3], uv: [0, 0], at: [0, 12, 4.5] },
-    { size: [4, 2, 2], uv: [14, 0], at: [0, 12, 7] },
-    { size: [2, 2, 2], uv: [14, 4], at: [0, 10, 6] },
+    { size: [4, 6, 3], uv: [0, 0], at: [0, 12, 4.5], joint: 'head' },
+    { size: [4, 2, 2], uv: [14, 0], at: [0, 12, 7], joint: 'head' },
+    { size: [2, 2, 2], uv: [14, 4], at: [0, 10, 6], joint: 'head' },
     { size: [6, 8, 6], uv: [0, 9], at: [0, 8, 0], rotX: H },
     { size: [3, 5, 3], uv: [26, 0], at: [1.5, 2.5, 1], swing: 1 },
     { size: [3, 5, 3], uv: [26, 0], at: [-1.5, 2.5, 1], swing: -1 },
@@ -193,11 +195,18 @@ export interface Pose {
   stride?: number;
   /** How far the working arm is raised, in radians. */
   arm?: number;
+  /** Holding shift, 0 to 1: bent at the waist over legs that stay put. */
+  sneak?: number;
+  /** A bird's head going down to the ground, in radians. */
+  peck?: number;
   /** How far elytra are open, 0 to 1. */
   wings?: number;
   size?: number;
 }
 const CHEST = 18;
+const NECK = 24;
+/** The game's own sneaking pose: how far each part drops, and how far the hips sit behind the neck. */
+const DROP = { head: 4.2, torso: 3.2, arm: 3.2 }, REACH = 4, BEND = 0.5, ARM_BACK = 0.4;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function paintSkin(ctx: CanvasRenderingContext2D, top: number, { hair, skin, shirt, trousers, eyes }: Skin): void {
@@ -324,7 +333,7 @@ export class Entities {
     gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.count * PER_BOX), gl.DYNAMIC_DRAW);
   }
 
-  private add(name: ModelName, { x, y, z, yaw, pitch = 0, roll = 0, stride = 0, arm = 0, wings = 0, size = 1 }: Pose): void {
+  private add(name: ModelName, { x, y, z, yaw, pitch = 0, roll = 0, stride = 0, arm = 0, sneak = 0, peck = 0, wings = 0, size = 1 }: Pose): void {
     const { base, part: m } = this;
     const { row, parts } = MODELS[name];
     base.reset();
@@ -341,6 +350,11 @@ export class Entities {
     for (const part of parts) {
       m.copy(base);
       const [px, py, pz] = part.at;
+      if (sneak && part.joint) {
+        m.move(0, -DROP[part.joint] * sneak, REACH * sneak);
+        if (part.joint === 'torso') { m.move(0, NECK, 0); m.rotX(BEND * sneak); m.move(0, -NECK, 0); }
+      }
+      if (peck && part.joint === 'head') { m.move(0, 9, 3); m.rotX(peck); m.move(0, -9, -3); }
       if (part.pivot) {
         const [ax, ay, az] = part.pivot;
         m.move(ax, ay, az);
@@ -349,7 +363,7 @@ export class Entities {
         else m.rotX(part.rotX ?? 0);
         m.move(-ax, -ay, -az);
       }
-      const lift = (part.swing ? Math.sin(stride) * 0.55 * part.swing : 0) - (part.hand ? arm : 0);
+      const lift = (part.swing ? Math.sin(stride) * 0.55 * part.swing : 0) - (part.hand ? arm : 0) + (part.joint === 'arm' ? ARM_BACK * sneak : 0);
       if (lift) {
         const shoulder = py + part.size[1] / 2 - (part.hand ? 2 : 0);
         m.move(px, shoulder, pz);

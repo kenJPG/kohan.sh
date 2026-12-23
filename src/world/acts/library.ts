@@ -83,6 +83,8 @@ export const library: Act = {
         if (tau > SPEAK && tau < ENCHANT + 0.3) stage.caption([{ text: 'No job yet', tone: 'grey' }, { text: typed(says, tau - SPEAK, 28) || ' ' }], above);
         else if (tau >= ENCHANT + 0.3 && tau < READY) stage.caption([{ text: 'Writing the resume', tone: 'grey' }, { text: scrambled(says, resume, (tau - ENCHANT - 0.3) / (READY - ENCHANT - 0.3)), tone: 'yellow' }], above);
         else if (tau >= READY) stage.caption([{ text: title, tone: 'green' }, { text: resume, tone: 'yellow' }], above);
+        if (tau > SPEAK && tau < ENCHANT + 0.3) stage.note({ text: typed(says, tau - SPEAK, 28) }, above);
+        else if (tau >= ENCHANT + 0.3) stage.note({ text: tau < READY ? scrambled(says, resume, (tau - ENCHANT - 0.3) / (READY - ENCHANT - 0.3)) : resume, tone: 'yellow' }, above);
       } else if (tau < SLOT * 3.1) {
         // Off to work, past the front of the table, then round behind the job block.
         const way: [number, number][] = [COUNTER, [-3.6, PATH_Z + 0.1], [bench[0], PATH_Z + 0.1], bench];

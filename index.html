@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
-  <title>Kenneth Chen Ko Han, AI Engineer</title>
+  <meta name="description" content="AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
+  <title>Kenneth Chen Ko Han, AI Engineer / Software Engineer</title>
   <link rel="canonical" href="https://kohan.sh/">
   <!-- Favicons are pre-upscaled with nearest-neighbour: browsers ignore
        image-rendering on tab icons, so a bare 16x16 gets smoothed into mush on
@@ -14,17 +14,87 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#548ee5">
-  <meta property="og:title" content="Kenneth Chen Ko Han, AI Engineer">
-  <meta property="og:description" content="AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
+  <meta property="og:title" content="Kenneth Chen Ko Han, AI Engineer / Software Engineer">
+  <meta property="og:description" content="AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kohan.sh/">
   <meta property="og:image" content="https://kohan.sh/og.png">
   <meta name="twitter:card" content="summary_large_image">
+  <style>@font-face { font-family: "Loading"; src: url("data:font/woff2;base64,d09GMgABAAAAAAOsAAoAAAAAClgAAANiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQwKjwiMUgE2AiQDYAsyAAQgBQYHIBs9CAAuBuxm5UPRyCGEIlKlABQOheV1W/Do7/eetvdTe9+QFUH8FMYzu+kJu/hZt/hJ0lOE/tcc9kqASWFf2da1whDlF8kYoj8VpkJ1PN9lx9foA84e9T+Av33nGJbSFO5Y4nDLn6ypLRCoClchK9G4GtP0HuiKNCRZNSZHJFyFHpJwszNmbsbMojxDzGkZ9dsvkHRUzksAu7BRwOnRjtxGGQaChcS/MH4Rj6jmIL7r7w1IfeLTuXVQP4wMEAut2NiWkZfRHM/ld3SRTRzOAA0MMIg5LGAJK1jHJnZx8F+VSzsDRbT/H5jlwTtTJoRiAE0HqmkmDwG9CVapMbUdhqJC6LRMgfIeKFWrDT3xiU0d8dUJyk0txeMb0hMnp5NzB+rTc3N6T65v6c6P+5+HuDixAWPXceDoy6WC8Ph6CJ9jkM8pD+f02fWoRdIR+6lAsLVj3a0fIlMw6siuCGK3RFcoElVFfHsU7Yuc1TiX8oTQLrY+9VLsnCPKzq5TgHpqg1hGvEwdWrQwFPfpWHJT+COYtGoQerHkPY0iB/oZnqW8GQjy+iaSBfGUAj/xnHv1kSZRmi1tzAoy/lPW0leElreypMcsLis2rSjG9l0UCjkd+HH5XmKLWr3hC7F65fa27so9BK6Z9xFdmi4Q+VFWQjAqPHUsJ8VVmGX3ylN/KrvPBJH23HjKpM8zdLzy/MM5STrCfA7maZL1JzOflbPrqzfGisVUSGudhiMfCoGj1VkEAad5d7hpSdkg2jkyiQT1kPil88O1fONZcME8abfoN02NfVCEX1mmP+u5ktPamE+2Sdm7AvoCEv7VqqgjRSyJIJDAc7DAXME1SDWmMPICYr+CeXIfdFRgrgm8jHuo6m+K0Or0G8ynkmpU5uaasBS6HAH35zxFPXVj+kHVFyllO+78WX2x2k0InxpKWSCSakyhGpQxZw01DCP0KNjj6/N0Kmv19s4g6wg8MX6YN2d06/w+7EIkvRiGF2Chdplw83QAlZEjmYgQlfKQqYjinNEZd/EpY8av4s8Is/e3dzMzWTOvyVmlRQB3Q+UOgMe70b7//pawmLoAZRQAgd/NdOmSQkV8nPOX6lIdhaEOl2iy8q0ma1HjTpmmFxobOo2jfC/7wJYgMUAH+0iwaj7wljFi/ScCAA==") format("woff2"); }
+.loading { display: none; }
+.is-loading { background: #548ee5; }
+.is-loading .loading {
+--bar: 364px; --ends: 25%;
+position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;
+background: linear-gradient(#548ee5, #5c95e9 var(--ends), #a6cbf8 calc(var(--ends) + 28%), #e4edf6);
+color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;
+transition: opacity 350ms;
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .is-loading .loading { --ends: 39%; } }
+@media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }
+.is-loading .loading.is-done { opacity: 0; pointer-events: none; }
+.loading > * { margin: 0; animation: loading 150ms 250ms both; }
+@keyframes loading { from { opacity: 0; } }
+.loading__level { margin-top: 20px; color: #80ff20; text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000; }
+.loading__bar { position: relative; width: var(--bar); height: calc(var(--bar) * 5 / 182); margin-top: 6px; }
+.loading__bar, .loading__bar i { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAAAHlBMVEVMaXEJEAwZJB42QzwpNS8uOjMUHxkgLCUgKyUoMy0cM4pYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAADdJREFUeNpjYGAcgoCBgZGZlQUEWJnZqMzi4KCZ0YwMjCzsTCDAzsJGZRYnJ82MZhyqoT000zYAADkKEYzhrQEAAAAASUVORK5CYII=") 0 0 / var(--bar) 100% no-repeat; image-rendering: pixelated; }
+.loading__bar i { position: absolute; inset: 0 auto 0 0; width: 0; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAACN1BMVEVMaXFrm0VxmlBpmENDaSRchTssSRUIHBEiPSIWLRpMdymBsFuEtF1jkEBOeiotSyl6sU6GxFcyUxdIcSdFbCVnlUKa0mx3rUxLdSh9tVBMdilGbSWTyWhXiC+LvmIgOA2LvmNqmUSLyllpmER1qktNeCmOwmVNeSpYijB6pldTgy1qmkVxpUllkUB4o1WArloWNSRJcieDs1yDs11eiT1fiT12oVNijUCWzWpHbyZxpEholkNajTGCsFs4XhpWhy+Y0GsuSxVlkkGKvGJ4rk13rExsnUaRxmaPw2RVhi5fiT6IuWCp5nab1W1TgS2BvFMgOg1tnUVUhC6LvWN4rkxSfyxyp0tHbiVTfy9voUlTgiyPzlxzp0p9tFAaPiqVy2lllT90qkheijt3olRzqEtypUhrnEVRfyyHxFez831IcCZfiz6LvWKQxGZypklPfSt/rVmHw1aP0V1OeytQfix1qUx8qVh2qktzpkpvoEZdjzVSgSyRx2eDslwzVRl7s1Bmk0FUgyx5r06Cslx6sU+EwFV0p0pjjj9Ugy1jjz9Ugi2CsVwuTBVbkDGJx1hZizBTgSxWiC8vTxYzVRhmlEKGt12CsV2JvGF8tFBKdCiMvmORxWeNwGRvoki09X59tU+f2nGIxldglzSXzmqIuWGNwmN2qUt5sE6o5nef2nCLyVmCvVROeSpwo0iKyVmVzGluoEdPfCs1VheUy2l5sE1elDNzp0mj3nN2qkyu7np+rFhTgi2Ixljtf20ZAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAAmlJREFUeNpdU2V34zAQjGytFMsQBxpooCm3SXvFKzP3mJmZmanHzMzMzPzjTnLjpO/207yZ3Vk9vVmHgyqKk5fCiwqkUFE2ZYlConafUAVyOcWAYo/StJh2o9a0y+lMTQjaIpX0jhROL1EySyw4zHETV+Y1XHM4KMZ63iO3+3FL217W1OOegTAmODx/rnsaKtl2JegD5DbRnJkEY1gRMM3B6GfGykI/EXpb3BlmoeNDBb3RhIddOH8sYAYuRj2Jc+6JeQWTg1Mm5WC2eNESAGYsyDYAyTpk+4gXo1Bo3uxZ2cLw6GEdijmasHxVnvmgnXmCXtl8vlvHhR6Mc0M7QS+5RbxM3rylrKnkJFlT1Xcz8OLvH4M6KNy9/zBSWloEpHafv0gbJWn5BCIdrVos3n31cta11g5JKhVcnd8fib16+brt44dfPwZisf43B5ojqiSpmgYkt6FIE1gm5dUqN5Gkik5S7V+4lHNxVJkcy0VJragl5Xf6NQ61tQQ2qQN1knqkmRwcNz5eU6OqZZ6+Z09E4350tlz7skPq9ktAUMPq9VM17cwpcmLdjevq7ae/gT+7seUegCz+eGt7l56FkFFIDANGZyHZ+vee3iRCxRyt3MVV2cvRJwR6gRn1EcZ4nwy8r/AQ0rkL46ohA0Auwzk50xl3XhYwcGWVAbpsGSYudXEZNWLiMxAHgvOFYQzI+dhLgqd1qK/fvod5Br99/W6+fxf0ErxxA+Lm4jEY9CTiSKRESeWODgeKpsLr4uWkI7NIbZSaSDXapM2NOAE70cqwi5LOvvO/YxHhtSDnFPswMoHPHIFi9Tv+AW5vZp86O21vAAAAAElFTkSuQmCC"); }
+</style>
+  <link rel="stylesheet" href="/src/style.css">
   <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/textures/world.png" as="image">
+  <link rel="preload" href="/textures/entities.png" as="image">
   <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
+  <div class="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+    <p>Building terrain</p>
+    <p class="loading__level">0%</p>
+    <div class="loading__bar"><i></i></div>
+  </div>
+  <script>(function () {
+var root = document.documentElement, screen = document.querySelector('.loading');
+var level = screen.querySelector('.loading__level'), fill = screen.querySelector('i');
+var weights = { page: 12, title: 17, text: 47, script: 12, textures: 31, code: 25, world: 36 };
+var total = 180, have = 0, shown = 0, over = false;
+root.classList.add('is-loading');
+function finish() {
+if (over) return;
+over = true;
+draw(100);
+screen.classList.add('is-done');
+setTimeout(function () { root.classList.remove('is-loading'); screen.remove(); }, 400);
+}
+function draw(to) {
+shown = to;
+level.textContent = Math.floor(to) + '%';
+fill.style.width = to + '%';
+screen.setAttribute('aria-valuenow', Math.floor(to));
+}
+function tick() {
+if (over) return;
+var real = (have / total) * 100, soon = Math.min(98, real + 14);
+draw(shown + Math.max((real - shown) * 0.16, (soon - shown) * 0.006));
+requestAnimationFrame(tick);
+}
+window.arrived = function (piece) {
+have += weights[piece] || 0;
+weights[piece] = 0;
+if (!weights.world && !weights.title && !weights.text) finish();
+};
+window.arrived('page');
+tick();
+function font(name, piece) {
+var got = function () { window.arrived(piece); };
+document.fonts.load('1em "' + name + '"').then(got, got);
+}
+font('Jersey 15', 'title');
+font('Schibsted Grotesk', 'text');
+setTimeout(finish, 6000);
+addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') finish(); }, true);
+})();
+</script>
   <a class="skip" href="#work">Skip to work</a>
   <main class="journey" id="top">
     <div class="track">
@@ -36,11 +106,12 @@
         </nav>
         <div class="hero__text">
           <div class="hero__title">
-            <h1 class="hero__name"><span class="brk" data-textures="/textures/bricks.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/dirt.png,/textures/oak_planks.png,/textures/stone.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0UlEQVQ4y42SoQ4CMRBE95cw2BMESQKGD8CAwmDBYgjB4HA4JD/Bb5VMk2kme9texeSafb1NZ3btu1sl6LVdpNtxn36HTREZ+ft6GdUNAHqsh3zhvJznM+sR17qhcBpmWZ/nvZzxA6QcDchQhwzPhgDRAF/WlNW4eb94Vsuz8tzAe6Jf1DUTL3LT0OiLvjUTbUSeG/R4rt0Bt2jOmkuUieYy2oNoB2gv4qaeGZr3q5n4UG1qzlN7YvRYm3NrD8oYI8+9mRhn7KV70OLW49nfIYP+d4RKtAhLyaYAAAAASUVORK5CYII=')">Hi</span>! I’m Kenneth</h1>
+            <h1 class="hero__name"><span class="brk" data-textures="/textures/hi_grass.png,/textures/dirt.png,/textures/stone.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/oak_planks.png,/textures/bricks.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABTklEQVR42nVSSytGURQ9v0YZGOJLPkoMfAyIL4/I4yuPumXgUSYk6ZZSSjFRHgOPUuRVX4ky9aO21tY6rXtuBqd7z157r73W3idsvNZs633Y1l8Gbbve5ad5MGOnWc2yhz7b+Rx3fKra6tjqfa8tXHXayHGL54XNtyFPPGxORwIU53lui9cVm7tot5PvhseAoRj5y7dVJw1HH7MOnP9kHgAriXCgcPerHu/I0bzgUrMsBnCnXMSggN35pcVIQBAAihlLCdEojQXKQlDJKJWJzCsNUT0v3XT7WXsccOnAiPNfh4hGQVe39zRq+89jDqzc9RTUqMKJszabv+z4I0j96pfytVjtxBnoUHRVWqBKdWMhXY96JjHjagUPrbBGlaodsDq1oGv2l5gGU5L/DlUVLPjTnewvDY429IUSD2mSTlj9p41KBMqKO4eUrjBV9gtSei8R1ixT4wAAAABJRU5ErkJggg==')">Hi</span>! I’m Kenneth</h1>
           </div>
-          <p class="hero__opener">I got into programming by making Minecraft mods.</p>
+          <p class="hero__role">AI Engineer / Software Engineer</p>
+          <p class="hero__opener">I got into programming with Minecraft redstone and command blocks.</p>
           <p class="hero__intro">I still like building things you can watch working: models that listen, models that see, and lately an agent that plays the game for me.</p>
-          <p class="hero__now">AI engineer, studying computer science at NUS. Available May to Aug 2027.</p>
+          <p class="hero__now"><span>Studying computer science at NUS.</span> <span>Available May to Aug 2027.</span></p>
           <div class="hero__actions">
             <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Resume</a>
             <a class="button button--quiet" href="mailto:kenneth.chen1337@gmail.com">Email me</a>
@@ -51,7 +122,7 @@
           <a href="https://huggingface.co/qenneth" rel="noreferrer">Hugging Face</a>
           </p>
         </div>
-        <a class="cue" href="#raid">Scroll for the tour</a>
+        <a class="cue" href="#raid"><span>Scroll for the tour</span></a>
       </header>
       <section class="tour" id="work" aria-label="Work">
         <div class="book">
@@ -150,7 +221,7 @@
         <div class="steps"><div class="step" id="raid"></div><div class="step" id="resumify"></div><div class="step" id="govtech"></div><div class="step" id="bifrost"></div><div class="step" id="minecraft-agent"></div><div class="step" id="nus-college-club"></div></div>
       </section>
       <div class="finale">
-        <a class="cue" href="#school">School and awards</a>
+        <a class="cue" href="#school"><span>School and awards</span></a>
       </div>
     </div>
 
@@ -202,6 +273,7 @@
             <li><img src="/textures/item_nether_star.png" alt="" width="16" height="16"><p><strong>Lee Kuan Yew Award</strong><br>Mathematics &amp; Science, top tech graduate</p></li>
             <li><img src="/textures/item_gold_ingot.png" alt="" width="16" height="16"><p><strong>IMDA Gold Medal and SP Scholarship</strong></p></li>
             <li><img src="/textures/item_name_tag.png" alt="" width="16" height="16"><p><strong>Competitive programming group</strong><br>Founded it and grew it to 150+ members</p></li>
+            <li><img src="/textures/item_redstone.png" alt="" width="16" height="16"><p><strong>AI Club, Vice President</strong><br>Organised a hackathon across all 5 polytechnics, sponsored by Google and AI Singapore</p></li>
           </ul>
         </article>
         </div>
@@ -211,13 +283,28 @@
         <ul>
           <li class="row">
             <h3 class="row__title">TCS CodeVita</h3>
-            <p class="row__detail">8th of 100,000+, Grand Finalist</p>
+            <p class="row__detail">8th of 100,000+, and a Grand Finalist in Hyderabad</p>
             <p class="row__date"><span class="range">2023</span></p>
           </li>
           <li class="row">
-            <h3 class="row__title">USACO</h3>
+            <h3 class="row__title">USA Computing Olympiad</h3>
             <p class="row__detail">Gold Division</p>
             <p class="row__date"><span class="range">2025</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">GovTech GeekOut</h3>
+            <p class="row__detail">1st of 10 teams, with a prototype that helps visually impaired people</p>
+            <p class="row__date"><span class="range">2022</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">ASEAN Data Science Explorers</h3>
+            <p class="row__detail">2nd in Singapore, with an upcycling app to cut plastic waste</p>
+            <p class="row__date"><span class="range">2024</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">HackOMania</h3>
+            <p class="row__detail">Finalist, top 5 of 100 teams, with AI that turns ads into videos</p>
+            <p class="row__date"><span class="range">2024</span></p>
           </li>
           <li class="row">
             <h3 class="row__title">DSTA BrainHack</h3>

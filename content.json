@@ -1,10 +1,10 @@
 {
   "name": "Kenneth Chen Ko Han",
   "greeting": "[Hi]! I'm Kenneth",
-  "role": "AI Engineer",
+  "role": "AI Engineer / Software Engineer",
   "email": "kenneth.chen1337@gmail.com",
   "location": "Singapore",
-  "now": "AI engineer, studying computer science at NUS. Available May to Aug 2027.",
+  "now": "Studying computer science at NUS. Available May to Aug 2027.",
   "resume": {
     "href": "/kenneth-chen-ko-han-resume.pdf",
     "label": "Resume"
@@ -20,9 +20,9 @@
     "linkedin": "https://linkedin.com/in/kenneth-chen-ko-han",
     "huggingface": "https://huggingface.co/qenneth"
   },
-  "opener": "I got into programming by making Minecraft mods.",
+  "opener": "I got into programming with Minecraft redstone and command blocks.",
   "intro": "I still like building things you can watch working: models that listen, models that see, and lately an agent that plays the game for me.",
-  "description": "AI engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.",
+  "description": "AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.",
   "stories": [
     {
       "slug": "raid",
@@ -237,6 +237,11 @@
           "title": "Competitive programming group",
           "detail": "Founded it and grew it to 150+ members",
           "icon": "name_tag"
+        },
+        {
+          "title": "AI Club, Vice President",
+          "detail": "Organised a hackathon across all 5 polytechnics, sponsored by Google and AI Singapore",
+          "icon": "redstone"
         }
       ]
     }
@@ -247,13 +252,28 @@
       "rows": [
         {
           "title": "TCS CodeVita",
-          "detail": "8th of 100,000+, Grand Finalist",
+          "detail": "8th of 100,000+, and a Grand Finalist in Hyderabad",
           "date": "2023"
         },
         {
-          "title": "USACO",
+          "title": "USA Computing Olympiad",
           "detail": "Gold Division",
           "date": "2025"
+        },
+        {
+          "title": "GovTech GeekOut",
+          "detail": "1st of 10 teams, with a prototype that helps visually impaired people",
+          "date": "2022"
+        },
+        {
+          "title": "ASEAN Data Science Explorers",
+          "detail": "2nd in Singapore, with an upcycling app to cut plastic waste",
+          "date": "2024"
+        },
+        {
+          "title": "HackOMania",
+          "detail": "Finalist, top 5 of 100 teams, with AI that turns ads into videos",
+          "date": "2024"
         },
         {
           "title": "DSTA BrainHack",

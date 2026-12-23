@@ -103,6 +103,10 @@ export const airfield: Act = {
         { text: typed(`${pilot.call}, final, runway two seven`, s - 0.7), tone: 'white' },
         { text: typed(`${pilot.call}, cleared to land`, s - 2.9), tone: 'yellow' },
       ], [TOWER_TOP[0], TOWER_TOP[1] + 0.7, TOWER_TOP[2]]);
+      stage.note(s < 2.9
+        ? { text: typed(`${pilot.call}, final, runway two seven`, s - 0.7) }
+        : { text: typed(`${pilot.call}, cleared to land`, s - 2.9), tone: 'yellow' },
+      [TOWER_TOP[0], TOWER_TOP[1] + 0.7, TOWER_TOP[2]]);
     }
     // The controller, up in the cab.
     stage.mob('ana', { x: 10.5, y: 16, z: -17.7, yaw: 0.5 + Math.sin(t * 0.7) * 0.5, arm: slot > 2.6 && slot < 4.4 ? 2.2 : 0 });

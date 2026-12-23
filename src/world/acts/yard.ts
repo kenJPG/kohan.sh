@@ -85,6 +85,7 @@ export const yard: Act = {
       const bad = kind === 'creeper';
       stage.box([x - r * loose, y + 0.03, z - r * loose], [x + r * loose, y + h * loose, z + r * loose], bad ? RED : YELLOW);
       if (since > 0.2 && settled < 1.2 && tau < LAUNCH) stage.tag({ text: bad ? 'creeper, not on the list' : kind, tone: bad ? 'red' : 'yellow' }, [x, y + h + 0.25, z]);
+      if (since > 0.2 && since < EVERY) stage.note({ text: bad ? 'creeper, not on the list' : kind, tone: bad ? 'red' : 'yellow' }, [Math.min(x, PAD - 3), y + h + 0.4, z]);
     }
 
     if (flash === 'on') for (const z of [3, 6]) stage.block('redstone_lamp_on', 15.5, 5.5, z + 0.5, 1.02, 0, true);

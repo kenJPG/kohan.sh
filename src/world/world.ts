@@ -70,8 +70,10 @@ export interface WorldOptions {
   tags: Map<string, HTMLElement>;
   /** Writing that the acts put into the world. */
   labels: HTMLElement[];
-  caption: HTMLElement;
   tally: HTMLElement;
+  /** Whether there is room for more than one line of it at a time. */
+  roomy: () => boolean;
+  caption: HTMLElement;
   reducedMotion: boolean;
   rig: () => Rig;
   onWalkChange: (walking: boolean) => void;
@@ -163,9 +165,11 @@ export class World {
   private prints: { frame: number; at: Vec3; size: number }[] = [];
   private exposure: { frame: number; eye: Vec3; target: Vec3; sky: [number, number, number] } | null = null;
   private signs: { line: Line; at: Vec3 }[] = [];
-  private caption: { lines: Line[]; at: Vec3 } | null = null;
-  private bookEnds = 0;
   private written = '';
+  private caption: { lines: Line[]; at: Vec3 } | null = null;
+  /** The camera has all but stopped, so there is time to read. */
+  private arrived = true;
+  private bookEnds = 0;
   private vp: Mat4 = new Float32Array(16);
   private eye: Vec3 = [0, 0, 0];
 
@@ -536,8 +540,9 @@ export class World {
   private perform(dt: number, moment?: number): void {
     this.mobs = []; this.loose = []; this.sprites = []; this.hitboxes = []; this.signs = []; this.prints = [];
     this.caption = null;
-    let tally: [string, Tally[]] | null = null;
     const watching = this.walking ? this.near : this.scene;
+    const roomy = this.o.roomy();
+    let tally: [string, Tally[]] | null = null;
     for (const act of ACTS) {
       const t = this.o.reducedMotion ? moment ?? act.still : this.times.get(act.slug)! + dt;
       this.times.set(act.slug, t);
@@ -557,9 +562,10 @@ export class World {
         snap: (frame, eye, target, sky) => { this.exposure = { frame, eye, target, sky }; },
         picture: (frame, at, size) => this.prints.push({ frame, at, size }),
         crumbs: (cell, block, count) => this.puff(cell, id(block), count),
-        tag: (line, at) => { if (watched) this.signs.push({ line, at }); },
-        caption: (lines, at) => { if (watched) this.caption = { lines, at }; },
-        tally: (title, rows) => { if (watched) tally = [title, rows]; },
+        tag: (line, at) => { if (watched && roomy) this.signs.push({ line, at }); },
+        caption: (lines, at) => { if (watched && roomy) this.caption = { lines, at }; },
+        tally: (title, rows) => { if (watched && roomy) tally = [title, rows]; },
+        note: (line, at) => { if (watched && !roomy && this.arrived && line.text) this.caption = { lines: [line], at }; },
       };
       act.play(stage, t, dt, watched);
     }
@@ -577,10 +583,19 @@ export class World {
 
   /** Birds with nowhere in particular to be. */
   private crowd(): void {
-    const t = this.clock;
+    // Walk a few steps, stop, peck. Each walk is six whole steps, so the legs
+    // come to rest together and the feet keep pace with the ground.
+    const WALK = 3.7, REST = 2, TURN = 2.6, STEPS = 6;
     for (const [k, [x, y, z]] of ([[-9.5, 1, 0.8], [25.4, 1, 8.2], [4.4, -1, 24], [6, 8, -11.2]] as const).entries()) {
-      const a = t * 0.35 + k * 2, stroll = Math.sin(t * 0.5 + k) > 0;
-      this.mobs.push(['chicken', { x: x + Math.cos(a) * 0.9, y, z: z + Math.sin(a) * 0.6, yaw: -a, stride: stroll ? t * 12 : 0, pitch: stroll ? 0 : 0.5 }]);
+      const t = this.clock + k * 1.7, phase = t % (WALK + REST), rest = phase - WALK;
+      const walked = Math.floor(t / (WALK + REST)) + Math.min(phase / WALK, 1);
+      const a = walked * TURN + k * 2;
+      this.mobs.push(['chicken', {
+        x: x + Math.cos(a) * 0.9, y, z: z + Math.sin(a) * 0.6,
+        yaw: Math.atan2(-0.9 * Math.sin(a), 0.6 * Math.cos(a)),
+        stride: walked * STEPS * Math.PI,
+        peck: rest > 0 ? Math.max(0, Math.sin(rest * 3 * Math.PI)) * 1.4 : 0,
+      }]);
     }
   }
 
@@ -633,6 +648,7 @@ export class World {
     const k = 1 - Math.exp(-dt * 9);
     const ease = (a: number, b: number) => a + (b - a) * k;
     const moved = Math.abs(goal.distance - now.distance) + Math.hypot(...goal.target.map((v, i) => v - now.target[i]));
+    this.arrived = moved < 1.2;
     if (moved > 0.5) { this.spin -= this.spin * k * 0.5; this.tilt -= this.tilt * k * 0.5; }
     this.camera = {
       target: now.target.map((v, i) => ease(v, goal.target[i])) as Vec3,
@@ -1016,13 +1032,13 @@ export class World {
 
     // Lowest first; any that would cover one already placed is lifted above it.
     type Placed = { el: HTMLElement; spot: { x: number; y: number } | null };
-    const spread = (list: Placed[]) => {
+    const spread = (list: Placed[], from = 0) => {
       const placed: { x: number; y: number; w: number; h: number }[] = [];
       for (const { el, spot } of list.sort((a, b) => (b.spot?.y ?? 0) - (a.spot?.y ?? 0))) {
         if (spot) {
           const w = el.offsetWidth, h = el.offsetHeight;
           spot.y = Math.max(h + 6, spot.y);
-          spot.x = Math.min(width - w / 2 - 6, Math.max(w / 2 + 6, spot.x));
+          spot.x = Math.min(width - w / 2 - 6, Math.max(from + w / 2 + 6, spot.x));
           for (const p of placed) {
             if (Math.abs(p.x - spot.x) < (p.w + w) / 2 + 4 && spot.y > p.y - p.h - 4 && spot.y - h < p.y + 4) spot.y = p.y - p.h - 4;
           }
@@ -1041,7 +1057,7 @@ export class World {
       if (el.dataset.tone !== tone) el.dataset.tone = tone;
     };
     this.o.labels.forEach((el, i) => { if (this.signs[i]) write(el, this.signs[i].line); });
-    spread(this.o.labels.map((el, i) => ({ el, spot: this.signs[i] ? project(this.signs[i].at) : null })));
+    spread(this.o.labels.map((el, i) => ({ el, spot: this.signs[i] ? project(this.signs[i].at) : null })), this.walking ? 0 : this.bookEnds);
     const { caption: box } = this.o;
     box.classList.toggle('is-shown', !!this.caption);
     if (this.caption) {
@@ -1049,7 +1065,7 @@ export class World {
       Array.from(box.children as HTMLCollectionOf<HTMLElement>).forEach((el, i) => write(el, lines[i] ?? { text: '' }));
       const spot = project(at), half = box.offsetWidth / 2 + 8;
       // Kept on screen and off the book.
-      if (spot) spot.x = Math.max(this.bookEnds + half, Math.min(width - half, spot.x));
+      if (spot) spot.x = Math.max((this.walking ? 0 : this.bookEnds) + half, Math.min(width - half, spot.x));
       if (spot) spot.y = Math.max(box.offsetHeight + 8, spot.y);
       pin(box, spot);
     }

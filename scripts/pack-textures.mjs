@@ -2,6 +2,9 @@
 //   public/textures/world.png     every 16x16 tile, stacked in one column
 //   public/textures/entities.png  mob sheets, stacked in one column 128 wide
 //   public/textures/book*.png     the written book's page, cut to stretch, and its arrows
+//   public/textures/sign*.png     the front of an oak sign, and its post
+//   scripts/loading/bar_*.png     the experience bar, for the loading screen
+//   public/textures/hi_grass.png  the grass block "Hi" is cut from
 // and writes src/world/layers.json, the name -> row lookup.
 //
 // Run by hand after adding a texture (`pnpm textures`). The output is committed
@@ -124,6 +127,37 @@ await sharp({ create: { width: EDGE.left + EDGE.strip + EDGE.right, height: EDGE
 for (const [name, left, top] of [["next", 26, 194], ["back", 26, 207], ["back_idle", 3, 207]]) {
   await sharp(book).extract({ left, top, width: 18, height: 10 }).png({ compressionLevel: 9 }).toFile(join(pub, `book_${name}.png`));
 }
+
+// ── The sign that points down the page ────────────────────────────────────
+const sign = join(ROOT, "textures/gui/oak_sign.png");
+await sharp(sign).extract({ left: 2, top: 2, width: 24, height: 12 }).png({ compressionLevel: 9 }).toFile(join(pub, "sign.png"));
+await sharp(sign).extract({ left: 2, top: 16, width: 2, height: 14 }).png({ compressionLevel: 9 }).toFile(join(pub, "sign_post.png"));
+
+// ── The experience bar, for the loading screen ────────────────────────────
+for (const [name, top] of [["bar_empty", 64], ["bar_full", 69]]) {
+  await sharp(join(ROOT, "textures/gui/icons.png")).extract({ left: 0, top, width: 182, height: 5 }).png({ compressionLevel: 9, palette: true }).toFile(join(ROOT, "scripts/loading", `${name}.png`));
+}
+
+// ── "Hi" ──────────────────────────────────────────────────────────────────
+// In Jersey 15 the word is 15 pixels square, so a 16x16 block fits it one to one.
+// Grass grows on everything open to the sky: the tops of the H, its crossbar, and
+// both halves of the i. The colours are the grass block's own.
+const HI = [...Array(6).fill("###....###..###"), "##########..###", "##########..###", "##########..###", ...Array(6).fill("###....###..###")];
+HI[3] = HI[4] = "###....###.....";
+const block = async (name) => sharp(join(ROOT, "textures/blocks", `${name}.png`)).ensureAlpha().raw().toBuffer();
+const [turf, soil] = [await block("grass_block_side"), await block("dirt")];
+const hi = Buffer.from(soil);
+const isTurf = (x, y) => { const at = (y * TILE + x) * 4; return turf[at + 1] > turf[at] + 15; };
+for (let x = 0; x < HI[0].length; x++) {
+  for (let y = 0; y < HI.length; y++) {
+    if (HI[y][x] !== "#" || HI[y - 1]?.[x] === "#") continue;
+    let tall = 1;
+    while (HI[y + tall]?.[x] === "#") tall++;
+    // Always leave some earth showing under the turf.
+    for (let i = 0; i < Math.min(4, tall - 1) && isTurf(x, i); i++) turf.copy(hi, ((y + i) * TILE + x) * 4, (i * TILE + x) * 4, (i * TILE + x + 1) * 4);
+  }
+}
+await sharp(hi, { raw: { width: TILE, height: TILE, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(pub, "hi_grass.png"));
 
 writeFileSync(join(ROOT, "src/world/layers.json"), JSON.stringify({ blocks, entities }, null, 2) + "\n");
 console.log(`Packed ${tiles.length} tiles, ${sheets.length} mobs`);
