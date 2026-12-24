@@ -1,16 +1,15 @@
 /* Written into the page itself, so it is there before anything else has arrived. The sky
-   is the island's own, so when this fades only the bar goes and the rest appears. */
+   is the island's own, held blue behind the bar, so the horizon rises as this fades. */
 @font-face { font-family: "Loading"; src: url("LETTERS") format("woff2"); }
 .loading { display: none; }
 .is-loading { background: #548ee5; }
 .is-loading .loading {
-  --bar: 364px; --ends: 25%;
+  --bar: 364px;
   position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;
-  background: linear-gradient(#548ee5, #5c95e9 var(--ends), #a6cbf8 calc(var(--ends) + 28%), #e4edf6);
+  background: linear-gradient(#548ee5, #5c95e9 60%, #d3e5fa 88%, #e9f0f7);
   color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;
   transition: opacity 350ms;
 }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .is-loading .loading { --ends: 39%; } }
 @media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }
 .is-loading .loading.is-done { opacity: 0; pointer-events: none; }
 /* A quick visit never sees the bar, only the sky. */

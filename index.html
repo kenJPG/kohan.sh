@@ -24,13 +24,12 @@
 .loading { display: none; }
 .is-loading { background: #548ee5; }
 .is-loading .loading {
---bar: 364px; --ends: 25%;
+--bar: 364px;
 position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;
-background: linear-gradient(#548ee5, #5c95e9 var(--ends), #a6cbf8 calc(var(--ends) + 28%), #e4edf6);
+background: linear-gradient(#548ee5, #5c95e9 60%, #d3e5fa 88%, #e9f0f7);
 color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;
 transition: opacity 350ms;
 }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .is-loading .loading { --ends: 39%; } }
 @media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }
 .is-loading .loading.is-done { opacity: 0; pointer-events: none; }
 .loading > * { margin: 0; animation: loading 150ms 250ms both; }
@@ -109,8 +108,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h1 class="hero__name"><span class="brk" data-textures="/textures/hi_grass.png,/textures/dirt.png,/textures/stone.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/oak_planks.png,/textures/bricks.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABTklEQVR42nVSSytGURQ9v0YZGOJLPkoMfAyIL4/I4yuPumXgUSYk6ZZSSjFRHgOPUuRVX4ky9aO21tY6rXtuBqd7z157r73W3idsvNZs633Y1l8Gbbve5ad5MGOnWc2yhz7b+Rx3fKra6tjqfa8tXHXayHGL54XNtyFPPGxORwIU53lui9cVm7tot5PvhseAoRj5y7dVJw1HH7MOnP9kHgAriXCgcPerHu/I0bzgUrMsBnCnXMSggN35pcVIQBAAihlLCdEojQXKQlDJKJWJzCsNUT0v3XT7WXsccOnAiPNfh4hGQVe39zRq+89jDqzc9RTUqMKJszabv+z4I0j96pfytVjtxBnoUHRVWqBKdWMhXY96JjHjagUPrbBGlaodsDq1oGv2l5gGU5L/DlUVLPjTnewvDY429IUSD2mSTlj9p41KBMqKO4eUrjBV9gtSei8R1ixT4wAAAABJRU5ErkJggg==')">Hi</span>! I’m Kenneth</h1>
           </div>
           <p class="hero__role">AI Engineer / Software Engineer</p>
-          <p class="hero__opener">I built live captions for air traffic control. Explore my island for the rest.</p>
-          <p class="hero__free">Available May to Aug 2027</p>
+          <p class="hero__opener">Looking for an internship, <b>May to Aug 2027</b></p>
           <div class="hero__actions">
             <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Resume</a>
             <a class="button button--quiet" href="mailto:kenneth.chen1337@gmail.com">Email me</a>
@@ -130,7 +128,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <header class="org">
               <img class="org__logo org__logo--wide" src="/logos/raid.webp" alt="" width="342" height="132">
               <p class="org__name">Republic of Singapore Air Force</p>
-              <p class="org__role">AI Engineer, volunteer, <span class="range">2023–2026</span></p>
+              <p class="org__role">AI Engineer, volunteer, <span class="range">2023 to 2026</span></p>
             </header>
             <h2 class="leaf__title">Air traffic control, transcribed in real time</h2>
             <p class="leaf__text">My system was trialled on edge devices in the control room, and won the RSAF Vanguard Award for innovation.</p>
@@ -150,7 +148,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <header class="org">
               <img class="org__logo" src="/logos/resumify.webp" alt="" width="48" height="48">
               <p class="org__name"><a href="https://resumify.org" rel="noreferrer">Resumify</a></p>
-              <p class="org__role">Co-founder and AI Lead, <span class="range">2023–2026</span></p>
+              <p class="org__role">Co-founder and AI Lead, <span class="range">2023 to 2026</span></p>
             </header>
             <h2 class="leaf__title">An AI resume service with 600+ users</h2>
             <p class="leaf__text">A non-profit I co-founded. I built its LLM-agent platform end to end.</p>
@@ -163,7 +161,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <header class="org">
               <img class="org__logo" src="/logos/govtech.webp" alt="" width="48" height="48">
               <p class="org__name">GovTech Singapore</p>
-              <p class="org__role">AI Engineer Intern, <span class="range">2023–2024</span></p>
+              <p class="org__role">AI Engineer Intern, <span class="range">2023 to 2024</span></p>
             </header>
             <h2 class="leaf__title">Computer vision for thousands of city reports a day</h2>
             <p class="leaf__text">I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.</p>
@@ -208,7 +206,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
               <p class="org__role">Team lead, <span class="range">2026</span></p>
             </header>
             <h2 class="leaf__title">Ticketing for a dinner of 900+</h2>
-            <p class="leaf__text">I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.</p>
+            <p class="leaf__text">I led the team that shipped ticketing for our <span class="whole">end-of-semester</span> dinner. Guests scan in by QR code.</p>
             <p class="leaf__text leaf__text--more">Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted.</p>
             <p class="leaf__text leaf__text--brief">Each check-in is one atomic update, so no ticket gets in twice.</p>
             <dl class="facts"><dt>Team</dt><dd>3 engineers and a PM</dd><dt>Live at</dt><dd><a href="https://ticket.nusc.club" rel="noreferrer">ticket.nusc.club</a></dd></dl>
@@ -263,7 +261,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         <article class="school">
           <img class="school__logo" src="/logos/nus.webp" alt="" width="64" height="64">
           <h3 class="school__name">National University of Singapore</h3>
-          <p class="school__degree">Computer Science, minor in Mathematics, <span class="range">2026–2029</span></p>
+          <p class="school__degree">Computer Science, minor in Mathematics, <span class="range">2026 to 2029</span></p>
           <p class="school__score"><strong>4.88</strong> / 5.0 GPA</p>
           <ul class="awards">
             <li><img src="/textures/item_nether_star.png" alt="" width="16" height="16"><p><strong>NUS Merit Scholarship</strong></p></li>
@@ -273,7 +271,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         <article class="school">
           <img class="school__logo" src="/logos/sp.webp" alt="" width="64" height="64">
           <h3 class="school__name">Singapore Polytechnic</h3>
-          <p class="school__degree">Applied AI and Analytics, <span class="range">2021–2024</span></p>
+          <p class="school__degree">Applied AI and Analytics, <span class="range">2021 to 2024</span></p>
           <p class="school__score"><strong>1st</strong> of about&nbsp;120, GPA&nbsp;4.0&nbsp;/&nbsp;4.0</p>
           <ul class="awards">
             <li><img src="/textures/item_nether_star.png" alt="" width="16" height="16"><p><strong>Lee Kuan Yew Award</strong><br>Mathematics &amp; Science, top tech graduate</p></li>

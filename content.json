@@ -5,7 +5,7 @@
   "email": "kenneth.chen1337@gmail.com",
   "location": "Singapore",
   "now": "Studying computer science at NUS.",
-  "available": "Available May to Aug 2027",
+  "available": "May to Aug 2027",
   "resume": {
     "href": "/kenneth-chen-ko-han-resume.pdf",
     "label": "Resume"
@@ -21,7 +21,7 @@
     "linkedin": "https://linkedin.com/in/kenneth-chen-ko-han",
     "huggingface": "https://huggingface.co/qenneth"
   },
-  "opener": "I built live captions for air traffic control. Explore my island for the rest.",
+  "opener": "Looking for an internship,",
   "description": "AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.",
   "stories": [
     {
@@ -174,7 +174,7 @@
       "date": "2026",
       "headline": "Ticketing for a dinner of 900+",
       "body": [
-        "I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.",
+        "I led the team that shipped ticketing for our end-of-semester dinner. Guests scan in by QR code.",
         "Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted."
       ],
       "brief": "Each check-in is one atomic update, so no ticket gets in twice.",

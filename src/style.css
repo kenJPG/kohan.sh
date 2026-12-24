@@ -16,10 +16,12 @@
 :root {
   --sky-top: #548ee5; /* deep enough behind the name for white letters to hold */
   --sky-name: #5c95e9;
-  --sky-mid: #a6cbf8;
-  --sky-low: #e4edf6;
-  --ink: #0f1c35;
-  --title-shadow: #203b60;
+  --sky-pale: #b4d3fa; /* pale enough under the name for dark letters to look at home */
+  --sky-mid: #d3e5fa;
+  --sky-low: #e9f0f7;
+  --ink: #13284d;
+  --title: #fffdf7;
+  --title-shadow: #22447c;
 
   --paper: #fffaee; /* the book's own page colour, and brown inks to go on it */
   --quill: #2a1a10;
@@ -39,10 +41,8 @@
   --edge: max(clamp(1.25rem, 6.4vw, 7rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --tile: 40px;
   --peek: 3.25rem; /* how much of the ground shows at the end of the tour */
-  --name-ends: 25%; /* how far down the screen the big name reaches */
 }
 @media (min-width: 700px) { :root { --tile: 48px; } }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) { :root { --name-ends: 39%; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -72,7 +72,19 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ── The journey: words scroll, the island stays ───────────────────────── */
 
-.journey { display: grid; position: relative; }
+/* White writing goes on the blue and dark writing on the pale, so one line decides both:
+   the name stands on the horizon, and the sky pales just as it ends. */
+.journey {
+  --name-size: clamp(5.25rem, min(10.4vw, 17vh), 10.5rem);
+  --name: var(--name-size);
+  --horizon: 50svh;
+  display: grid; position: relative;
+}
+/* The font is drawn on a grid of 27 to the em. Sizes that land on it keep every pixel square. */
+@supports (width: round(1px, 1px)) { .journey { --grid: 27px; --name: round(var(--name-size), var(--grid)); } }
+@media (min-resolution: 1.5dppx) { .journey { --grid: 18px; } }
+@media (min-resolution: 2dppx) { .journey { --grid: 13.5px; } }
+@media (min-resolution: 3dppx) { .journey { --grid: 9px; } }
 .track, .stage { grid-area: 1 / 1; min-width: 0; }
 
 .stage {
@@ -80,8 +92,9 @@ a:hover { text-decoration-color: currentColor; }
   /* As tall as the screen gets once a phone's address bar has slid away, so nothing shows beneath. */
   height: 100vh; height: 100lvh; min-height: 34rem;
   overflow: hidden;
-  background: linear-gradient(var(--sky-top), var(--sky-name) var(--name-ends), var(--sky-mid) calc(var(--name-ends) + 28%), var(--sky-low));
+  background: linear-gradient(var(--sky-top), var(--sky-name) calc(var(--horizon) - 0.35 * var(--name)), var(--sky-pale) calc(var(--horizon) + 0.25 * var(--name)), var(--sky-mid) 72%, var(--sky-low));
 }
+
 .stage__world {
   position: absolute; inset: 0; width: 100%; height: 100%;
   touch-action: pan-y; /* sideways drags turn the island, vertical ones scroll */
@@ -102,15 +115,15 @@ a:hover { text-decoration-color: currentColor; }
 /* ── Opening ───────────────────────────────────────────────────────────── */
 
 .hero { position: relative; height: 100svh; min-height: 34rem; padding-inline: var(--edge); }
-.menu { position: absolute; top: 1.5rem; left: var(--edge); display: flex; gap: 1.75rem; font-weight: 500; }
+.menu { position: absolute; top: 1.5rem; left: var(--edge); display: flex; gap: 1.75rem; color: var(--title); font: 400 27px/1.2 var(--pixel); text-shadow: 2px 2px 0 var(--title-shadow); }
 .menu a { text-decoration: none; padding-block: 0.3rem; }
 .menu a:hover { text-decoration: underline; }
 
-.hero__text { position: absolute; left: var(--edge); top: 50%; translate: 0 -52%; max-width: 30rem; }
+.hero__text { position: absolute; left: var(--edge); top: calc(var(--horizon) - 1.44 * var(--name)); max-width: 36rem; }
 .hero__text > * { width: fit-content; }
 .hero__title { position: relative; }
 /* White with a hard shadow, one font pixel down and across: how the game draws text. */
-.hero__name { font: 400 clamp(5.25rem, min(10.4vw, 17vh), 10.5rem)/0.72 var(--pixel); max-width: 4em; margin-left: -0.02em; color: #fff; text-shadow: 0.045em 0.045em 0 var(--title-shadow); }
+.hero__name { font: 400 var(--name)/0.72 var(--pixel); max-width: 4em; margin-left: calc(-1em / 27); color: var(--title); text-shadow: calc(1em / 27) calc(1em / 27) 0 var(--title-shadow); }
 
 /* "Hi" is one 16x16 block. The font is drawn on a grid of 27 to the em, and the word starts
    one across and six down, so each pixel of the block lands on a pixel of the letters.
@@ -126,7 +139,7 @@ a:hover { text-decoration-color: currentColor; }
     -webkit-text-fill-color: transparent;
     /* A text shadow would show through the clear letters, so this one is a filter. */
     text-shadow: none;
-    filter: brightness(1.12) drop-shadow(0.045em 0.045em 0 var(--title-shadow));
+    filter: brightness(1.12) drop-shadow(calc(1em / 27) calc(1em / 27) 0 var(--title-shadow));
     image-rendering: pixelated;
     cursor: pointer;
     user-select: none;
@@ -134,10 +147,10 @@ a:hover { text-decoration-color: currentColor; }
 }
 .shard { position: absolute; top: 0; left: 0; z-index: 4; width: 7px; height: 7px; pointer-events: none; }
 
-/* Set the way the game writes under a name. */
-.hero__role { margin-top: clamp(1.4rem, 3.4vh, 2.2rem); color: #fff; font: 400 clamp(1.75rem, 2.35vw, 2.25rem)/1 var(--pixel); text-shadow: 0.075em 0.075em 0 var(--title-shadow); }
-.hero__opener { margin-top: clamp(1rem, 2.4vh, 1.5rem); max-width: 27rem; text-wrap: balance; font-size: clamp(1.25rem, 1.7vw, 1.625rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; }
-.hero__free { margin-top: 0.4rem; font-size: 1.125rem; font-weight: 500; }
+/* What there is to read is in the book's own type. */
+.hero__role { margin-top: calc(0.23 * var(--name)); font-size: 1.75rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+.hero__opener { margin-top: 0.3rem; font-size: 1.25rem; line-height: 1.4; }
+.hero__opener b { font-weight: 650; white-space: nowrap; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .hero__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-top: 1.25rem; }
 
@@ -170,7 +183,7 @@ a:hover { text-decoration-color: currentColor; }
   background: var(--face); color: #fff;
   border: 2px solid #1e1e1f;
   box-shadow: inset 0 -5px 0 var(--under), inset 2px 2px 0 var(--lit), inset -2px -7px 0 var(--lit);
-  font: 400 1.625rem/1.1 var(--pixel); text-decoration: none;
+  font: 400 27px/1.1 var(--pixel); text-decoration: none;
   transition: background-color 120ms;
 }
 .button:hover { --face: #2f711c; }
@@ -210,7 +223,7 @@ a:hover { text-decoration-color: currentColor; }
 .leaf {
   --turn: 640ms;
   grid-area: 1 / 1; position: relative; z-index: calc(20 - var(--n, 0));
-  padding-left: 0.8rem; padding-right: 0.35rem;
+  padding-inline: 0.8rem;
   background: var(--paper);
   transform-origin: 0 50%; backface-visibility: hidden;
   visibility: hidden;
@@ -249,7 +262,7 @@ a:hover { text-decoration-color: currentColor; }
 /* Closes the book. It sits on its top left corner, in line with the cover. */
 .book__close { position: absolute; left: calc(-14 * var(--px)); bottom: calc(100% + 14 * var(--px) + 0.5rem); padding: 0.35rem 0.8rem 0.6rem; font-size: 1.375rem; white-space: nowrap; }
 .journey:not(.is-paged) .book__close { display: none; }
-.turns { display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.9rem; align-items: center; min-height: 2.75rem; margin: 0.6rem 0 -0.75rem; padding: 0 0.35rem 0 0.8rem; }
+.turns { display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.9rem; align-items: center; min-height: 2.75rem; margin: 0.6rem 0 -0.75rem; padding: 0 0.8rem; }
 .turns__page { color: var(--quill-quiet); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .turn { display: flex; align-items: center; gap: 0.7rem; min-width: 2.75rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
 .turn--back { justify-self: start; }
@@ -299,7 +312,7 @@ a:hover { text-decoration-color: currentColor; }
 .caption span { min-height: 1.15em; }
 /* Phones get one line, and cameras of their own. The same test is ROOMY in main.ts. */
 @media (max-width: 699px), (max-height: 540px) { .caption span + span { display: none; } }
-.range { white-space: nowrap; }
+.range, .whole { white-space: nowrap; }
 .caption, .tally { opacity: 0; transition: opacity 200ms; }
 .is-shown { opacity: 1; }
 [data-tone="yellow"] { color: #ffff55; }
@@ -396,11 +409,7 @@ a:hover { text-decoration-color: currentColor; }
 /* ── Short laptop windows ─────────────────────────────────────────────── */
 
 @media (min-width: 900px) and (max-height: 780px) {
-  /* Between the menu and the bottom edge, not the middle of the screen. */
-  .hero__text { top: calc(50% + 1.6rem); translate: 0 -50%; }
-  .hero__name { font-size: clamp(4.5rem, min(10.4vw, 14vh), 10.5rem); }
-  .hero__role { margin-top: 1.1rem; font-size: 1.75rem; }
-  .hero__opener { margin-top: 0.8rem; font-size: 1.25rem; }
+  .journey { --name-size: clamp(4.5rem, min(10.4vw, 14vh), 10.5rem); }
   .hero__actions { margin-top: 1.1rem; }
   .hero__links { margin-top: 0.9rem; }
   .cue { --px: 6px; }
@@ -409,7 +418,8 @@ a:hover { text-decoration-color: currentColor; }
 /* ── Small windows and tablets on their side: words keep to their half ── */
 
 @media (min-width: 900px) and (max-width: 1279px) and (min-aspect-ratio: 1/1) {
-  .hero__opener { max-width: 32vw; }
+  .hero__role { font-size: min(1.5rem, 2.1vw); }
+  .hero__opener { max-width: 30vw; font-size: 1.0625rem; }
 }
 
 /* ── Phones and upright tablets: the picture above, the book below ─────── */
@@ -417,10 +427,8 @@ a:hover { text-decoration-color: currentColor; }
 @media (max-width: 899px) and (min-height: 541px), (max-aspect-ratio: 1/1), (max-width: 899px) and (max-aspect-ratio: 8/5) {
   .menu { top: 1rem; }
   .menu a { padding-block: 0.6rem; margin-block: -0.3rem; }
-  .hero__text { top: 4.6rem; translate: 0; right: var(--edge); }
-  .hero__name { font-size: clamp(4.5rem, 22vw, 8.5rem); }
-  .hero__role { margin-top: 1.1rem; }
-  .hero__opener { margin-top: 0.8rem; }
+  .journey { --above: 4.6rem; --name-size: clamp(4.5rem, 22vw, 8.5rem); --horizon: calc(var(--above) + 1.44 * var(--name)); }
+  .hero__text { right: var(--edge); }
   .hero__actions { margin-top: 1.1rem; }
   .hero__links { margin-top: 0.9rem; }
   .controls { display: none; }
@@ -434,17 +442,17 @@ a:hover { text-decoration-color: currentColor; }
 }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) {
   .hero__text { max-width: 34rem; }
-  .hero__opener { max-width: 30rem; }
   .book { --tall: 37rem; }
 }
 @media (max-width: 599px) {
   .nametags { display: none; }
-  .hero__opener { font-size: 1.375rem; }
   .cue { --px: 6px; }
+  .hero__role { font-size: min(1.375rem, 5.7vw); }
+  .hero__opener { margin-top: 0.2rem; font-size: 1.0625rem; }
 
   /* No taller than its fullest page needs, which leaves the rest of the screen to the island. */
   .book { --px: 1.5px; --tall: 23.5rem; }
-  .leaf { padding: 0.15rem 0.35rem 0 0.7rem; }
+  .leaf { padding: 0.15rem 0.6rem 0; }
   .leaf__text--more { display: none; }
   .leaf__text--brief { display: block; }
   .leaf__title { margin-top: 0.7rem; font-size: 1.4375rem; }
@@ -453,7 +461,7 @@ a:hover { text-decoration-color: currentColor; }
   .leaf__text--brief { margin-top: 0.6rem; font-size: 0.875rem; }
   .org { column-gap: 0.75rem; }
   .org__logo { width: 2.5rem; height: 2.5rem; }
-  .org__logo--wide { width: auto; height: 1.75rem; }
+  .org__logo--wide { width: auto; height: 1.5rem; }
   .org__name { font-size: 0.9375rem; line-height: 1.25; }
   .org__role { font-size: 0.875rem; }
   .facts { gap: 0.25rem 0.9rem; margin-top: 0.8rem; padding-top: 0.75rem; font-size: 0.875rem; }
@@ -462,7 +470,7 @@ a:hover { text-decoration-color: currentColor; }
   .chart dl { gap: 0.4rem; margin-top: 0.4rem; }
   .chart__row { gap: 0.1rem 1rem; }
   .chart__bar { height: 6px; }
-  .turns { grid-template-columns: 1fr auto auto; column-gap: 0.6rem; margin: 0 0 -0.6rem; padding-left: 0.5rem; }
+  .turns { grid-template-columns: 1fr auto auto; column-gap: 0.6rem; margin: 0 0 -0.6rem; padding: 0 0.1rem 0 0.6rem; }
   .turns__page { grid-column: 2; }
   .turns__page span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* At the foot of the page, under the thumb and out of the picture. */
@@ -476,10 +484,7 @@ a:hover { text-decoration-color: currentColor; }
 /* What is left of a phone screen once the browser has had its share. */
 @media (max-width: 599px) and (max-height: 760px) {
   .hero__links { display: none; }
-  .hero__text { top: 3.6rem; }
-  .hero__name { font-size: min(18.5vw, 4.75rem); }
-  .hero__role { margin-top: 0.9rem; font-size: min(1.625rem, 7.4vw); }
-  .hero__opener { margin-top: 0.6rem; font-size: 1.125rem; }
+  .journey { --above: 3.6rem; --name-size: min(18.5vw, 4.75rem); }
   .hero__actions { margin-top: 0.9rem; }
   .hero .cue { --px: 5px; height: calc(13 * var(--px)); }
   .book { --tall: 21.5rem; bottom: 0.4rem; margin-bottom: 0.4rem; }
@@ -492,18 +497,17 @@ a:hover { text-decoration-color: currentColor; }
 @media (max-width: 379px) {
   .org__name { font-size: 0.8125rem; }
   .org__role { font-size: 0.8125rem; }
-  .org__logo--wide { height: 1.5rem; }
 }
 
 /* ── Phones on their side ─────────────────────────────────────────────── */
 
 @media (max-height: 540px) and (min-aspect-ratio: 8/5) {
   .stage, .hero { min-height: 0; }
-  .menu { top: 0.6rem; font-size: 1rem; }
-  .hero__text { top: 3.1rem; translate: 0; max-width: 21rem; }
-  .hero__name { font-size: clamp(3rem, 17vh, 4.5rem); }
-  .hero__role { margin-top: 0.7rem; font-size: 1.5rem; }
-  .hero__opener { margin-top: 0.5rem; font-size: 1.125rem; }
+  .journey { --name-size: clamp(3rem, 17vh, 4.5rem); --horizon: calc(3.1rem + 1.44 * var(--name)); }
+  .menu { top: 0.6rem; }
+  .hero__text { max-width: 21rem; }
+  .hero__role { font-size: min(1.25rem, 2.5vw); }
+  .hero__opener { max-width: 38vw; font-size: 1rem; }
   .hero__links, .controls, .nametags { display: none; }
   .hero__actions { margin-top: 0.8rem; }
   .button { padding: 0.3rem 1rem 0.6rem; font-size: 1.375rem; }

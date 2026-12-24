@@ -22,7 +22,8 @@ function esc(str) {
 function prose(str) {
   return esc(String(str ?? "").replace(/(\w)'(\w)/g, "$1’$2").replace(/"([^"]*)"/g, "“$1”"))
     .replace(/(\d) \/ (\d)/g, "$1&nbsp;/&nbsp;$2")
-    .replace(/(SGD|GPA|about) (\d)/g, "$1&nbsp;$2");
+    .replace(/(SGD|GPA|about) (\d)/g, "$1&nbsp;$2")
+    .replace(/(^| )(\w+(?:-\w+){2,})(?= |$)/g, '$1<span class="whole">$2</span>');
 }
 
 function linkify(str) {
@@ -34,7 +35,7 @@ function linkify(str) {
 }
 
 function range(str) {
-  return `<span class="range">${esc(str).replace(/\s*-\s*/g, "–")}</span>`;
+  return `<span class="range">${esc(str).replace(/\s*-\s*/g, " to ")}</span>`;
 }
 
 // ── Block textures ────────────────────────────────────────────────────────
@@ -247,8 +248,7 @@ const html = `<!DOCTYPE html>
             <h1 class="hero__name">${renderGreeting(content.greeting ?? content.name)}</h1>
           </div>
           <p class="hero__role">${esc(role)}</p>
-          <p class="hero__opener">${prose(content.opener)}</p>
-          <p class="hero__free">${prose(content.available)}</p>
+          <p class="hero__opener">${prose(content.opener)} <b>${esc(content.available)}</b></p>
           <div class="hero__actions">
             <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
             <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
@@ -312,7 +312,7 @@ const html = `<!DOCTYPE html>
         <div>
           <h2 class="contact__title" id="contact-title">Say hi</h2>
           <p class="contact__email"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
-          <p class="contact__now">${prose(content.now)} ${prose(content.available)}.</p>
+          <p class="contact__now">${prose(content.now)} Available ${esc(content.available)}.</p>
           <p class="contact__links">
           ${renderLinks(content.links)}
           ${external(resume.href, resume.label)}
