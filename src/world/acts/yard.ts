@@ -80,10 +80,10 @@ export const yard: Act = {
       const since = tau - SEEN;
       if (since < 0) continue;
       if (since < 0.6) flash = 'on';
-      // The box flies in wide and closes round the animal.
+      // The box flies in wide and closes round the animal, then thins once it is penned.
       const loose = 1 + (1 - ease(since / 0.35)) * 1.1;
       const bad = kind === 'creeper';
-      stage.box([x - r * loose, y + 0.03, z - r * loose], [x + r * loose, y + h * loose, z + r * loose], bad ? RED : YELLOW);
+      stage.box([x - r * loose, y + 0.03, z - r * loose], [x + r * loose, y + h * loose, z + r * loose], bad ? RED : YELLOW, 1 - ease((settled - 1) / 0.4));
       if (since > 0.2 && settled < 1.2 && tau < LAUNCH) stage.tag({ text: bad ? 'creeper, not on the list' : kind, tone: bad ? 'red' : 'yellow' }, [x, y + h + 0.25, z]);
       if (since > 0.2 && since < EVERY) stage.note({ text: bad ? 'creeper, not on the list' : kind, tone: bad ? 'red' : 'yellow' }, [Math.min(x, PAD - 3), y + h + 0.4, z]);
     }
@@ -99,6 +99,6 @@ export const yard: Act = {
     for (let i = drizzle(9, dt); i > 0; i--) stage.emit(['portal_mote'], [12.5 + jitter(0.9), 1.2 + Math.random() * 2.4, 5 + jitter(1)], [jitter(0.5), jitter(0.3), jitter(0.5)], 1.2, 0.11, 0);
 
     const row = (name: Kind): Tally => ({ name, count: String(seen[name]) });
-    stage.tally('Spotted today', [row('cow'), row('pig'), row('sheep'), row('creeper')]);
+    stage.tally('Animal detector', [row('cow'), row('pig'), row('sheep'), row('creeper')]);
   },
 };

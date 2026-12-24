@@ -1,6 +1,7 @@
 import { burst, palette } from './shards';
 import { createBand } from './bands';
 import { CLOSE_UPS, SHOTS, WIDE, type Shot } from './world/island';
+import { TILES_URL } from './world/blocks';
 import type { Rig, World } from './world/world';
 
 declare global {
@@ -50,7 +51,7 @@ function setupGreeting(): void {
 // ── Island ─────────────────────────────────────────────────────────────────
 
 const loadAtlas = async () => {
-  const atlas = Object.assign(new Image(), { src: '/textures/world.png' });
+  const atlas = Object.assign(new Image(), { src: TILES_URL });
   await atlas.decode();
   return atlas;
 };
@@ -68,6 +69,8 @@ const TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)');
 
 /** How long the camera takes from one scene to the next. */
 const FLIGHT_MS = 950;
+/** How far into turning a page the next one is what you see. The whole turn is in style.css. */
+const HALF_TURN_MS = 320;
 /** How far a wheel or trackpad has to push, in pixels, before the page turns. */
 const NUDGE = 24;
 
@@ -142,8 +145,8 @@ function createTour(canvas: HTMLCanvasElement): Tour {
     ];
   };
 
-  let open = 0;
-  const turnTo = (index: number) => {
+  let open = 0, relabel = 0;
+  const turnTo = (index: number, flipping: boolean) => {
     if (index === open) return;
     open = index;
     leaves.forEach((leaf, i) => {
@@ -151,20 +154,27 @@ function createTour(canvas: HTMLCanvasElement): Tour {
       leaf.classList.toggle('is-turned', i < open);
     });
     const name = (i: number) => leaves[i].dataset.tagName!;
-    number.textContent = `${open + 1} of ${leaves.length}`;
     back.hash = open ? steps[open - 1].id : 'top';
     back.ariaLabel = open ? `Back: ${name(open - 1)}` : 'Back to start';
     const last = open === leaves.length - 1;
     next.hash = last ? 'school' : steps[open + 1].id;
-    next.firstElementChild!.textContent = `Next: ${last ? 'School' : name(open + 1)}`;
+    // The links work at once, but the writing waits until the old page has mostly gone.
+    clearTimeout(relabel);
+    relabel = window.setTimeout(() => {
+      number.textContent = `${open + 1} of ${leaves.length}`;
+      next.firstElementChild!.textContent = `Next: ${last ? 'School' : name(open + 1)}`;
+    }, flipping && !reducedMotion ? HALF_TURN_MS : 0);
   };
 
   const announce = (scene: string | null, ending: boolean) => {
+    const reading = !!stops.find((s) => s.scene && s.scene === journey.dataset.at);
     journey.dataset.at = scene ?? 'surface';
     journey.classList.toggle('is-ending', ending);
     // The book leaves the screen open at the page it was on.
-    if (scene) turnTo(steps.findIndex((s) => s.id === scene));
+    if (scene) turnTo(steps.findIndex((s) => s.id === scene), reading);
   };
+  // Before measuring: this is what spaces the stops.
+  journey.classList.add('is-paged');
   measure();
   const pager = createPager(journey, book, () => stops, blend, announce);
   pager.follow();
@@ -359,7 +369,6 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     else leave(id);
   });
 
-  journey.classList.add('is-paged');
   // A link such as /#govtech opens the book at that page.
   const asked = stops().findIndex((s) => s.scene && `#${s.scene}` === location.hash);
   if (asked > 0) {

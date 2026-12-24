@@ -7,6 +7,7 @@ const PUBLIC_DIR = join(ROOT, "public");
 const OUT_PATH = join(ROOT, "index.html");
 
 const content = JSON.parse(readFileSync(CONTENT_PATH, "utf-8"));
+const atlas = JSON.parse(readFileSync(resolve(import.meta.dirname, "../src/world/layers.json"), "utf-8")).version;
 
 function esc(str) {
   if (str == null) return "";
@@ -113,9 +114,9 @@ const external = (url, label) => (url ? `<a href="${esc(url)}" rel="noreferrer">
 // Each slug names a camera position in src/world/island.ts. The panel here is
 // the words; the picture beside it is the island itself.
 
-function renderChart({ title, source, unit, max, bars }) {
+function renderChart({ title, aim, source, unit, max, bars }) {
   return `<figure class="chart">
-          <figcaption>${prose(title)}${source ? `<span class="chart__source">${prose(source)}</span>` : ""}</figcaption>
+          <figcaption><span>${prose(title)}${aim ? `<span class="chart__aim">, ${prose(aim)}</span>` : ""}</span>${source ? `<span class="chart__source">${prose(source)}</span>` : ""}</figcaption>
           <dl>
             ${bars.map(([label, value], i) => `<div class="chart__row${i ? "" : " chart__row--own"}"><dt>${prose(label)}</dt><dd>${value}${unit}</dd><span class="chart__bar" style="--size: ${((value / max) * 100).toFixed(1)}%"></span></div>`).join("\n            ")}
           </dl>
@@ -125,9 +126,10 @@ function renderChart({ title, source, unit, max, bars }) {
 const pageCount = content.stories.length;
 
 /** One leaf of the book. Only the first paragraph has room on a phone, so it has to stand alone;
-    `brief` is a line in place of the rest. */
+    `brief` is a line in place of the rest, under the chart if there is one. */
 function renderStory(s, i) {
   const [width, height] = s.logoSize ?? [48, 48];
+  const brief = s.brief ? `<p class="leaf__text leaf__text--brief">${linkify(s.brief)}</p>` : "";
   return `<article class="leaf${i ? "" : " is-open"}" data-scene="${esc(s.slug)}" data-tag-name="${esc(s.tag)}" aria-label="${esc(s.org)}">
             <header class="org">
               <img class="org__logo${s.pixel ? " org__logo--pixel" : ""}${s.logoSize ? " org__logo--wide" : ""}" src="${esc(s.logo)}" alt="" width="${width}" height="${height}">
@@ -136,9 +138,9 @@ function renderStory(s, i) {
             </header>
             <h2 class="leaf__title">${prose(s.headline)}</h2>
             ${s.body.map((p, k) => `<p class="leaf__text${k ? " leaf__text--more" : ""}">${linkify(p)}</p>`).join("\n            ")}
-            ${s.facts ? `<dl class="facts">${s.facts.map(([k, v]) => `<dt>${prose(k)}</dt><dd>${linkify(v)}</dd>`).join("")}</dl>` : ""}
-            ${s.chart ? renderChart(s.chart) : ""}
-            ${s.brief ? `<p class="leaf__text leaf__text--brief">${linkify(s.brief)}</p>` : ""}
+            ${s.chart ? "" : brief}
+            ${s.facts ? `<dl class="facts">${s.facts.map(([k, v, tone]) => `<dt>${prose(k)}</dt><dd${tone ? ` class="facts__${tone}"` : ""}>${linkify(v)}</dd>`).join("")}</dl>` : ""}
+            ${s.chart ? renderChart(s.chart) + brief : ""}
             ${s.chat ? `<p class="chat"><span>&lt;${esc(s.chat[0])}&gt;</span> ${esc(s.chat[1])}</p>` : ""}
           </article>`;
 }
@@ -220,8 +222,8 @@ const html = `<!DOCTYPE html>
   <link rel="stylesheet" href="/src/style.css">
   <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/textures/world.png" as="image">
-  <link rel="preload" href="/textures/entities.png" as="image">
+  <link rel="preload" href="/textures/world.png?${atlas}" as="image">
+  <link rel="preload" href="/textures/entities.png?${atlas}" as="image">
   <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>

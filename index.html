@@ -43,8 +43,8 @@ transition: opacity 350ms;
   <link rel="stylesheet" href="/src/style.css">
   <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/textures/world.png" as="image">
-  <link rel="preload" href="/textures/entities.png" as="image">
+  <link rel="preload" href="/textures/world.png?48c1cea1" as="image">
+  <link rel="preload" href="/textures/entities.png?48c1cea1" as="image">
   <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
@@ -109,7 +109,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h1 class="hero__name"><span class="brk" data-textures="/textures/hi_grass.png,/textures/dirt.png,/textures/stone.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/oak_planks.png,/textures/bricks.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABTklEQVR42nVSSytGURQ9v0YZGOJLPkoMfAyIL4/I4yuPumXgUSYk6ZZSSjFRHgOPUuRVX4ky9aO21tY6rXtuBqd7z157r73W3idsvNZs633Y1l8Gbbve5ad5MGOnWc2yhz7b+Rx3fKra6tjqfa8tXHXayHGL54XNtyFPPGxORwIU53lui9cVm7tot5PvhseAoRj5y7dVJw1HH7MOnP9kHgAriXCgcPerHu/I0bzgUrMsBnCnXMSggN35pcVIQBAAihlLCdEojQXKQlDJKJWJzCsNUT0v3XT7WXsccOnAiPNfh4hGQVe39zRq+89jDqzc9RTUqMKJszabv+z4I0j96pfytVjtxBnoUHRVWqBKdWMhXY96JjHjagUPrbBGlaodsDq1oGv2l5gGU5L/DlUVLPjTnewvDY429IUSD2mSTlj9p41KBMqKO4eUrjBV9gtSei8R1ixT4wAAAABJRU5ErkJggg==')">Hi</span>! I’m Kenneth</h1>
           </div>
           <p class="hero__role">AI Engineer / Software Engineer</p>
-          <p class="hero__opener">Explore my little island to see what I’ve spent my time on.</p>
+          <p class="hero__opener">I built live captions for air traffic control. Explore my island for the rest.</p>
           <p class="hero__free">Available May to Aug 2027</p>
           <div class="hero__actions">
             <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Resume</a>
@@ -133,17 +133,17 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
               <p class="org__role">AI Engineer, volunteer, <span class="range">2023–2026</span></p>
             </header>
             <h2 class="leaf__title">Air traffic control, transcribed in real time</h2>
-            <p class="leaf__text">My system turns air traffic control speech into text as it is spoken. It won the RSAF Vanguard Award for innovation.</p>
-            <p class="leaf__text leaf__text--more">It was trialled on edge devices in the control room. My <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">open model</a> is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month.</p>
+            <p class="leaf__text">My system was trialled on edge devices in the control room, and won the RSAF Vanguard Award for innovation.</p>
+            <p class="leaf__text leaf__text--more">My <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">open model</a> is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month.</p>
+            
             
             <figure class="chart">
-          <figcaption>Word error rate, lower is better<span class="chart__source">Jacktol ATC-ASR test set</span></figcaption>
+          <figcaption><span>Word error rate<span class="chart__aim">, lower is better</span></span><span class="chart__source">Jacktol ATC-ASR test set</span></figcaption>
           <dl>
             <div class="chart__row chart__row--own"><dt>My model</dt><dd>5.99%</dd><span class="chart__bar" style="--size: 74.9%"></span></div>
             <div class="chart__row"><dt>Next best, Whisper large-v3</dt><dd>6.5%</dd><span class="chart__bar" style="--size: 81.3%"></span></div>
           </dl>
-        </figure>
-            <p class="leaf__text leaf__text--brief"><a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">Open model</a>, 1,100 downloads in its best month.</p>
+        </figure><p class="leaf__text leaf__text--brief"><a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">Open model</a>, 1,100 downloads in its best month.</p>
             
           </article>
           <article class="leaf" data-scene="resumify" data-tag-name="Resumify" aria-label="Resumify">
@@ -154,8 +154,8 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             </header>
             <h2 class="leaf__title">An AI resume service with 600+ users</h2>
             <p class="leaf__text">A non-profit I co-founded. I built its LLM-agent platform end to end.</p>
-            <dl class="facts"><dt>Delivered with</dt><dd>YellowRibbon.gov.sg, HTX, Singapore Prison Service</dd><dt>Backed by</dt><dd>National Youth Council, with SGD&nbsp;24,000</dd><dt>Covered by</dt><dd><a href="https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112" rel="noreferrer">The Business Times</a>, <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751" rel="noreferrer">Lianhe Zaobao</a></dd></dl>
             
+            <dl class="facts"><dt>Delivered with</dt><dd>YellowRibbon.gov.sg, HTX, Singapore Prison Service</dd><dt>Backed by</dt><dd>National Youth Council, with SGD&nbsp;24,000</dd><dt>Covered by</dt><dd><a href="https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112" rel="noreferrer">The Business Times</a>, <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751" rel="noreferrer">Lianhe Zaobao</a></dd></dl>
             
             
           </article>
@@ -168,8 +168,8 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h2 class="leaf__title">Computer vision for thousands of city reports a day</h2>
             <p class="leaf__text">I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.</p>
             <p class="leaf__text leaf__text--more">I also built an animal detector, presented the results to the executive board and secured the funding.</p>
+            <p class="leaf__text leaf__text--brief">I also built an animal detector and secured its funding.</p>
             <dl class="facts"><dt>Reports for</dt><dd>Municipal Services Office</dd><dt>Animals for</dt><dd>National Parks Board (NParks)</dd></dl>
-            
             
             
           </article>
@@ -180,10 +180,10 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
               <p class="org__role">AI Intern, <span class="range">2024</span></p>
             </header>
             <h2 class="leaf__title">Vision models that learn from synthetic worlds</h2>
-            <p class="leaf__text">Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its F1 score on tanks by 16%+.</p>
+            <p class="leaf__text">Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its accuracy on tanks by 16%.</p>
             <p class="leaf__text leaf__text--more">I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing.</p>
-            <dl class="facts"><dt>Detector with</dt><dd>ST Engineering</dd><dt>Prototype for</dt><dd>NASA, BigBear AI, DSTA</dd><dt>Backed by</dt><dd>Sequoia</dd></dl>
             
+            <dl class="facts"><dt>Detector with</dt><dd>ST Engineering</dd><dt>Prototype for</dt><dd>NASA, BigBear AI, DSTA</dd><dt>Backed by</dt><dd class="facts__quiet">Sequoia</dd></dl>
             
             
           </article>
@@ -196,10 +196,10 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h2 class="leaf__title">An LLM agent that plays Minecraft</h2>
             <p class="leaf__text">A low-cost model plans. Code carries out each step and checks it against the live game, so the agent works from what actually happened.</p>
             <p class="leaf__text leaf__text--more">Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over.</p>
+            
             <dl class="facts"><dt>Planner</dt><dd>DeepSeek V4.1 Flash</dd><dt>Built with</dt><dd>Node.js, Java (Fabric), SQLite</dd></dl>
             
-            
-            <p class="chat"><span>&lt;Kenneth&gt;</span> get six hay bales</p>
+            <p class="chat"><span>&lt;Farmer&gt;</span> can help me get six hay bales?</p>
           </article>
           <article class="leaf" data-scene="nus-college-club" data-tag-name="NUS College" aria-label="NUS College Club">
             <header class="org">
@@ -210,8 +210,8 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h2 class="leaf__title">Ticketing for a dinner of 900+</h2>
             <p class="leaf__text">I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.</p>
             <p class="leaf__text leaf__text--more">Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted.</p>
+            <p class="leaf__text leaf__text--brief">Each check-in is one atomic update, so no ticket gets in twice.</p>
             <dl class="facts"><dt>Team</dt><dd>3 engineers and a PM</dd><dt>Live at</dt><dd><a href="https://ticket.nusc.club" rel="noreferrer">ticket.nusc.club</a></dd></dl>
-            
             
             
           </article>
@@ -285,6 +285,16 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         </div>
       </section>
       <section class="group">
+        <h2 class="group__title">Research</h2>
+        <ul>
+          <li class="row">
+            <h3 class="row__title"><a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">SEA-VL, ACL 2025</a></h3>
+            <p class="row__detail">Co-authored a vision-language dataset for Southeast Asia with 100+ researchers</p>
+            <p class="row__date"><span class="range">2025</span></p>
+          </li>
+        </ul>
+      </section>
+      <section class="group">
         <h2 class="group__title">Competitions</h2>
         <ul>
           <li class="row">
@@ -316,16 +326,6 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <h3 class="row__title">DSTA BrainHack</h3>
             <p class="row__detail">Finalist, with a data assistant for hawkers</p>
             <p class="row__date"><span class="range">2024</span></p>
-          </li>
-        </ul>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Research</h2>
-        <ul>
-          <li class="row">
-            <h3 class="row__title"><a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">SEA-VL, ACL 2025</a></h3>
-            <p class="row__detail">Co-authored a vision-language dataset for Southeast Asia with 100+ researchers</p>
-            <p class="row__date"><span class="range">2025</span></p>
           </li>
         </ul>
       </section>

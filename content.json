@@ -21,7 +21,7 @@
     "linkedin": "https://linkedin.com/in/kenneth-chen-ko-han",
     "huggingface": "https://huggingface.co/qenneth"
   },
-  "opener": "Explore my little island to see what I've spent my time on.",
+  "opener": "I built live captions for air traffic control. Explore my island for the rest.",
   "description": "AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.",
   "stories": [
     {
@@ -32,12 +32,13 @@
       "date": "2023 - 2026",
       "headline": "Air traffic control, transcribed in real time",
       "body": [
-        "My system turns air traffic control speech into text as it is spoken. It won the RSAF Vanguard Award for innovation.",
-        "It was trialled on edge devices in the control room. My [open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC) is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month."
+        "My system was trialled on edge devices in the control room, and won the RSAF Vanguard Award for innovation.",
+        "My [open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC) is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month."
       ],
       "brief": "[Open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), 1,100 downloads in its best month.",
       "chart": {
-        "title": "Word error rate, lower is better",
+        "title": "Word error rate",
+        "aim": "lower is better",
         "source": "Jacktol ATC-ASR test set",
         "unit": "%",
         "max": 8,
@@ -96,6 +97,7 @@
         "I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.",
         "I also built an animal detector, presented the results to the executive board and secured the funding."
       ],
+      "brief": "I also built an animal detector and secured its funding.",
       "logo": "/logos/govtech.webp",
       "facts": [
         [
@@ -116,7 +118,7 @@
       "date": "2024",
       "headline": "Vision models that learn from synthetic worlds",
       "body": [
-        "Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its F1 score on tanks by 16%+.",
+        "Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its accuracy on tanks by 16%.",
         "I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing."
       ],
       "logo": "/logos/bifrost.webp",
@@ -131,7 +133,8 @@
         ],
         [
           "Backed by",
-          "Sequoia"
+          "Sequoia",
+          "quiet"
         ]
       ]
     },
@@ -146,8 +149,8 @@
         "Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over."
       ],
       "chat": [
-        "Kenneth",
-        "get six hay bales"
+        "Farmer",
+        "can help me get six hay bales?"
       ],
       "logo": "/command-block.png",
       "pixel": true,
@@ -174,6 +177,7 @@
         "I led the team that shipped the ticketing for our end-of-semester dinner. Guests check in with a QR code.",
         "Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted."
       ],
+      "brief": "Each check-in is one atomic update, so no ticket gets in twice.",
       "logo": "/logos/nusc-club.webp",
       "facts": [
         [
@@ -249,6 +253,17 @@
   ],
   "groups": [
     {
+      "title": "Research",
+      "rows": [
+        {
+          "title": "SEA-VL, ACL 2025",
+          "url": "https://aclanthology.org/2025.acl-long.916/",
+          "detail": "Co-authored a vision-language dataset for Southeast Asia with 100+ researchers",
+          "date": "2025"
+        }
+      ]
+    },
+    {
       "title": "Competitions",
       "rows": [
         {
@@ -280,17 +295,6 @@
           "title": "DSTA BrainHack",
           "detail": "Finalist, with a data assistant for hawkers",
           "date": "2024"
-        }
-      ]
-    },
-    {
-      "title": "Research",
-      "rows": [
-        {
-          "title": "SEA-VL, ACL 2025",
-          "url": "https://aclanthology.org/2025.acl-long.916/",
-          "detail": "Co-authored a vision-language dataset for Southeast Asia with 100+ researchers",
-          "date": "2025"
         }
       ]
     }

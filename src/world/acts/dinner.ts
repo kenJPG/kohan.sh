@@ -1,5 +1,5 @@
 import type { ModelName } from '../entities';
-import { DOOR, JUKEBOX, SEATS } from '../island';
+import { CAKE, DOOR, JUKEBOX, SEATS } from '../island';
 import type { Tile } from '../blocks';
 import { along, clamp, drizzle, ease, jitter, lengthOf, passes, type Act } from '../stage';
 
@@ -19,6 +19,8 @@ const SCAN = ARRIVE + 0.15, KNOWN = SCAN + 0.75, GO = KNOWN + 0.35;
 /** Seats are free again after this many arrivals. */
 const STAY = 12;
 const FIRST_TICKET = 412;
+/** The seat in front of the cake that gets eaten. */
+const HUNGRY = SEATS.findIndex(([x, z]) => Math.floor(x) === CAKE[0] && Math.floor(z) === CAKE[2] - 1);
 
 const cheats = (n: number) => n % ROUND === CHEAT;
 /** Honest guests who came before the nth. */
@@ -82,6 +84,8 @@ export const dinner: Act = {
       // Up onto the bench for the last step.
       const up = ease((walk.z - Math.floor(sz) + 0.35) / 0.3) * (Math.abs(walk.x - sx) < 0.4 ? 0.5 : 0);
       if (!walk.done) { stage.mob(who as ModelName, { ...walk, y: -1 + up, stride: tau * 11 }); continue; }
+      // Somebody could not wait. It stays that way.
+      if (before(n) % SEATS.length === HUNGRY && tau > GO + lengthOf(way) / SPEED + 1.6) stage.swap(CAKE, ['cake'], 'cake_bitten');
       const cheer = Math.max(0, Math.sin(t * 1.4 + n * 2.1));
       stage.mob(`${who}_seated` as ModelName, { x: sx, y: -0.44 + Math.max(0, Math.sin(t * 6.4 + n)) * 0.06, z: sz + 0.05, yaw: Math.sin(t * 0.8 + n * 1.7) * 0.45, arm: cheer * cheer * 2.2 });
     }

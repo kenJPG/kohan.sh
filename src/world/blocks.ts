@@ -3,6 +3,8 @@ import layers from './layers.json';
 export const tile = (name: keyof typeof layers.blocks): number => layers.blocks[name];
 export const TILE_COUNT = Object.keys(layers.blocks).length;
 export const ENTITY_ROWS = layers.entities;
+export const TILES_URL = `/textures/world.png?${layers.version}`;
+export const MOBS_URL = `/textures/entities.png?${layers.version}`;
 
 /** Axis-aligned box in sixteenths of a block, the unit Minecraft models use. */
 export type Box = [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
@@ -104,6 +106,7 @@ const DEFS: (BlockDef | null)[] = [
   plant('dandelion'),
   plant('tall_grass', 'grass'),
   boxes('cake', ['cake_side', 'cake_top', 'cake_bottom'], [[1, 0, 1, 15, 8, 15]]),
+  { ...boxes('cake_bitten', ['cake_side', 'cake_top', 'cake_bottom'], [[5, 0, 1, 15, 8, 15]]), left: tile('cake_inner') },
   cube('fence', 'oak_planks', 'oak_planks', 'oak_planks', { shape: 'fence', opaque: false }),
   cube('red', 'red_concrete'),
   cube('hay', 'hay_block_side', 'hay_block_top'),

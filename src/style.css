@@ -242,6 +242,7 @@ a:hover { text-decoration-color: currentColor; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 1.1rem; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--paper-hair); font-size: 0.9375rem; line-height: 1.4; }
 .facts dt { color: var(--quill-quiet); }
 .facts dd { font-weight: 600; }
+.facts .facts__quiet { font-weight: 400; }
 
 /* The arrows at the foot of the page, which redden under the pointer as they do in the
    game. They belong to the book, not the leaf, so they stay under the thumb. */
@@ -254,9 +255,8 @@ a:hover { text-decoration-color: currentColor; }
 .turn--back { justify-self: start; }
 .turn--next { grid-column: 3; justify-self: end; text-align: right; line-height: 1.2; }
 .turn--next::after, .turn--back::before { content: ""; flex: none; width: calc(18 * var(--px)); height: calc(10 * var(--px)); background: url("/textures/book_next.png") 0 0 / 100% 100%; image-rendering: pixelated; }
-/* The game draws this one almost paper-coloured; darker here, so it can be found. */
-.turn--back::before { background-image: url("/textures/book_back_idle.png"); filter: brightness(0.74) saturate(1.2); }
-.turn--back:is(:hover, :focus-visible)::before { background-image: url("/textures/book_back.png"); filter: none; }
+.turn--back::before { background-image: url("/textures/book_back_idle.png"); }
+.turn--back:is(:hover, :focus-visible)::before { background-image: url("/textures/book_back.png"); }
 .turn--next:hover { text-decoration: underline; }
 .turn--next:hover::after { translate: var(--px) 0; }
 
@@ -265,7 +265,7 @@ a:hover { text-decoration-color: currentColor; }
 .chart dl { display: grid; gap: 0.65rem; margin-top: 0.7rem; }
 .chart__row { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; }
 .chart__row--own { font-weight: 600; }
-.chart__bar { grid-column: 1 / -1; height: 10px; width: var(--size); background: #cdb994; }
+.chart__bar { grid-column: 1 / -1; height: 10px; width: var(--size); background: #9a8259; }
 .chart__row--own .chart__bar { background: #397c32; }
 
 /* After the last page the camera pulls back, with the grass of the next part already showing below. */
@@ -348,7 +348,7 @@ a:hover { text-decoration-color: currentColor; }
 
 .group { display: grid; gap: 1rem 3rem; }
 .group + .group { margin-top: 3.5rem; }
-.group__title { font-size: 1.0625rem; font-weight: 500; color: var(--chalk-quiet); }
+.group__title { font: 400 1.75rem/1 var(--pixel); color: var(--chalk); }
 .row { display: grid; gap: 0.15rem 1.5rem; padding-block: 1.15rem; border-top: 1px solid var(--rock-hair); }
 .group li:last-child { border-bottom: 1px solid var(--rock-hair); }
 .row__title { font-size: 1.1875rem; line-height: 1.35; font-weight: 600; }
@@ -457,7 +457,7 @@ a:hover { text-decoration-color: currentColor; }
   .org__name { font-size: 0.9375rem; line-height: 1.25; }
   .org__role { font-size: 0.875rem; }
   .facts { gap: 0.25rem 0.9rem; margin-top: 0.8rem; padding-top: 0.75rem; font-size: 0.875rem; }
-  .chart__source { display: none; }
+  .chart__aim { display: none; }
   .chart { margin-top: 0.8rem; padding-top: 0.7rem; font-size: 0.875rem; }
   .chart dl { gap: 0.4rem; margin-top: 0.4rem; }
   .chart__row { gap: 0.1rem 1rem; }

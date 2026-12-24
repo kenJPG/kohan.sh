@@ -44,7 +44,7 @@ export const SHOTS: Record<string, Shot> = {
 /** The same places on a phone. The picture is about as tall as it is wide there, so the camera
     comes in close and looks along the action rather than across it. */
 export const CLOSE_UPS: Record<string, Shot> = {
-  raid: { target: [12.8, 14, -15.6], yaw: 1, pitch: 0.24, size: [14.5, 13.5] },
+  raid: { target: [13.4, 14, -16.5], yaw: 1, pitch: 0.24, size: [14.5, 13.5] },
   resumify: { target: [-2.9, 2.3, -3], yaw: 0.2, pitch: 0.24, size: [10, 7.2] },
   govtech: { target: [20, 1.6, 3.4], yaw: 1, pitch: 0.42, size: [10.5, 8.6] },
   bifrost: { target: [-16, 7.3, -21.5], yaw: 0, pitch: 0.24, size: [14.4, 9] },
@@ -113,6 +113,8 @@ export const scenery = (scene: number, i: number, j: number, k: number): string 
 
 /** Where tickets are checked, and the seats beyond in the order they fill. */
 export const DOOR = { x: 16, z: [20, 21], lamps: [[16, 3, 20], [16, 3, 21]] as [number, number, number][] };
+/** The cake at the front left of the dinner. */
+export const CAKE: [number, number, number] = [20, 0, 23];
 export const SEATS: [number, number][] = [17.2, 22.2].flatMap((z) => [20, 21.6, 23.2, 24.8, 26.4].map((x): [number, number] => [x, z]));
 export const JUKEBOX: [number, number, number] = [27, -1, 20];
 

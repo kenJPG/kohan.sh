@@ -5,11 +5,12 @@
 //   public/textures/sign*.png     the front of an oak sign, and its post
 //   scripts/loading/bar_*.png     the experience bar, for the loading screen
 //   public/textures/hi_grass.png  the grass block "Hi" is cut from
-// and writes src/world/layers.json, the name -> row lookup.
+// and writes src/world/layers.json, the name -> row lookup and a version.
 //
 // Run by hand after adding a texture (`pnpm textures`). The output is committed
 // so the Cloudflare build never needs sharp for it.
-import { readdirSync, writeFileSync, copyFileSync } from "fs";
+import { createHash } from "crypto";
+import { readdirSync, readFileSync, writeFileSync, copyFileSync } from "fs";
 import { join, resolve, basename } from "path";
 import sharp from "sharp";
 
@@ -125,7 +126,13 @@ for (const [top, height] of rows) {
 await sharp({ create: { width: EDGE.left + EDGE.strip + EDGE.right, height: EDGE.top + EDGE.strip + EDGE.bottom, channels: 4, background: "#0000" } })
   .composite(pieces).png({ compressionLevel: 9 }).toFile(join(pub, "book.png"));
 for (const [name, left, top] of [["next", 26, 194], ["back", 26, 207], ["back_idle", 3, 207]]) {
-  await sharp(book).extract({ left, top, width: 18, height: 10 }).png({ compressionLevel: 9 }).toFile(join(pub, `book_${name}.png`));
+  const { data, info } = await sharp(book).ensureAlpha().extract({ left, top, width: 18, height: 10 }).raw().toBuffer({ resolveWithObject: true });
+  // The game draws the idle one almost paper-coloured. A darker outline, so it can be found.
+  if (name === "back_idle") for (let i = 0; i < data.length; i += 4) {
+    const ink = { 225: [136, 111, 81], 197: [110, 87, 60] }[data[i]];
+    if (data[i + 3] && ink) data.set(ink, i);
+  }
+  await sharp(data, { raw: info }).png({ compressionLevel: 9 }).toFile(join(pub, `book_${name}.png`));
 }
 
 // ── The sign that points down the page ────────────────────────────────────
@@ -159,5 +166,7 @@ for (let x = 0; x < HI[0].length; x++) {
 }
 await sharp(hi, { raw: { width: TILE, height: TILE, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(pub, "hi_grass.png"));
 
-writeFileSync(join(ROOT, "src/world/layers.json"), JSON.stringify({ blocks, entities }, null, 2) + "\n");
+// In the address of both files, so that nobody reads new rows off an old picture in their cache.
+const version = createHash("sha256").update(readFileSync(join(pub, "world.png"))).update(readFileSync(join(pub, "entities.png"))).digest("hex").slice(0, 8);
+writeFileSync(join(ROOT, "src/world/layers.json"), JSON.stringify({ version, blocks, entities }, null, 2) + "\n");
 console.log(`Packed ${tiles.length} tiles, ${sheets.length} mobs`);

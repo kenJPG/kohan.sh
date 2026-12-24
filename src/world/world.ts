@@ -4,14 +4,14 @@ import { farm } from './acts/farm';
 import { filmset } from './acts/filmset';
 import { library } from './acts/library';
 import { yard } from './acts/yard';
-import { BLOCKS, RAIL, TILE_COUNT, id, tile, type Box, type Tile } from './blocks';
+import { BLOCKS, MOBS_URL, RAIL, TILE_COUNT, TILES_URL, id, tile, type Box, type Tile } from './blocks';
 import { Entities, type ModelName, type Pose } from './entities';
 import { CHUNK, CHUNKS, MIN, SIZE, type Grid } from './grid';
 import { FRAMES, LANDMARKS, buildIsland, railway, type Shot } from './island';
 import { SHADOW_SIZE, SUNLIGHT, sunMatrix } from './light';
 import { FACES, STRIDE, Sink, meshChunk, pushFace } from './mesh';
 import { solidsAt } from './shape';
-import type { Act, Line, Particle, Stage, Tally } from './stage';
+import { mix, type Act, type Line, type Particle, type Stage, type Tally } from './stage';
 import { multiply, perspective, rotateY, scale, transform, translation, view, type Mat4, type Vec3 } from './mat4';
 
 const VERT = `#version 300 es
@@ -38,9 +38,9 @@ const DEPTH_FRAG = `#version 300 es
 precision mediump float; precision mediump sampler2DArray;
 uniform sampler2DArray tex; centroid in vec3 uv; void main(){ if(texture(tex, uv).a<.4) discard; }`;
 const LINE_VERT = `#version 300 es
-layout(location=0) in vec3 p; layout(location=1) in vec3 c; uniform mat4 vp; out vec3 color; void main(){ gl_Position = vp * vec4(p,1.); color = c; }`;
+layout(location=0) in vec3 p; layout(location=1) in vec4 c; uniform mat4 vp; out vec4 color; void main(){ gl_Position = vp * vec4(p,1.); color = c; }`;
 const LINE_FRAG = `#version 300 es
-precision mediump float; in vec3 color; out vec4 o; void main(){ o = vec4(color, 1.); }`;
+precision mediump float; in vec4 color; out vec4 o; void main(){ o = vec4(color.rgb * color.a, color.a); }`;
 
 // A picture in a frame, with the paper border a map has.
 const PRINT_VERT = `#version 300 es
@@ -92,6 +92,8 @@ type Uniforms = Record<string, WebGLUniformLocation | null>;
 interface Camera { target: Vec3; yaw: number; pitch: number; distance: number; x: number; y: number }
 
 const FOV = 0.5;
+/** Seconds for hitboxes to appear, or go. */
+const BOX_FADE = 0.18;
 /** How much of the way to the action a phone's camera moves. */
 const LEAN = 0.4;
 const INTRO_SECONDS = 1.6;
@@ -140,7 +142,7 @@ export async function createWorld(options: WorldOptions): Promise<World | null> 
   const antialias = density < 2 || window.innerWidth * window.innerHeight * density ** 2 < SMOOTHED_PIXELS;
   const gl = options.canvas.getContext('webgl2', { antialias, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const [tiles, sheet] = await Promise.all([loadImage('/textures/world.png'), loadImage('/textures/entities.png')]);
+  const [tiles, sheet] = await Promise.all([loadImage(TILES_URL), loadImage(MOBS_URL)]);
   return new World(gl, options, tiles, sheet);
 }
 
@@ -176,7 +178,9 @@ export class World {
   private mobs: [ModelName, Pose][] = [];
   private loose: { tile: Tile; model: Mat4; glow: boolean }[] = [];
   private sprites: { row: number; p: Vec3; size: number }[] = [];
-  private hitboxes: [Vec3, Vec3, [number, number, number]][] = [];
+  private hitboxes: { low: Vec3; high: Vec3; color: [number, number, number]; weight: number; shown: number }[] = [];
+  /** How far each act's hitboxes have faded in. They only show in the act's own scene. */
+  private boxed = new Map<string, number>();
   private prints: { frame: number; at: Vec3; size: number }[] = [];
   private exposure: { frame: number; eye: Vec3; target: Vec3; sky: [number, number, number] } | null = null;
   private signs: { line: Line; at: Vec3 }[] = [];
@@ -243,8 +247,8 @@ export class World {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
     this.lines = { vao, buffer };
 
     gl.enable(gl.DEPTH_TEST);
@@ -581,11 +585,13 @@ export class World {
       const t = this.o.reducedMotion ? moment ?? act.still : this.times.get(act.slug)! + dt;
       this.times.set(act.slug, t);
       const watched = watching === act.slug;
+      const shown = this.o.reducedMotion ? +watched : Math.min(1, Math.max(0, (this.boxed.get(act.slug) ?? 0) + (watched ? dt : -dt) / BOX_FADE));
+      this.boxed.set(act.slug, shown);
       const stage: Stage = {
         mob: (name, pose) => this.mobs.push([name, { ...pose, y: pose.y - this.sunk(pose) }]),
         block: (name, x, y, z, size = 1, yaw = 0, glow = false) => this.loose.push({ tile: name, glow, model: [translation(x, y, z), rotateY(yaw), scale(size)].reduce(multiply) }),
         sprite: (name, x, y, z, size) => this.sprites.push({ row: tile(name), p: [x, y, z], size: size / 2 }),
-        box: (low, high, color) => this.hitboxes.push([low, high, color]),
+        box: (low, high, color, weight = 1) => this.hitboxes.push({ low, high, color, weight, shown }),
         emit: (names, p, v, life, size, gravity = 0) => {
           if (this.particles.length < 900) this.particles.push({ p, v, life, size, gravity, age: 0, tiles: names.map(tile), u: 0, w: 0, span: 1 });
         },
@@ -936,7 +942,7 @@ export class World {
     gl.clearColor(...sky, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.drawSolid();
-    this.beams();
+    this.beams(true);
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.vp = seen;
@@ -1023,28 +1029,32 @@ export class World {
     this.beams();
   }
 
-  /** Box outlines with some weight to them: twelve thin bars each, solid and lit from nowhere. */
-  private beams(): void {
-    if (!this.hitboxes.length) return;
+  /** Box outlines with some weight to them: twelve thin bars each, lit from nowhere. A photo always has them. */
+  private beams(photo = false): void {
+    const boxes = photo ? this.hitboxes : this.hitboxes.filter((box) => box.shown);
+    if (!boxes.length) return;
     const { gl } = this;
     const out: number[] = [];
-    const t = 0.035;
-    for (const [a, b, color] of this.hitboxes) for (let axis = 0; axis < 3; axis++) for (let i = 0; i < 4; i++) {
+    for (const { low: a, high: b, color, weight, shown } of boxes) for (let axis = 0; axis < 3; axis++) for (let i = 0; i < 4; i++) {
       const low = [...a], high = [...b];
+      const t = mix(0.016, 0.035, weight), alpha = mix(0.5, 1, weight) * (photo ? 1 : shown);
       [(axis + 1) % 3, (axis + 2) % 3].forEach((k, bit) => {
         const at = i & (1 << bit) ? b[k] : a[k];
         low[k] = at - t; high[k] = at + t;
       });
       low[axis] -= t; high[axis] += t;
-      for (const n of BAR) out.push(n & 1 ? high[0] : low[0], n & 2 ? high[1] : low[1], n & 4 ? high[2] : low[2], color[0], color[1], color[2]);
+      for (const n of BAR) out.push(n & 1 ? high[0] : low[0], n & 2 ? high[1] : low[1], n & 4 ? high[2] : low[2], ...color, alpha);
     }
     gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.lineProgram);
     gl.uniformMatrix4fv(this.uniforms.get(this.lineProgram)!.vp, false, this.vp);
     gl.bindVertexArray(this.lines.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.lines.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
-    gl.drawArrays(gl.TRIANGLES, 0, out.length / 6);
+    gl.drawArrays(gl.TRIANGLES, 0, out.length / 7);
+    gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE);
   }
 

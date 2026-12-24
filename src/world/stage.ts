@@ -28,8 +28,8 @@ export interface Stage {
   block(tile: Tile, x: number, y: number, z: number, size?: number, yaw?: number, glow?: boolean): void;
   /** A flat picture that always faces the camera. */
   sprite(tile: Tile, x: number, y: number, z: number, size: number): void;
-  /** A hitbox, as F3+B draws them. */
-  box(low: Vec3, high: Vec3, color: [number, number, number]): void;
+  /** A hitbox, as F3+B draws them. A weight of 0 is thin and faint, 1 is bold. */
+  box(low: Vec3, high: Vec3, color: [number, number, number], weight?: number): void;
   emit(tiles: Tile[], p: Vec3, v: Vec3, life: number, size: number, gravity?: number): void;
   /** Swaps a block, if it is one of those expected there. */
   swap(cell: Vec3, from: string[], to: string): void;

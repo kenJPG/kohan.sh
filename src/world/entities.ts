@@ -185,7 +185,6 @@ const MODELS = {
   parrot: pilot('parrot'),
   bee: pilot('bee'),
   phantom: pilot('phantom'),
-  kenneth: person('kenneth', standing()),
   kenneth_sitting: person('kenneth', sitting()),
 };
 export type ModelName = keyof typeof MODELS;

@@ -2,8 +2,8 @@ import { BALES, BENCH, FIELD } from '../island';
 import type { Vec3 } from '../mat4';
 import { along, clamp, drizzle, ease, jitter, lengthOf, mix, passes, typed, type Act } from '../stage';
 
-// Kenneth asks for six hay bales. A bale is nine wheat, and the field holds
-// exactly fifty-four, so the agent takes two rows a trip and crafts two bales.
+// The farmer from the resume library, who once grew 54 wheat, asks for six hay bales.
+// A bale is nine wheat, and the field holds exactly fifty-four, so the agent takes two rows a trip and crafts two bales.
 
 const PER_BALE = 9;
 const ROW = FIELD.x.length;
@@ -21,7 +21,8 @@ const BENCH_SPOT: [number, number] = [BENCH[0] + 0.5, BENCH[2] + 1.7];
 const STACK_SPOT: [number, number] = [5.4, 18.7];
 /** Past the corner of the crafting table, not through it. */
 const ROUND_BENCH: [number, number] = [3.5, BENCH[2] + 1.5];
-const KENNETH: Vec3 = [7.6, -1, 19.6];
+const FARMER: Vec3 = [7.6, -1, 19.6];
+const ASK = 'can help me get six hay bales?', THANKS = 'wah, all 54 wheat. thank you!';
 
 /** When each wheat is cut, in the order of FIELD.z then FIELD.x. */
 const CUT = FIELD.z.map((_, row) => FIELD.x.map((x) => {
@@ -120,27 +121,25 @@ export const farm: Act = {
     });
     if (loaded) stage.block('hay_block_side', agent.x + Math.sin(agent.yaw) * 0.72, 0.24, agent.z + Math.cos(agent.yaw) * 0.72, 0.5, agent.yaw);
     if (watched) {
-      const [x, y, z] = KENNETH;
-      const wave = t < 1.9 || (t > DONE && !sneak && t < DONE + 0.4);
-      stage.mob('kenneth', { x, y, z, yaw: -0.85, sneak, arm: wave ? 2.3 + Math.sin(t * 14) * 0.35 : 0 });
-      if (sneak) for (let i = drizzle(6, dt); i > 0; i--) stage.emit(['glint'], [x + jitter(0.6), 0.1 + Math.random(), z + jitter(0.5)], [0, 0.4, 0], 0.8, 0.15, 0);
+      const [x, y, z] = FARMER, pleased = t > DONE + 0.3 && t < DONE + 2.7;
+      const hop = pleased ? Math.abs(Math.sin((t - DONE) * 7)) * 0.4 : 0;
+      stage.mob('villager_farmer', { x, y: y + hop, z, yaw: -0.85 });
+      if (pleased) for (let i = drizzle(6, dt); i > 0; i--) stage.emit(['glint'], [x + jitter(0.6), 0.1 + Math.random(), z + jitter(0.5)], [0, 0.4, 0], 0.8, 0.15, 0);
     }
 
     // ── Writing ──
-    const beside: Vec3 = [KENNETH[0] - 0.4, 1.45, KENNETH[2]];
-    if (t < FIRST + 0.5) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: typed('get six hay bales', t - 0.3, 18) || ' ' }], beside);
-    else if (t > DONE + 0.2 && t < REGROW) stage.caption([{ text: 'Kenneth', tone: 'grey' }, { text: 'ty!' }], beside);
-    if (t > 0.3 && t < FIRST) stage.note({ text: `<Kenneth> ${typed('get six hay bales', t - 0.3, 18)}` }, beside);
-    else if (t > DONE + 0.2 && t < REGROW) stage.note({ text: '<Kenneth> ty!' }, beside);
+    const beside: Vec3 = [FARMER[0] - 0.4, 1.6, FARMER[2]];
+    const says = t < FIRST ? typed(ASK, t - 0.3, 24) : t > DONE + 0.2 && t < REGROW ? typed(THANKS, t - DONE - 0.2, 28) : '';
+    if (t < FIRST || says) stage.caption([{ text: 'Farmer', tone: 'green' }, { text: says || ' ' }], beside);
+    if (says) stage.note({ text: says }, beside);
     const head: Vec3 = [agent.x, 1.2 + nod, agent.z];
     stage.watch([agent.x, 0, agent.z]);
     if (t > FIRST && t < DONE) {
-      const held = cut - crafted * PER_BALE;
-      const step = agent.doing === 'harvest' ? `picking wheat, ${held} of ${ROW * 2}`
+      const step = agent.doing === 'harvest' ? 'picking wheat'
         : agent.doing === 'craft' ? (agent.at < CRAFT * 0.72 ? `checked: ${ROW * 2} wheat` : 'crafted 2 hay bales') : 'delivering';
       const tone = agent.doing === 'craft' ? 'green' : 'white', over: Vec3 = agent.doing === 'craft' ? [BENCH_SPOT[0], 2.25, BENCH_SPOT[1]] : head;
       stage.tag({ text: step, tone }, over);
-      stage.note({ text: agent.doing === 'deliver' ? `delivered ${stacked} of 6` : step, tone }, over);
+      stage.note({ text: agent.doing === 'deliver' ? `delivered ${stacked} of 6` : agent.doing === 'harvest' ? `picking wheat, ${cut} of 54` : step, tone }, over);
     }
     stage.tally('Six hay bales', [
       { name: 'picked', count: `${cut}/54`, done: cut === 54 },
