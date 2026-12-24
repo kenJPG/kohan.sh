@@ -63,6 +63,9 @@ const SIDE_BY_SIDE = window.matchMedia('(min-width: 900px) and (min-aspect-ratio
 /** Phones have room for one line of writing over the picture; anything larger gets all of it. */
 const ROOMY = window.matchMedia('(min-width: 700px) and (min-height: 541px)');
 
+/** Fingers and nothing else: turning a page never moves the scroll position underneath it. */
+const TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)');
+
 /** How long the camera takes from one scene to the next. */
 const FLIGHT_MS = 950;
 /** How far a wheel or trackpad has to push, in pixels, before the page turns. */
@@ -88,6 +91,11 @@ function createTour(canvas: HTMLCanvasElement): Tour {
   const close = $<HTMLAnchorElement>('.book__close');
   const number = $('.turns__number');
   leaves.forEach((leaf, i) => leaf.style.setProperty('--n', String(i)));
+  // Held to the screen the same way as the island, so neither can be there without the other.
+  const shelf = Object.assign(document.createElement('section'), { className: 'shelf', ariaLabel: 'Work' });
+  $('.tour').removeAttribute('aria-label');
+  shelf.append(book);
+  journey.append(shelf);
 
   type View = { shot: Shot; area: Rig['area'] };
   type Stop = View & { at: number; scene: string | null };
@@ -214,12 +222,21 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     if (k !== at) { origin = view(); began = performance.now(); at = k; }
     announce(stops()[at].scene, at === last());
   };
+  /** Where the page scrolls to for a stop. With touch, anywhere along the tour will do for any scene. */
+  const place = (k: number) => {
+    const all = stops();
+    if (!TOUCH.matches || !all[k].scene) return all[k].at;
+    return Math.min(all[last() - 1].at, Math.max(all[1].at, window.scrollY));
+  };
   const nearest = () => {
     const y = window.scrollY, all = stops();
-    return all.reduce((best, s, k) => (Math.abs(s.at - y) < Math.abs(all[best].at - y) ? k : best), 0);
+    const near = all.reduce((best, s, k) => (Math.abs(s.at - y) < Math.abs(all[best].at - y) ? k : best), 0);
+    if (!TOUCH.matches || !all[near].scene) return near;
+    // Scrolling by hand gets into the book at either end, and does not turn its pages.
+    return all[at].scene ? at : at === 0 ? 1 : last() - 1;
   };
   const past = () => window.scrollY > stops()[last()].at + 2;
-  const off = () => window.scrollY < stops()[last()].at - 2 && Math.abs(window.scrollY - stops()[at].at) > 2;
+  const off = () => window.scrollY < stops()[last()].at - 2 && Math.abs(window.scrollY - place(at)) > 2;
   const rest = (ms: number) => {
     clearTimeout(quiet);
     quiet = window.setTimeout(() => {
@@ -233,8 +250,8 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     show(to);
     sent = true;
     // Between two pages of the book nothing on the page itself moves, so there is nothing to scroll past.
-    const still = !!stops()[from].scene && !!stops()[to].scene;
-    window.scrollTo({ top: stops()[to].at, behavior: still || reducedMotion ? 'instant' : 'smooth' });
+    const still = !!stops()[from].scene && !!stops()[to].scene, top = place(to);
+    if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: still || reducedMotion ? 'instant' : 'smooth' });
     rest(500);
   };
   const leave = (id: string) => {
@@ -256,10 +273,11 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     if (touch.state === 'new') {
       // Off either end of the tour the browser scrolls as usual: down to the school, or up to refresh.
       const off = upright && ((at === last() && dy < 0) || (at === 0 && dy > 0));
-      touch.state = past() || off || !e.cancelable ? 'native' : 'ours';
+      // In the book every swipe is a page, even one the browser has begun to scroll with.
+      touch.state = past() || off || (!e.cancelable && !stops()[at].scene) ? 'native' : 'ours';
       if (touch.state === 'native') return;
     }
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     if (touch.state === 'done') return;
     if (upright && Math.abs(dy) > 26) {
       touch.state = 'done';
@@ -292,7 +310,7 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
   // Once a scroll has begun, some browsers will not let it be stopped, only undone.
   let loose = false;
   const pin = () => {
-    const { at: top } = stops()[at];
+    const top = place(at);
     if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' });
   };
   window.addEventListener('wheel', (e) => {
@@ -331,8 +349,9 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
   });
 
   journey.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-    if (!link) return;
+    const link = (e.target as Element).closest('a');
+    // Compared in full: an arrow whose hash has been changed no longer has just "#..." for its href.
+    if (!link?.hash || link.href.split('#')[0] !== location.href.split('#')[0]) return;
     e.preventDefault();
     const id = link.hash.slice(1);
     const k = id === 'top' ? 0 : id === 'work' ? 1 : stops().findIndex((s) => s.scene === id);
@@ -341,6 +360,13 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
   });
 
   journey.classList.add('is-paged');
+  // A link such as /#govtech opens the book at that page.
+  const asked = stops().findIndex((s) => s.scene && `#${s.scene}` === location.hash);
+  if (asked > 0) {
+    show(asked);
+    began = -Infinity;
+    window.scrollTo({ top: stops()[asked].at, behavior: 'instant' });
+  }
   return {
     visit: (slug) => {
       const k = stops().findIndex((s) => s.scene === slug);
@@ -356,7 +382,7 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
       rest(160);
     },
     hold: () => {
-      if (!sent && off()) window.scrollTo({ top: stops()[at].at, behavior: 'instant' });
+      if (!sent && off()) window.scrollTo({ top: place(at), behavior: 'instant' });
     },
   };
 }

@@ -326,7 +326,7 @@ a:hover { text-decoration-color: currentColor; }
 .journey[data-at]:not([data-at="surface"]):not(.is-walking) .nametag { visibility: hidden !important; }
 
 .crosshair, .walk-hint { display: none; }
-.is-walking .track { visibility: hidden; }
+.is-walking :is(.track, .shelf) { visibility: hidden; }
 .is-walking .controls { display: none; }
 :root:has(.is-walking) .ground { visibility: hidden; }
 .is-walking .crosshair {
@@ -466,7 +466,7 @@ a:hover { text-decoration-color: currentColor; }
   .turns__page { grid-column: 2; }
   .turns__page span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* At the foot of the page, under the thumb and out of the picture. */
-  .book__close { z-index: 21; left: 50%; bottom: -0.6rem; translate: -50%; display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; box-shadow: none; color: var(--quill); font: 600 0.9375rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.2em; }
+  .book__close { z-index: 21; left: 50%; bottom: -0.6rem; transform: translateX(-50%); display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; box-shadow: none; color: var(--quill); font: 600 0.9375rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.2em; }
   .turn { --px: 2px; }
   .turn--next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -540,11 +540,19 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ── One swipe, one page ──────────────────────────────────────────────── */
 
-/* The script moves between whole pages, so the book is pinned to the screen and comes
-   and goes by itself instead of riding on the scroll position. */
+/* The script moves between whole pages, so the book stays on the screen and comes and goes
+   by itself instead of riding on the scroll position. Its shelf sticks just as the island's
+   stage does: phones can lose track of anything fixed when the page jumps beneath it. */
 .is-paged .tour { --step: 52svh; }
+.shelf { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; z-index: 3; min-width: 0; height: 100vh; height: 100dvh; pointer-events: none; }
+.shelf .book { pointer-events: auto; }
+@media (hover: none) and (pointer: coarse) {
+  .is-paged .tour { --step: 20svh; }
+  /* With a page open there is nothing for the browser to scroll. */
+  .is-paged[data-at]:not([data-at="surface"]), .is-paged[data-at]:not([data-at="surface"]) :is(.stage__world, .book) { touch-action: none; }
+}
 .is-paged .book {
-  position: fixed; justify-self: auto; align-self: auto; margin-bottom: 0;
+  position: absolute; justify-self: auto; align-self: auto; margin-bottom: 0;
   transform: translateY(calc(100% + 4rem)); visibility: hidden;
   transition: transform 560ms cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s 560ms;
 }
