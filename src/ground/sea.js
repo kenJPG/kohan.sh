@@ -169,7 +169,7 @@ run((time) => {
   ending.style.setProperty('--over', `rgb(${mix3(hor, top, .86).map((c) => Math.round(c * 255))})`); canvas.style.setProperty('--veil', `${clamp(drop * 2) * 45}%`);
   // Where the horizon is, how high and how far away the camera stands, and the boat's place across the window and heading.
   const [H, alt, z, across, heading] = narrow ? [.27, 1.9, 12, .5, .8] : [.32, 1.9, 10.5, .69, .5], rise = smooth(clamp((end - .15) / .85)), night = 1;
-  const links = hello.querySelector('.links').getBoundingClientRect().bottom / V, moon = [(narrow ? 0 : .262) * asp * FIELD, narrow ? Math.min(mix(-.2, V < 720 ? .15 : .19, rise), (.97 - links - H) * FIELD - .09) : mix(-.2, .4, rise)], dir = [moon[0], Math.max(moon[1], .1) + .45, .35], l = Math.hypot(...dir);
+  const links = hello.querySelector('.links').getBoundingClientRect().bottom / V, moon = [(narrow ? 0 : .262) * asp * FIELD, narrow ? Math.min(mix(-.2, V < 720 ? .15 : .19, rise), (.97 - (links - drop) - H) * FIELD - .09) : mix(-.2, .4, rise)], dir = [moon[0], Math.max(moon[1], .1) + .45, .35], l = Math.hypot(...dir);
   // The boat keeps its place in the picture and the sea goes by, so the moon is always ahead and never nearer.
   if (!calm) trip.time += dt;
   // Each long swell slows it on the way up and lets it run on the way down.

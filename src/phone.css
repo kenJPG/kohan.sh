@@ -5,7 +5,9 @@
 @import './ground/ground.css';
 @import './intro.css';
 :root { --sky-low: #fff }
-html { scroll-behavior: smooth; scrollbar-width: none }
+/* Stopping close to the end carries you the rest of the way, so the boat and the words frame properly. */
+html { scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: y proximity }
+.hello { scroll-snap-align: end }
 .p { padding-bottom: 7rem }
 .p::after { content: ""; position: absolute; inset: auto 0 0; height: 16rem; background: linear-gradient(#fff0, #cfe2fa); z-index: -1 }
 
