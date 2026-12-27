@@ -116,7 +116,7 @@
 #entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore", note: "(Sequoia-backed Series A synthetic data startup)", stack: "Computer vision, object detection, generative models, domain adaptation")[
   - Raised tank detection *accuracy by 16%* by tuning YOLOv6-lite for incremental learning with ST Engineering.
   - Fine-tuned a StabilityAI VAE to better reconstruct text and fine detail for synthetic-to-real domain adaptation.
-  - Prototyped a zero-shot JinaCLIP method to visualise missing data for NASA, BigBear AI and DSTA.
+  - Prototyped a zero-shot JinaCLIP method to visualise missing data for DSTA.
 ]
 
 #entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore", stack: "Computer vision, zero-shot learning, AWS (EKS, SageMaker), explainable AI")[
