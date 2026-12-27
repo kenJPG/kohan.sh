@@ -221,11 +221,6 @@ const head = (here, rest) => `<!DOCTYPE html>
 
 /** The opening. Only the tour has an arrow down to somewhere. */
 const hero = (cue = "") => `<header class="hero">
-        <nav class="menu" aria-label="Sections">
-          <a href="#work">Work</a>
-          <a href="#school">School</a>
-          <a href="#contact">Contact</a>
-        </nav>
         <div class="hero__text">
           <div class="hero__title">
             <h1 class="hero__name">${renderGreeting(content.greeting ?? content.name)}</h1>

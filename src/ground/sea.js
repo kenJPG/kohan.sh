@@ -150,8 +150,9 @@ const SKY = [
 const START = .62; // how far down the window "Get in touch" is when the moon starts to rise
 const hello = $('.hello'), words = [...hello.querySelectorAll('h2,.hello > p')];
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), smooth = (t) => t * t * (3 - 2 * t), glide = {}; let before = 0, scale = 1, slow = 0, stir = 0, seen = scrollY, tide = 0;
+// Heights are measured on the canvas: the window itself grows and shrinks with a phone's address bar.
 run((time) => {
-  const W = innerWidth, V = innerHeight, narrow = W < 700 && V > W, asp = W / V, gap = time - before, dt = Math.min(.05, gap); before = time;
+  const W = innerWidth, V = canvas.clientHeight || innerHeight, narrow = W < 700 && V > W, asp = W / V, gap = time - before, dt = Math.min(.05, gap); before = time;
   // Water moves with the page, then settles to a slow swell so it is easy to read beside.
   stir = Math.max(stir * Math.exp(-dt * 2.2), clamp(Math.abs(scrollY - seen) / V / Math.max(dt, .004) * 2)); seen = scrollY; tide += dt * (.3 + .7 * stir); const clock = calm ? 4 : tide;
   const drop = canvas.getBoundingClientRect().top / V, left = hello.getBoundingClientRect().top / V;
