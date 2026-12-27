@@ -1,0 +1,52 @@
+/* The line about where Kenneth has been, and the two ways on from the end of the tour. */
+.hero__background {
+  font-size: clamp(.9375rem, 1.1vw, 1.0625rem);
+  line-height: 1.35;
+  margin-top: .35rem;
+  color: #263f61;
+}
+.hero__background abbr { text-decoration: none }
+.hero__background span + abbr { display: none }
+@media (max-width: 475px), (min-width: 900px) and (max-width: 1240px) and (min-aspect-ratio: 1/1) {
+  .hero__background span { display: none }
+  .hero__background span + abbr { display: inline }
+}
+@media (min-width: 900px) and (max-width: 1040px) and (min-aspect-ratio: 1/1) {
+  .hero__actions .button { padding-inline: 1rem }
+}
+@media (min-width: 900px) and (max-height: 660px) {
+  .journey { --horizon: 45svh }
+}
+
+.finale .cue { left: calc(50% - 49 * var(--b) - 1.25rem) }
+.explore {
+  position: absolute;
+  left: calc(50% + 1.25rem);
+  bottom: calc(var(--peek) + 2.5rem);
+  width: max-content;
+  display: grid;
+  justify-items: center;
+  pointer-events: auto;
+}
+.finale .controls { position: static }
+.journey:not(.is-ending) .explore { visibility: hidden }
+.turn--next[href$="#island"] span {
+  inset: auto 0 calc(100% + var(--u)) auto;
+  padding: 0;
+  translate: 0 0;
+  opacity: 1;
+  visibility: inherit;
+  color: var(--quill-soft);
+  background: none;
+  box-shadow: none;
+  font: 400 calc(6 * var(--u))/1 var(--pixel);
+  pointer-events: auto;
+}
+@media (max-width: 899px) and (max-height: 930px) {
+  .journey.is-paged { --name-size: 12svh }
+  .journey.is-paged .hero .cue { --px: 6px }
+}
+@media (max-height: 780px) {
+  .explore { bottom: calc(var(--peek) + 1.25rem) }
+}
+.finale .cue { visibility: visible }

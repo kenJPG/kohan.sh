@@ -9,6 +9,7 @@ import { Entities, type ModelName, type Pose } from './entities';
 import { CHUNK, CHUNKS, MIN, SIZE, type Grid } from './grid';
 import { FRAMES, LANDMARKS, buildIsland, railway, type Shot } from './island';
 import { SHADOW_SIZE, SUNLIGHT, sunMatrix } from './light';
+import { PIECES } from './pieces';
 import { FACES, STRIDE, Sink, meshChunk, pushFace } from './mesh';
 import { solidsAt } from './shape';
 import { mix, type Act, type Line, type Particle, type Stage, type Tally } from './stage';
@@ -32,7 +33,7 @@ void main(){
   }
   // Falling water thins out on its way into the void.
   float a = !plain && alpha < 1. ? alpha * smoothstep(-14., -5., world.y) : alpha;
-  o = vec4(min(rgb, 1.) * a, a);
+  a *= close(world); o = vec4(min(rgb, 1.) * a, a);
 }`;
 const DEPTH_FRAG = `#version 300 es
 precision mediump float; precision mediump sampler2DArray;
@@ -46,9 +47,9 @@ precision mediump float; in vec4 color; out vec4 o; void main(){ o = vec4(color.
 const PRINT_VERT = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main(){ gl_Position = vp * vec4(p,1.); uv = t; }`;
 const PRINT_FRAG = `#version 300 es
-precision mediump float; uniform sampler2D prints; uniform float frame; in vec2 uv; out vec4 o;
+precision mediump float; uniform sampler2D prints; uniform float dim; uniform float frame; in vec2 uv; out vec4 o;
 void main(){ vec2 a = (uv - .5) * 1.1 + .5; bool inside = all(greaterThan(a, vec2(0.))) && all(lessThan(a, vec2(1.)));
-  o = inside ? vec4(texture(prints, vec2((frame + clamp(a.x, .005, .995)) / ${FRAMES.length}., a.y)).rgb, 1.) : vec4(.87, .79, .6, 1.); }`;
+  o = inside ? vec4(texture(prints, vec2((frame + clamp(a.x, .005, .995)) / ${FRAMES.length}., a.y)).rgb, 1.) : vec4(.87, .79, .6, 1.); o *= 1. - dim; }`;
 
 type Cell = [number, number, number];
 
@@ -129,6 +130,10 @@ const ACTS: Act[] = [airfield, library, yard, filmset, farm, dinner];
 const EYE = 1.62, TALL = 1.8, HALF_WIDTH = 0.3, STEP = 0.6;
 const WALK = 4.317, SPRINT = 5.612, GRAVITY = 32, JUMP = 8.95, SIGHT = (70 * Math.PI) / 180;
 const SPAWN: Vec3 = [-1.5, 1, 6.8];
+/** How far everything away from the scene being read fades into the sky. */
+const FADE = 0.72;
+interface Focus { far: number; dim: number; at: Vec3; half: Vec3 }
+const NO_FOCUS: Focus = { far: 0, dim: 0, at: [0, 0, 0], half: [99, 99, 99] };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   const image = new Image();
@@ -156,6 +161,10 @@ export class World {
   private printProgram: WebGLProgram;
   private album: { frame: WebGLFramebuffer; texture: WebGLTexture };
   private rehearsed = false;
+  private focus: Focus = { ...NO_FOCUS };
+  private focused = performance.now();
+  /** False for the small scenes on phones, which have nothing round them. */
+  protected fades = true;
   private chunks: { still: Mesh; moving: Mesh }[];
   private clouds: Mesh;
   private cubes = new Map<Tile, Mesh>();
@@ -582,7 +591,8 @@ export class World {
     const roomy = this.o.roomy();
     let tally: [string, Tally[]] | null = null;
     for (const act of ACTS) {
-      const t = this.o.reducedMotion ? moment ?? act.still : this.times.get(act.slug)! + dt;
+      if (moment != null && !act.rehearse) continue;
+      const t = moment ?? (this.o.reducedMotion ? act.still : this.times.get(act.slug)! + dt);
       this.times.set(act.slug, t);
       const watched = watching === act.slug;
       const shown = this.o.reducedMotion ? +watched : Math.min(1, Math.max(0, (this.boxed.get(act.slug) ?? 0) + (watched ? dt : -dt) / BOX_FADE));
@@ -674,7 +684,7 @@ export class World {
     if (scene === this.scene) return;
     this.scene = scene;
     const act = ACTS.find((a) => a.slug === scene);
-    if (act?.restarts) this.times.set(act.slug, act.start);
+    if (act?.restarts) this.times.set(act.slug, act.again?.(this.times.get(act.slug)!) ?? act.start);
   }
 
   private moveCamera(dt: number): void {
@@ -815,7 +825,7 @@ export class World {
     }
   }
 
-  /** Plays the moments that lead up to each still, so its pictures are already on the wall. */
+  /** Plays the moments that lead up to the first frame, so the pictures are already on the wall. */
   private rehearse(): void {
     this.rehearsed = true;
     for (const act of ACTS) for (const t of act.rehearse ?? []) {
@@ -825,13 +835,47 @@ export class World {
       this.drawShadows();
       if (this.exposure) this.develop();
     }
+    for (const act of ACTS) if (act.rehearse) this.times.set(act.slug, act.start);
     this.perform(0);
     this.remesh();
+  }
+
+  private setFocus({ far, dim, at, half }: Focus): void {
+    const { gl } = this;
+    for (const [program, u] of this.uniforms) {
+      if (!u.far && !u.dim) continue;
+      gl.useProgram(program);
+      if (u.dim) gl.uniform1f(u.dim, dim);
+      if (!u.far) continue;
+      gl.uniform1f(u.far, far);
+      gl.uniform3fv(u.focusAt, at);
+      gl.uniform3fv(u.focusHalf, half);
+    }
+  }
+
+  /** Brings the scene being read forward, a little more each frame. */
+  private refocus(): void {
+    const now = performance.now(), dt = Math.min(0.05, (now - this.focused) / 1000), f = this.focus;
+    const k = this.o.reducedMotion ? 1 : 1 - Math.exp(-dt * 4.5);
+    this.focused = now;
+    const piece = this.walking || !this.scene ? undefined : PIECES[this.scene];
+    // Bifrost stands alone: a ghost of the library's roof would cross its corner.
+    const alone = this.scene === 'bifrost';
+    if (piece) {
+      const [a, b, c, d, , e] = piece.box, j = f.far < 0.03 ? 1 : k;
+      const at: Vec3 = [(a + d + 1) / 2, b + 4, (c + e + 1) / 2], half: Vec3 = [(d + 1 - a) / 2, 12, (e + 1 - c) / 2];
+      f.at = f.at.map((v, i) => v + (at[i] - v) * j) as Vec3;
+      f.half = f.half.map((v, i) => v + (half[i] - v) * j) as Vec3;
+    }
+    f.far += ((piece ? (alone ? 1 : FADE) : 0) - f.far) * k;
+    f.dim += ((piece && !alone ? FADE : 0) - f.dim) * k;
+    this.setFocus(f);
   }
 
   private render(): void {
     const { gl } = this;
     const { canvas } = this.o;
+    if (this.fades) this.refocus();
     const ratio = Math.min(window.devicePixelRatio || 1, this.steps[this.quality].ratio);
     const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
@@ -841,7 +885,7 @@ export class World {
     this.sun = this.walking
       ? sunMatrix(this.body.p, 26)
       : sunMatrix(this.camera!.target, Math.min(48, Math.max(17, this.camera!.distance * 0.42)));
-    if (this.o.reducedMotion && !this.rehearsed) this.rehearse();
+    if (!this.rehearsed) this.rehearse();
     // With no motion there is nothing to redraw until the page scrolls or turns.
     if (this.o.reducedMotion && !this.walking) {
       const now = [...this.vp, width, height, this.scene].join();
@@ -866,7 +910,10 @@ export class World {
     gl.uniformMatrix4fv(uniform('model'), false, translation(Math.sin(this.clock * 0.02) * 8, 0, 0));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // Half-faded clouds look like panes of glass, so away from the opening they go completely.
+    if (this.fades && this.focus.far >= 0.01) gl.uniform1f(uniform('far'), Math.min(1, this.focus.far / FADE));
     draw(this.clouds);
+    if (this.fades) gl.uniform1f(uniform('far'), this.focus.far);
     useBlocks(0.84);
     gl.uniform1f(uniform('frame'), Math.floor(this.clock / FRAME_SECONDS) % FRAME_COUNT);
     this.eachChunk(this.vp, ({ moving }) => { if (moving.count) draw(moving); });
@@ -934,6 +981,7 @@ export class World {
     this.exposure = null;
     const [dx, dy, dz] = target.map((v, i) => v - eye[i]);
     const seen = this.vp;
+    if (this.fades) this.setFocus(NO_FOCUS);
     this.vp = multiply(perspective(0.86, 1, 0.3, 60), view(eye, Math.atan2(-dx, -dz), -Math.atan2(dy, Math.hypot(dx, dz))));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.album.frame);
     gl.viewport(frame * PRINT, 0, PRINT, PRINT);
@@ -945,6 +993,7 @@ export class World {
     this.beams(true);
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (this.fades) this.setFocus(this.focus);
     this.vp = seen;
   }
 

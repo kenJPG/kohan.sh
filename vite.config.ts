@@ -14,7 +14,7 @@ const inlineStyles = (): Plugin => ({
         }
         if (item.type !== 'asset' || !file.endsWith('.css')) continue
         const link = new RegExp(`<link rel="stylesheet"[^>]*${file}">`)
-        if (!link.test(html)) this.error(`no link to ${file} in the page`)
+        if (!link.test(html)) continue // it belongs to the other page
         // Its paths were written from inside assets/.
         const css = String(item.source).replace(/url\((["']?)\.\.\//g, 'url($1./')
         html = html.replace(link, () => `<style>${css.trim()}</style>`)
@@ -38,7 +38,8 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
-        main: './index.html'
+        main: './index.html',
+        phone: './phone.html'
       }
     }
   }

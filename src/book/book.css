@@ -1,0 +1,95 @@
+/* The book beside the island: Minecraft's own, folded back on itself. Everything on it is measured in its pixels, var(--u),
+   which scripts/page/size-book.js sets. The art is in public/book, at one and at six times its size. */
+.journey .book {
+  position:absolute; isolation:isolate; box-sizing:border-box;
+  width:calc(146 * var(--u))!important; height:calc(180 * var(--u)); min-height:0!important; max-width:none;
+  padding:0; border:0!important; border-image:none!important; background:none!important;
+  color:#251609; font-family:Figtree,sans-serif;
+}
+:root .is-paged .book {
+  top:var(--top)!important; bottom:auto!important; left:var(--left)!important;
+  right:auto!important; margin:0!important;
+}
+.book::before {
+  content:""; position:absolute; inset:0;
+  background:url(/book/book.png) 0 0/100% 100%; image-rendering:pixelated;
+  filter:drop-shadow(calc(1 * var(--u)) calc(2 * var(--u)) 0 #1d10143d);
+}
+.book__leaves {
+  position:absolute; left:calc(12 * var(--u)); top:calc(8 * var(--u)); width:calc(120 * var(--u)); height:calc(164 * var(--u));
+  display:block; perspective:none;
+}
+.leaf {
+  position:absolute; inset:0; padding:calc(12 * var(--u)) calc(6 * var(--u)) 0 calc(7 * var(--u));
+  background:url(/book/page.png) 0 0/100% 100%; image-rendering:pixelated;
+}
+.soft .book::before { background-image:url(/book/book6.png); image-rendering:auto }
+.soft .leaf { background-image:url(/book/page6.png); image-rendering:auto }
+
+.org { grid-template-columns:auto 1fr; column-gap:calc(3 * var(--u)); line-height:1.28 }
+.org__logo { height:calc(11 * var(--u))!important; width:auto!important; max-width:calc(21 * var(--u)); padding:0!important; image-rendering:auto }
+.org__logo--pixel { height:calc(12 * var(--u))!important; image-rendering:pixelated }
+.org__name { font-size:calc(5 * var(--u)); font-weight:680; letter-spacing:0 }
+.org__name a { text-decoration:none }
+.org__role { font-size:calc(4.5 * var(--u)); color:#61493a }
+.leaf__title {
+  margin-top:calc(7 * var(--u))!important; font:400 calc(10.5 * var(--u))/1 "Jersey 15"!important;
+  letter-spacing:0!important; text-wrap:balance; color:#231205;
+}
+.leaf__text {
+  margin-top:calc(5 * var(--u))!important; color:#291b10;
+  font-size:calc(5.3 * var(--u))!important; line-height:1.53!important; text-wrap:pretty;
+}
+.leaf__text+.leaf__text { margin-top:calc(5 * var(--u))!important }
+.leaf__text :is(b,em,a) { font-style:normal; font-weight:650 }
+.leaf__text em { color:#14653c }
+.leaf__text a { color:inherit; text-decoration:underline; text-underline-offset:.19em; text-decoration-color:#aa7547 }
+.leaf:is([data-scene="raid"],[data-scene="resumify"],[data-scene="nus-college-club"]) em, .nb { white-space:nowrap }
+
+.turns { position:static; display:block; margin:0; padding:0; min-height:0 }
+.turns__page {
+  position:absolute; z-index:30; top:calc(156 * var(--u)); left:calc(42 * var(--u)); width:calc(60 * var(--u));
+  font:400 calc(7.25 * var(--u))/calc(10 * var(--u)) "Jersey 15"; text-align:center; color:#62412a;
+}
+.turns__page span:first-child { position:static; width:auto; height:auto; clip-path:none }
+.turn {
+  position:absolute; z-index:30; top:calc(156 * var(--u)); width:calc(18 * var(--u)); height:calc(10 * var(--u));
+  min-width:0; min-height:0; display:block;
+}
+.turn::after { content:""; position:absolute; inset:calc(-3 * var(--u)) calc(-4 * var(--u)); background:none!important; width:auto; height:auto; translate:none!important }
+.turn::before {
+  content:""!important; display:block!important; position:absolute; inset:0;
+  width:auto!important; height:auto!important; background:0 0/100% 100% no-repeat; image-rendering:pixelated;
+}
+.turn--back { left:calc(25 * var(--u)) }
+.turn--next { left:calc(101 * var(--u)) }
+.turn--back::before { background-image:url(/book/back.png) }
+.turn--next::before { background-image:url(/book/next.png) }
+.turn--back[href$='#top'] { visibility:hidden }
+.turn--next:is(:hover,:focus-visible,.is-lit)::before { translate:var(--u) 0 }
+.turn--back:is(:hover,:focus-visible,.is-lit)::before { translate:calc(-1 * var(--u)) 0 }
+.turn--next span,.turn--back span {
+  position:absolute; bottom:calc(100% + 14px); left:50%; translate:-50% 0; z-index:3;
+  padding:.3rem .6rem .45rem; background:#100010;
+  box-shadow:inset 0 0 0 2px #2d0a6e,0 0 0 2px #100010; color:#fff;
+  font:400 calc(5.75 * var(--u))/1 "Jersey 15"; white-space:nowrap; opacity:0; visibility:hidden; pointer-events:none;
+}
+.turn:is(:hover,:focus-visible) span { opacity:1; visibility:visible }
+
+/* The same launcher buttons as the opening and the ending, made smaller only when the book is. */
+.journey :is(.book__close,.book__resume) {
+  position:absolute!important; top:calc(184 * var(--u))!important; bottom:auto!important; left:auto!important; right:auto!important;
+  display:block; box-sizing:border-box; width:calc(54 * var(--u)); min-height:0; margin:0!important; padding:.3em 0 .47em;
+  translate:none; transform:none; font-size:min(27px,calc(6.75 * var(--u))); text-align:center; white-space:nowrap; z-index:1;
+}
+.journey .book__close { right:calc(50% + calc(2 * var(--u)))!important }
+.journey .book__resume { left:calc(50% + calc(2 * var(--u)))!important }
+.journey :is(.book__close,.book__resume):active { translate:0 2px }
+
+/* One thing to read at a time: no scene has more than one box of writing. */
+[data-at=raid] .sign,[data-at=resumify] .sign,[data-at=bifrost] .tally,[data-at=minecraft-agent] .tally,[data-at=nus-college-club] .tally{display:none}
+.caption{font-size:1.75rem!important;padding:.25rem .8rem .4rem!important}.caption,.sign,.tally,.nametag{background:rgb(16 28 48/.86)!important}
+.caption span:empty{display:none}.caption:not(:has(span:not(:empty))){visibility:hidden!important}.tally{font-size:1.5rem!important}
+/* Names appear when you point at the island. */
+.nametags{transition:opacity .2s}.journey:not(:hover) .nametags,.journey:has(.track a:hover) .nametags{opacity:0}
+[data-at=surface]:not(.is-ending):not(.is-walking) .controls{opacity:0;visibility:hidden}

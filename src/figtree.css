@@ -1,0 +1,3 @@
+@font-face { font-family: Figtree; font-weight: 300 900; src: url("/fonts/figtree.woff2") format("woff2"); font-display: block }
+:root { --sans: Figtree, sans-serif }
+.hero { font-family: var(--sans) }

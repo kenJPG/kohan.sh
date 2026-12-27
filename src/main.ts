@@ -1,5 +1,8 @@
 import { burst, palette } from './shards';
 import { createBand } from './bands';
+import { turnPages } from './book/turn';
+import { drawCave } from './ground/cave';
+import { setSail } from './ground/sea';
 import { CLOSE_UPS, SHOTS, WIDE, type Shot } from './world/island';
 import { TILES_URL } from './world/blocks';
 import type { Rig, World } from './world/world';
@@ -136,7 +139,7 @@ function createTour(canvas: HTMLCanvasElement): Tour {
       },
       ...steps.map((step): Stop => ({
         at: top(step), shot: (ROOMY.matches ? SHOTS : CLOSE_UPS)[step.id], scene: step.id,
-        area: wide ? { x: 1 - free / 2, y: 0.5, w: free * 0.95, h: 0.88 } : { x: 0.5, y: (above * 0.52) / height, w: 0.98, h: (above * 0.94) / height },
+        area: wide ? { x: 1 - free / 2, y: 0.5, w: free * 0.87, h: 0.84 } : { x: 0.5, y: (above * 0.52) / height, w: 0.98, h: (above * 0.94) / height },
       })),
       {
         at: top(finale) + finale.offsetHeight - view, shot: WIDE, scene: null,
@@ -157,12 +160,12 @@ function createTour(canvas: HTMLCanvasElement): Tour {
     back.hash = open ? steps[open - 1].id : 'top';
     back.ariaLabel = open ? `Back: ${name(open - 1)}` : 'Back to start';
     const last = open === leaves.length - 1;
-    next.hash = last ? 'school' : steps[open + 1].id;
+    next.hash = last ? 'island' : steps[open + 1].id;
     // The links work at once, but the writing waits until the old page has mostly gone.
     clearTimeout(relabel);
     relabel = window.setTimeout(() => {
       number.textContent = `${open + 1} of ${leaves.length}`;
-      next.firstElementChild!.textContent = `Next: ${last ? 'School' : name(open + 1)}`;
+      next.firstElementChild!.textContent = last ? 'Finish tour' : `Next: ${name(open + 1)}`;
     }, flipping && !reducedMotion ? HALF_TURN_MS : 0);
   };
 
@@ -364,7 +367,7 @@ function createPager<V, S extends V & { at: number; scene: string | null }>(
     if (!link?.hash || link.href.split('#')[0] !== location.href.split('#')[0]) return;
     e.preventDefault();
     const id = link.hash.slice(1);
-    const k = id === 'top' ? 0 : id === 'work' ? 1 : stops().findIndex((s) => s.scene === id);
+    const k = id === 'top' ? 0 : id === 'island' ? last() : id === 'work' ? 1 : stops().findIndex((s) => s.scene === id);
     if (k >= 0) go(k);
     else leave(id);
   });
@@ -459,6 +462,9 @@ const worldCode = import('./world/world');
 worldCode.then(() => window.arrived('code'), () => {});
 setupGreeting();
 const tour = createTour($<HTMLCanvasElement>('.stage__world'));
+turnPages();
+// Neither is needed to read the page, which is plain and dark without them.
+for (const scenery of [drawCave, setSail]) scenery().catch((error: unknown) => console.warn('Some scenery is missing.', error));
 void loadAtlas().then((atlas) => {
   window.arrived('textures');
   document.querySelectorAll<HTMLCanvasElement>('.band').forEach((band) => createBand(band, atlas));

@@ -247,7 +247,7 @@ void main(){
 const FRAG = `#version 300 es
 precision highp float; uniform sampler2D tex; centroid in vec2 uv; in float light; in vec3 world; in vec3 normal; out vec4 o;
 ${SUNLIGHT}
-void main(){ vec4 c = texture(tex, uv); if(c.a<.5) discard; o = vec4(lit(c.rgb*light, sunlight(world, normalize(normal))), 1.); }`;
+void main(){ vec4 c = texture(tex, uv); if(c.a<.5) discard; float a = close(world); o = vec4(lit(c.rgb*light, sunlight(world, normalize(normal))) * a, a); }`;
 const DEPTH_FRAG = `#version 300 es
 precision mediump float; uniform sampler2D tex; centroid in vec2 uv; void main(){ if(texture(tex, uv).a<.5) discard; }`;
 

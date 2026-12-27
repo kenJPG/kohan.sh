@@ -1,0 +1,8 @@
+/* The page for computers and tablets: the island with the book beside it, then the cave and the sea. */
+@import './style.css';
+@import './figtree.css';
+@import './book/book.css';
+@import './book/turn.css';
+@import './intro.css';
+@import './ground/ground.css';
+:root { --peek: 96px }

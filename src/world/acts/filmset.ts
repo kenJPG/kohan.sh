@@ -19,7 +19,9 @@ const COUNT = SCENES.length;
 const mark = (n: number) => MARKS[((n % MARKS.length) + MARKS.length) % MARKS.length];
 
 export const filmset: Act = {
-  slug: 'bifrost', start: 0, restarts: true,
+  slug: 'bifrost', start: EVERY * 5, restarts: true,
+  // It goes on in the background, so an arriving visitor joins at the start of whichever place is due next.
+  again: (t) => Math.ceil((t - SNAP) / EVERY) * EVERY,
   still: EVERY * 4 + HUNG + 0.2, rehearse: [1, 2, 3, 4].map((n) => EVERY * n + SNAP),
   play(stage, t, dt) {
     const n = Math.floor(t / EVERY), s = t - n * EVERY;
@@ -73,9 +75,9 @@ export const filmset: Act = {
 
     // ── Writing ──
     const above: Vec3 = [-19, 12.6, -22];
-    if (s < SNAP) stage.caption([{ text: 'New scene', tone: 'grey' }, { text: name }], above);
-    else stage.caption([{ text: `Picture ${n + 1}`, tone: 'grey' }, { text: 'iron golem, already labelled', tone: 'yellow' }], above);
-    stage.note(s < SNAP ? { text: name } : { text: 'iron golem, labelled', tone: 'yellow' }, above);
+    if (s < SNAP) stage.caption([{ text: 'Missing from the data', tone: 'grey' }, { text: name }], above);
+    else stage.caption([{ text: 'Added to the data', tone: 'grey' }, { text: name, tone: 'yellow' }], above);
+    stage.note(s < SNAP ? { text: name } : { text: name, tone: 'yellow' }, above);
     const taken = n + (s >= SNAP ? 1 : 0);
     stage.tally('Training data', [{ name: 'pictures', count: String(taken) }, { name: 'labelled', count: String(taken), done: taken > 0 }]);
   },

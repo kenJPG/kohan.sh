@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "fs";
 import { resolve, join, basename } from "path";
+import { PIECES, fit } from "../src/world/pieces.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CONTENT_PATH = join(ROOT, "content.json");
 const PUBLIC_DIR = join(ROOT, "public");
-const OUT_PATH = join(ROOT, "index.html");
 
 const content = JSON.parse(readFileSync(CONTENT_PATH, "utf-8"));
 const atlas = JSON.parse(readFileSync(resolve(import.meta.dirname, "../src/world/layers.json"), "utf-8")).version;
@@ -24,14 +24,6 @@ function prose(str) {
     .replace(/(\d) \/ (\d)/g, "$1&nbsp;/&nbsp;$2")
     .replace(/(SGD|GPA|about) (\d)/g, "$1&nbsp;$2")
     .replace(/(^| )(\w+(?:-\w+){2,})(?= |$)/g, '$1<span class="whole">$2</span>');
-}
-
-function linkify(str) {
-  if (str == null) return "";
-  return prose(str).replace(
-    /\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" rel="noreferrer">$1</a>'
-  );
 }
 
 function range(str) {
@@ -55,9 +47,9 @@ const depth = (file) => (DIG.indexOf(basename(file, ".png")) + 1) || DIG.length 
 function readTextures() {
   if (!existsSync(TEXTURE_DIR)) return { names: [], cracks: [] };
 
-  // These belong to the island and the book, not the greeting.
+  // These belong to the island, not the greeting.
   const files = readdirSync(TEXTURE_DIR).filter(
-    (f) => f.endsWith(".png") && !/^(world|entities|item_.*|book.*|sign.*)\.png$/.test(f)
+    (f) => f.endsWith(".png") && !/^(world|entities|item_.*|sign.*)\.png$/.test(f)
   );
 
   const names = files
@@ -112,43 +104,41 @@ function renderGreeting(text) {
 const external = (url, label) => (url ? `<a href="${esc(url)}" rel="noreferrer">${esc(label)}</a>` : esc(label));
 
 // ── Stories ───────────────────────────────────────────────────────────────
-// Each slug names a camera position in src/world/island.ts. The panel here is
-// the words; the picture beside it is the island itself.
+// Each slug names a camera position in src/world/island.ts. On a computer the words are a page of the book and the
+// picture beside it is the island itself; on a phone each has a small scene of its own, cut from the same island.
+// The text in content.json is HTML.
 
-function renderChart({ title, aim, source, unit, max, bars }) {
-  return `<figure class="chart">
-          <figcaption><span>${prose(title)}${aim ? `<span class="chart__aim">, ${prose(aim)}</span>` : ""}</span>${source ? `<span class="chart__source">${prose(source)}</span>` : ""}</figcaption>
-          <dl>
-            ${bars.map(([label, value], i) => `<div class="chart__row${i ? "" : " chart__row--own"}"><dt>${prose(label)}</dt><dd>${value}${unit}</dd><span class="chart__bar" style="--size: ${((value / max) * 100).toFixed(1)}%"></span></div>`).join("\n            ")}
-          </dl>
-        </figure>`;
-}
-
+/** Names and terms that should not be split over two lines. */
+const whole = (html) => html.replace(/(?<![\w-])(co-founded|low-cost|check-in|end-of-semester|really happened|Whisper large-v3|ATC-ASR|Lianhe Zaobao|QR code|Unreal Engine|Stable Diffusion|ST Engineering)/g, '<span class="nb">$1</span>');
 const pageCount = content.stories.length;
 
-/** One leaf of the book. Only the first paragraph has room on a phone, so it has to stand alone;
-    `brief` is a line in place of the rest, under the chart if there is one. */
-function renderStory(s, i) {
+/** One leaf of the book. */
+function renderLeaf(s, i) {
   const [width, height] = s.logoSize ?? [48, 48];
-  const brief = s.brief ? `<p class="leaf__text leaf__text--brief">${linkify(s.brief)}</p>` : "";
   return `<article class="leaf${i ? "" : " is-open"}" data-scene="${esc(s.slug)}" data-tag-name="${esc(s.tag)}" aria-label="${esc(s.org)}">
             <header class="org">
               <img class="org__logo${s.pixel ? " org__logo--pixel" : ""}${s.logoSize ? " org__logo--wide" : ""}" src="${esc(s.logo)}" alt="" width="${width}" height="${height}">
               <p class="org__name">${external(s.url, s.org)}</p>
-              <p class="org__role">${s.role ? `${prose(s.role)}, ` : ""}${range(s.date)}</p>
+              <p class="org__role">${esc(s.role)} · ${esc(s.date)}</p>
             </header>
-            <h2 class="leaf__title">${prose(s.headline)}</h2>
-            ${s.body.map((p, k) => `<p class="leaf__text${k ? " leaf__text--more" : ""}">${linkify(p)}</p>`).join("\n            ")}
-            ${s.chart ? "" : brief}
-            ${s.facts ? `<dl class="facts">${s.facts.map(([k, v, tone]) => `<dt>${prose(k)}</dt><dd${tone ? ` class="facts__${tone}"` : ""}>${linkify(v)}</dd>`).join("")}</dl>` : ""}
-            ${s.chart ? renderChart(s.chart) + brief : ""}
-            ${s.chat ? `<p class="chat"><span>&lt;${esc(s.chat[0])}&gt;</span> ${esc(s.chat[1])}</p>` : ""}
+            <h2 class="leaf__title">${whole(esc(s.headline))}</h2>
+            ${s.text.map((p) => `<p class="leaf__text">${whole(p)}</p>`).join("\n            ")}
           </article>`;
 }
 
+/** One job on a phone. The picture shows until its scene is moving, or for good without WebGL. */
+const renderJob = (s) => `<li class="e" id="${esc(s.slug)}">
+        <div class="txt">
+          <p class="org"><img class="lg${s.pixel ? " px" : ""}" src="${esc(s.logo)}" alt=""><span><strong>${esc(s.org)}</strong><i>${esc(s.role)} · ${esc(s.date)}</i></span></p>
+          <h3>${whole(esc(s.headline))}</h3>
+          ${s.text.map((p) => `<p class="say">${whole(p)}</p>`).join("\n          ")}
+        </div>
+        <div class="pc" data-piece="${esc(s.slug)}" style="--a:${fit(PIECES[s.slug]).aspect.toFixed(4)}"><img class="pc__still" src="/scenes/${esc(s.slug)}.webp" alt="${esc(PIECES[s.slug].label)}"><p class="pc__say" aria-hidden="true"></p></div>
+      </li>`;
+
 const renderRow = (r) => `<li class="row">
             <h3 class="row__title">${external(r.url, r.title)}</h3>
-            <p class="row__detail">${prose(r.detail)}</p>
+            <p class="row__detail">${prose(r.detail).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>
             ${r.date ? `<p class="row__date">${range(r.date)}</p>` : ""}
           </li>`;
 
@@ -173,11 +163,6 @@ const LINK_NAMES = { github: "GitHub", linkedin: "LinkedIn", huggingface: "Huggi
 const renderLinks = (links = {}) =>
   Object.entries(links).map(([name, url]) => external(url, LINK_NAMES[name] ?? name)).join("\n          ");
 
-function renderPhoto(photo) {
-  if (!photo?.src) return "";
-  return `<div class="painting"><img src="/portraits/${esc(basename(photo.src))}" alt="${esc(photo.alt ?? content.name)}" width="480" height="600" loading="lazy"></div>`;
-}
-
 // ── Loading screen ────────────────────────────────────────────────────────
 // Everything it needs is written into the page, so it shows as soon as the page does.
 const LOADING_DIR = join(import.meta.dirname, "loading");
@@ -189,6 +174,14 @@ const loadingStyle = strip(readFileSync(join(LOADING_DIR, "loading.css"), "utf-8
   .replace("FULL", inlined("bar_full.png", "image/png"));
 const loadingScript = strip(readFileSync(join(LOADING_DIR, "loading.js"), "utf-8"));
 
+// ── Which page ────────────────────────────────────────────────────────────
+// The tour needs room for the book beside the island, so phones get a page of their own at /phone. Each page sends
+// a visitor it does not suit to the other one, before anything else loads. Without scripts, /phone is the
+// page for every screen: it is a plain list that needs none.
+const PHONE = "(max-width: 699px), (max-height: 540px), (max-width: 899px) and (max-height: 799px)";
+const choose = (here) => `<script>if(${here === "/" ? "" : "!"}matchMedia("${PHONE}").matches)location.replace("${here === "/" ? "/phone" : "/"}"+location.search+location.hash)</script>`;
+const bookSize = strip(readFileSync(join(import.meta.dirname, "page/size-book.js"), "utf-8"));
+
 const tags = content.stories
   .map((e) => `<a class="nametag" tabindex="-1" href="#${esc(e.slug)}" data-tag="${esc(e.slug)}">${esc(e.tag)}</a>`)
   .join("\n        ");
@@ -197,11 +190,13 @@ const resume = content.resume;
 const role = content.role ?? "";
 const description = content.description;
 
-const html = `<!DOCTYPE html>
+const head = (here, rest) => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- After the line above: until then a phone says it is as wide as a computer. -->
+  ${choose(here)}
   <meta name="description" content="${esc(description)}">
   <title>${esc(content.name)}, ${esc(role)}</title>
   <link rel="canonical" href="https://kohan.sh/">
@@ -219,25 +214,13 @@ const html = `<!DOCTYPE html>
   <meta property="og:url" content="https://kohan.sh/">
   <meta property="og:image" content="https://kohan.sh/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <style>${loadingStyle}</style>
-  <link rel="stylesheet" href="/src/style.css">
+  ${rest}
   <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/textures/world.png?${atlas}" as="image">
-  <link rel="preload" href="/textures/entities.png?${atlas}" as="image">
-  <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
-</head>
-<body>
-  <div class="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
-    <p>Building terrain</p>
-    <p class="loading__level">0%</p>
-    <div class="loading__bar"><i></i></div>
-  </div>
-  <script>${loadingScript}</script>
-  <a class="skip" href="#work">Skip to work</a>
-  <main class="journey" id="top">
-    <div class="track">
-      <header class="hero">
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+</head>`;
+
+/** The opening. Only the tour has an arrow down to somewhere. */
+const hero = (cue = "") => `<header class="hero">
         <nav class="menu" aria-label="Sections">
           <a href="#work">Work</a>
           <a href="#school">School</a>
@@ -249,6 +232,7 @@ const html = `<!DOCTYPE html>
           </div>
           <p class="hero__role">${esc(role)}</p>
           <p class="hero__opener">${prose(content.opener)} <b>${esc(content.available)}</b></p>
+          <p class="hero__background">${content.background}</p>
           <div class="hero__actions">
             <a class="button" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
             <a class="button button--quiet" href="mailto:${esc(content.email)}">Email me</a>
@@ -257,14 +241,63 @@ const html = `<!DOCTYPE html>
           ${renderLinks(content.links)}
           </p>
         </div>
-        <a class="cue" href="#${esc(content.stories[0].slug)}"><span>${esc(content.cue)}</span></a>
-      </header>
+        ${cue}
+      </header>`;
+
+const ground = `<div class="ground">
+    <canvas class="band" data-band="surface" aria-hidden="true"></canvas>
+    <div class="ground__body">
+      <section id="school" aria-labelledby="school-title">
+        <h2 class="ground__title" id="school-title">School</h2>
+        <div class="schools">
+        ${content.schools.map(renderSchool).join("\n        ")}
+        </div>
+      </section>
+      ${content.groups.map(renderGroup).join("\n      ")}
+    </div>
+  </div>
+  <div class="close">
+    <canvas class="band underside" data-band="under" aria-hidden="true"></canvas>
+    <canvas class="sea-view" aria-hidden="true"></canvas>
+    <section class="hello" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Get in touch.</h2>
+      <p class="now">I’m looking for an internship, <b>${esc(content.available)}</b>.</p>
+      <p class="act"><a class="button" href="mailto:${esc(content.email)}">Email me</a><a class="button button--quiet" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a></p>
+      <p class="mail"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
+      <p class="links">
+          ${renderLinks(content.links)}
+      </p>
+      <footer class="footer">
+        <p>${esc(content.name)}, ${esc(content.location)}</p>
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+      </footer>
+    </section>
+  </div>`;
+
+const html = `${head("/", `<script>${bookSize}</script>
+  <style>${loadingStyle}</style>
+  <link rel="stylesheet" href="/src/tour.css">
+  <link rel="preload" href="/textures/world.png?${atlas}" as="image">
+  <link rel="preload" href="/textures/entities.png?${atlas}" as="image">
+  <noscript><meta http-equiv="refresh" content="0; url=/phone"></noscript>`)}
+<body>
+  <div class="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+    <p>Building terrain</p>
+    <p class="loading__level">0%</p>
+    <div class="loading__bar"><i></i></div>
+  </div>
+  <script>${loadingScript}</script>
+  <a class="skip" href="#work">Skip to work</a>
+  <main class="journey" id="top">
+    <div class="track">
+      ${hero(`<a class="cue" href="#${esc(content.stories[0].slug)}"><span>${esc(content.cue)}</span></a>`)}
       <section class="tour" id="work" aria-label="Work">
         <div class="book">
           <div class="book__leaves">
-          ${content.stories.map(renderStory).join("\n          ")}
+          ${content.stories.map(renderLeaf).join("\n          ")}
           </div>
           <a class="button button--quiet book__close" href="#top">Back to start</a>
+          <a class="button book__resume" href="${esc(resume.href)}" target="_blank" rel="noreferrer">${esc(resume.label)}</a>
           <nav class="turns" aria-label="Turn the page">
             <a class="turn turn--back" href="#top" aria-label="Back to start"></a>
             <p class="turns__page" aria-live="polite"><span>Page </span><span class="turns__number">1 of ${pageCount}</span></p>
@@ -274,7 +307,12 @@ const html = `<!DOCTYPE html>
         <!-- Scrolling past one of these turns to its page. -->
         <div class="steps">${content.stories.map((s) => `<div class="step" id="${esc(s.slug)}"></div>`).join("")}</div>
       </section>
-      <div class="finale">
+      <div class="finale" id="island">
+        <div class="explore">
+          <div class="controls" hidden>
+            <button type="button" class="button button--quiet" data-walk>Walk around</button>
+          </div>
+        </div>
         <a class="cue" href="#school"><span>${esc(content.more)}</span></a>
       </div>
     </div>
@@ -289,51 +327,44 @@ const html = `<!DOCTYPE html>
         <p class="caption"><span></span><span></span></p>
         <p class="tally"></p>
       </div>
-      <div class="controls" hidden>
-        <button type="button" class="button button--quiet" data-walk>Walk around</button>
-      </div>
       <div class="crosshair" aria-hidden="true"></div>
       <p class="walk-hint" aria-live="polite"></p>
     </div>
   </main>
 
-  <div class="ground">
-    <canvas class="band" data-band="surface" aria-hidden="true"></canvas>
-    <div class="ground__body">
-      <section id="school" aria-labelledby="school-title">
-        <h2 class="ground__title" id="school-title">School</h2>
-        <div class="schools">
-        ${content.schools.map(renderSchool).join("\n        ")}
-        </div>
-      </section>
-      ${content.groups.map(renderGroup).join("\n      ")}
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        ${renderPhoto(content.photos?.[0])}
-        <div>
-          <h2 class="contact__title" id="contact-title">Say hi</h2>
-          <p class="contact__email"><a href="mailto:${esc(content.email)}">${esc(content.email)}</a></p>
-          <p class="contact__now">${prose(content.now)} Available ${esc(content.available)}.</p>
-          <p class="contact__links">
-          ${renderLinks(content.links)}
-          ${external(resume.href, resume.label)}
-          </p>
-        </div>
-      </section>
-      <footer class="footer">
-        <p>${esc(content.name)}, ${esc(content.location)}</p>
-        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-      </footer>
-    </div>
-    <canvas class="band" data-band="floor" aria-hidden="true"></canvas>
-  </div>
+  ${ground}
 
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>
 `;
 
-writeFileSync(OUT_PATH, html);
-console.log(`\n  ✓ Generated index.html (${(html.length / 1024).toFixed(1)} KB)`);
+const phone = `${head("/phone", '<link rel="stylesheet" href="/src/phone.css">')}
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+  <div class="journey no-world" id="top">
+    <div class="stage"></div>
+    <div class="track">
+      ${hero()}
+    </div>
+  </div>
+  <main class="p">
+    <h2 id="work" class="first">Work</h2>
+    <ul>
+      ${content.stories.map(renderJob).join("\n      ")}
+    </ul>
+  </main>
+  ${ground}
+
+  <script type="module" src="./src/phone.ts"></script>
+</body>
+</html>
+`;
+
+for (const [name, page] of [["index", html], ["phone", phone]]) {
+  writeFileSync(join(ROOT, name + ".html"), page);
+  console.log(`  ✓ Generated ${name}.html (${(page.length / 1024).toFixed(1)} KB)`);
+}
 
 // ── Gated resume (/generate) ──────────────────────────────────────────────
 // A password page that decrypts the encrypted resume PDF

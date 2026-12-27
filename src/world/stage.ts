@@ -60,6 +60,8 @@ export interface Act {
   rehearse?: number[];
   /** Begin again when the visitor arrives, for acts with a beginning and an end. */
   restarts?: boolean;
+  /** Where to begin again, given how far it had gone. Otherwise at the start. */
+  again?: (t: number) => number;
   /** Draws the act at time `t`; `dt` has passed since the last frame, or 0 for a still. */
   play(stage: Stage, t: number, dt: number, watched: boolean): void;
 }

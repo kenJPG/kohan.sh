@@ -24,6 +24,9 @@ export const SHADOW_SIZE = 2048;
 
 /** Shared by the block and entity shaders. `n` is the surface normal. */
 export const SUNLIGHT = `
+uniform vec3 focusAt, focusHalf; uniform float far;
+/** How much of a point is left, once it is away from the scene being read. */
+float close(vec3 w) { return 1. - far * smoothstep(.5, 8., length(max(abs(w - focusAt) - focusHalf, 0.))); }
 uniform highp sampler2DShadow shade; uniform mat4 sun;
 const vec3 SUN = vec3(${SUN.map((c) => c.toFixed(5)).join(',')});
 float sunlight(vec3 w, vec3 n) {

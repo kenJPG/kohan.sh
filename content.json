@@ -4,18 +4,11 @@
   "role": "AI Engineer / Software Engineer",
   "email": "kenneth.chen1337@gmail.com",
   "location": "Singapore",
-  "now": "Studying computer science at NUS.",
   "available": "May to Aug 2027",
   "resume": {
     "href": "/kenneth-chen-ko-han-resume.pdf",
-    "label": "Resume"
+    "label": "View resume"
   },
-  "photos": [
-    {
-      "src": "me.webp",
-      "alt": "Kenneth as a kid, at the ice rink"
-    }
-  ],
   "links": {
     "github": "https://github.com/kenJPG",
     "linkedin": "https://linkedin.com/in/kenneth-chen-ko-han",
@@ -29,30 +22,12 @@
       "tag": "RAiD",
       "org": "Republic of Singapore Air Force",
       "role": "AI Engineer, volunteer",
-      "date": "2023 - 2026",
-      "headline": "Air traffic control, transcribed in real time",
-      "body": [
-        "My system was trialled on edge devices in the control room, and won the RSAF Vanguard Award for innovation.",
-        "My [open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC) is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month."
+      "date": "2023 to 2026",
+      "headline": "Live transcripts for air traffic control",
+      "text": [
+        "At <b>RAiD</b>, I built a system that transcribes radio calls between pilots and controllers. It was trialled in the control room and won the <b>RSAF Vanguard Award</b>.",
+        "I fine-tuned <a href=\"https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC\">Parakeet</a> to a <em>5.99% word error rate</em> on the Jacktol ATC-ASR test set, where the next best, Whisper large-v3, gets 6.5%. Mine reached 1,100 downloads in a month."
       ],
-      "brief": "[Open model](https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC), 1,100 downloads in its best month.",
-      "chart": {
-        "title": "Word error rate",
-        "aim": "lower is better",
-        "source": "Jacktol ATC-ASR test set",
-        "unit": "%",
-        "max": 8,
-        "bars": [
-          [
-            "My model",
-            5.99
-          ],
-          [
-            "Next best, Whisper large-v3",
-            6.5
-          ]
-        ]
-      },
       "logo": "/logos/raid.webp",
       "logoSize": [
         342,
@@ -65,50 +40,26 @@
       "org": "Resumify",
       "url": "https://resumify.org",
       "role": "Co-founder and AI Lead",
-      "date": "2023 - 2026",
-      "headline": "An AI resume service with 600+ users",
-      "body": [
-        "A non-profit I co-founded. I built its LLM-agent platform end to end."
+      "date": "2023 to 2026",
+      "headline": "An AI agent that helped 600+ people write resumes",
+      "text": [
+        "Speak or type, even in Singlish, and it writes your resume. I co-founded this <span class=\"nb\">non-profit</span>, built the agent end to end with <b>OpenAI</b> and <b>ElevenLabs</b>, and raised <em>SGD 24,000</em> from the <b>National Youth Council</b>.",
+        "With <b>Yellow Ribbon</b>, the <b>Singapore Prison Service</b> and <b>HTX</b>, we brought it to <span class=\"nb\">ex-offenders</span> looking for work. <a href=\"https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112\">The Business Times</a> and <a href=\"https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751\">Lianhe Zaobao</a> featured us."
       ],
-      "logo": "/logos/resumify.webp",
-      "facts": [
-        [
-          "Delivered with",
-          "YellowRibbon.gov.sg, HTX, Singapore Prison Service"
-        ],
-        [
-          "Backed by",
-          "National Youth Council, with SGD 24,000"
-        ],
-        [
-          "Covered by",
-          "[The Business Times](https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112), [Lianhe Zaobao](https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751)"
-        ]
-      ]
+      "logo": "/logos/resumify.webp"
     },
     {
       "slug": "govtech",
       "tag": "GovTech",
       "org": "GovTech Singapore",
       "role": "AI Engineer Intern",
-      "date": "2023 - 2024",
-      "headline": "Computer vision for thousands of city reports a day",
-      "body": [
-        "I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.",
-        "I also built an animal detector, presented the results to the executive board and secured the funding."
+      "date": "2023 to 2024",
+      "headline": "Classifying thousands of municipal reports a day",
+      "text": [
+        "I was the <em>sole engineer</em> on a system Singapore’s <b>Municipal Services Office</b> used to classify residents’ reports by issue. I built the production backend and tuned the zero-shot CLIP pipeline at each stage of classification.",
+        "For the <b>National Parks Board</b>, I built an animal detector on OWLv2, studied its errors species by species, and secured its funding."
       ],
-      "brief": "I also built an animal detector and secured its funding.",
-      "logo": "/logos/govtech.webp",
-      "facts": [
-        [
-          "Reports for",
-          "Municipal Services Office"
-        ],
-        [
-          "Animals for",
-          "National Parks Board (NParks)"
-        ]
-      ]
+      "logo": "/logos/govtech.webp"
     },
     {
       "slug": "bifrost",
@@ -116,79 +67,40 @@
       "org": "Bifrost AI",
       "role": "AI Intern",
       "date": "2024",
-      "headline": "Vision models that learn from synthetic worlds",
-      "body": [
-        "Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its accuracy on tanks by 16%.",
-        "I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing."
+      "headline": "Vision AI that finds gaps in training data for DSTA",
+      "text": [
+        "I prototyped a tool for <b>DSTA</b>, Singapore’s defence agency. It uses <em>CLIP and JinaCLIP</em> to match images with words and show what a dataset is missing.",
+        "I also explored making Unreal Engine images look real, fine-tuned <b>Stable Diffusion</b> to fix text and fine detail, and raised tank detection accuracy by 16% with <b>ST Engineering</b>."
       ],
-      "logo": "/logos/bifrost.webp",
-      "facts": [
-        [
-          "Detector with",
-          "ST Engineering"
-        ],
-        [
-          "Prototype for",
-          "DSTA"
-        ],
-        [
-          "Backed by",
-          "Sequoia",
-          "quiet"
-        ]
-      ]
+      "logo": "/logos/bifrost.webp"
     },
     {
       "slug": "minecraft-agent",
       "tag": "Minecraft agent",
-      "org": "Independent research",
+      "org": "Minecraft agent",
+      "role": "Independent research",
       "date": "2026",
-      "headline": "An LLM agent that plays Minecraft",
-      "body": [
-        "A low-cost model plans. Code carries out each step and checks it against the live game, so the agent works from what actually happened.",
-        "Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over."
-      ],
-      "chat": [
-        "Farmer",
-        "can help me get six hay bales?"
+      "headline": "An LLM agent that plays Minecraft and checks its own work",
+      "text": [
+        "Ask for “six hay bales” and it harvests the wheat, crafts the bales and brings them to you.",
+        "DeepSeek, a low-cost AI model, makes the plan. My code carries out each step and <em>checks it against the live game</em>, so the AI always knows what really happened."
       ],
       "logo": "/command-block.png",
-      "pixel": true,
-      "facts": [
-        [
-          "Planner",
-          "DeepSeek V4.1 Flash"
-        ],
-        [
-          "Built with",
-          "Node.js, Java (Fabric), SQLite"
-        ]
-      ]
+      "pixel": true
     },
     {
       "slug": "nus-college-club",
       "tag": "NUS College",
       "org": "NUS College Club",
       "url": "https://ticket.nusc.club",
-      "role": "Team lead",
+      "role": "Team Lead",
       "date": "2026",
-      "headline": "Ticketing for a dinner of 900+",
-      "body": [
-        "I led the team that shipped ticketing for our end-of-semester dinner. Guests scan in by QR code.",
-        "Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted."
+      "headline": "Ticketing and check-in for a dinner of 900+",
+      "text": [
+        "I led three engineers and a product manager to ship the <a href=\"https://ticket.nusc.club\">ticket system</a> for the end-of-semester dinner at NUS College, an honours college.",
+        "Guests scan a QR code to enter. Each check-in is one atomic update, so <em>no ticket works twice</em>. Student data is encrypted."
       ],
-      "brief": "Each check-in is one atomic update, so no ticket gets in twice.",
       "logo": "/logos/nusc-club.webp",
-      "facts": [
-        [
-          "Team",
-          "3 engineers and a PM"
-        ],
-        [
-          "Live at",
-          "[ticket.nusc.club](https://ticket.nusc.club)"
-        ]
-      ],
       "logoSize": [
         371,
         150
@@ -253,12 +165,27 @@
   ],
   "groups": [
     {
+      "title": "Competitive programming",
+      "rows": [
+        {
+          "title": "TCS CodeVita",
+          "detail": "**8th of 100,000+**, and a Grand Finalist in Hyderabad",
+          "date": "2023"
+        },
+        {
+          "title": "USA Computing Olympiad",
+          "detail": "**Gold Division**",
+          "date": "2025"
+        }
+      ]
+    },
+    {
       "title": "Research",
       "rows": [
         {
-          "title": "SEA-VL, ACL 2025",
+          "title": "SEA-VL",
           "url": "https://aclanthology.org/2025.acl-long.916/",
-          "detail": "Co-authored a vision-language dataset for Southeast Asia with 100+ researchers",
+          "detail": "Published at ACL, a top language AI conference. An image and text dataset for Southeast Asia by 100+ researchers. I annotated images from Myanmar, and helped write and edit the maths explanations",
           "date": "2025"
         }
       ]
@@ -266,16 +193,6 @@
     {
       "title": "Competitions",
       "rows": [
-        {
-          "title": "TCS CodeVita",
-          "detail": "8th of 100,000+, and a Grand Finalist in Hyderabad",
-          "date": "2023"
-        },
-        {
-          "title": "USA Computing Olympiad",
-          "detail": "Gold Division",
-          "date": "2025"
-        },
         {
           "title": "GovTech GeekOut",
           "detail": "1st of 10 teams, with a prototype that helps visually impaired people",
@@ -298,5 +215,6 @@
         }
       ]
     }
-  ]
+  ],
+  "background": "NUS <span>Computer Science</span><abbr title=\"Computer Science\">CS</abbr> · Previously at GovTech, Bifrost &amp; <abbr title=\"Republic of Singapore Air Force\">RSAF</abbr>"
 }

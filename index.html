@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- After the line above: until then a phone says it is as wide as a computer. -->
+  <script>if(matchMedia("(max-width: 699px), (max-height: 540px), (max-width: 899px) and (max-height: 799px)").matches)location.replace("/phone"+location.search+location.hash)</script>
   <meta name="description" content="AI and software engineer in Singapore, studying computer science at NUS. I build speech, vision and agent systems that ship to production.">
   <title>Kenneth Chen Ko Han, AI Engineer / Software Engineer</title>
   <link rel="canonical" href="https://kohan.sh/">
@@ -20,31 +22,34 @@
   <meta property="og:url" content="https://kohan.sh/">
   <meta property="og:image" content="https://kohan.sh/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <style>@font-face { font-family: "Loading"; src: url("data:font/woff2;base64,d09GMgABAAAAAAOsAAoAAAAAClgAAANiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQwKjwiMUgE2AiQDYAsyAAQgBQYHIBs9CAAuBuxm5UPRyCGEIlKlABQOheV1W/Do7/eetvdTe9+QFUH8FMYzu+kJu/hZt/hJ0lOE/tcc9kqASWFf2da1whDlF8kYoj8VpkJ1PN9lx9foA84e9T+Av33nGJbSFO5Y4nDLn6ypLRCoClchK9G4GtP0HuiKNCRZNSZHJFyFHpJwszNmbsbMojxDzGkZ9dsvkHRUzksAu7BRwOnRjtxGGQaChcS/MH4Rj6jmIL7r7w1IfeLTuXVQP4wMEAut2NiWkZfRHM/ld3SRTRzOAA0MMIg5LGAJK1jHJnZx8F+VSzsDRbT/H5jlwTtTJoRiAE0HqmkmDwG9CVapMbUdhqJC6LRMgfIeKFWrDT3xiU0d8dUJyk0txeMb0hMnp5NzB+rTc3N6T65v6c6P+5+HuDixAWPXceDoy6WC8Ph6CJ9jkM8pD+f02fWoRdIR+6lAsLVj3a0fIlMw6siuCGK3RFcoElVFfHsU7Yuc1TiX8oTQLrY+9VLsnCPKzq5TgHpqg1hGvEwdWrQwFPfpWHJT+COYtGoQerHkPY0iB/oZnqW8GQjy+iaSBfGUAj/xnHv1kSZRmi1tzAoy/lPW0leElreypMcsLis2rSjG9l0UCjkd+HH5XmKLWr3hC7F65fa27so9BK6Z9xFdmi4Q+VFWQjAqPHUsJ8VVmGX3ylN/KrvPBJH23HjKpM8zdLzy/MM5STrCfA7maZL1JzOflbPrqzfGisVUSGudhiMfCoGj1VkEAad5d7hpSdkg2jkyiQT1kPil88O1fONZcME8abfoN02NfVCEX1mmP+u5ktPamE+2Sdm7AvoCEv7VqqgjRSyJIJDAc7DAXME1SDWmMPICYr+CeXIfdFRgrgm8jHuo6m+K0Or0G8ynkmpU5uaasBS6HAH35zxFPXVj+kHVFyllO+78WX2x2k0InxpKWSCSakyhGpQxZw01DCP0KNjj6/N0Kmv19s4g6wg8MX6YN2d06/w+7EIkvRiGF2Chdplw83QAlZEjmYgQlfKQqYjinNEZd/EpY8av4s8Is/e3dzMzWTOvyVmlRQB3Q+UOgMe70b7//pawmLoAZRQAgd/NdOmSQkV8nPOX6lIdhaEOl2iy8q0ma1HjTpmmFxobOo2jfC/7wJYgMUAH+0iwaj7wljFi/ScCAA==") format("woff2"); }
-.loading { display: none; }
-.is-loading { background: #548ee5; }
-.is-loading .loading {
---bar: 364px;
-position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;
-background: linear-gradient(#548ee5, #5c95e9 60%, #d3e5fa 88%, #e9f0f7);
-color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;
-transition: opacity 350ms;
+  <script>(() => {
+const root = document.documentElement;
+function fit() {
+const w = innerWidth, h = innerHeight, d = devicePixelRatio;
+const side = w >= 900 && w >= h;
+const size = side ? Math.min(5, (h - 56) / 196, w * .44 / 146)
+: Math.min(3.5, h * .59 / 196, w * .9 / 146);
+const whole = Math.floor(size * d) / d;
+const u = whole >= size * .91 ? whole : size;
+const set = (name, value) => root.style.setProperty(name, value + 'px');
+set('--u', u);
+set('--b', u / 2);
+set('--left', Math.round((side ? w * .064 : (w - 146 * u) / 2) * d) / d);
+set('--top', Math.round(((h - 196 * u) * (side ? .5 : 1) - (side ? 0 : 20)) * d) / d);
+root.classList.toggle('soft', u !== whole);
+root.classList.toggle('side', side);
 }
-@media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }
-.is-loading .loading.is-done { opacity: 0; pointer-events: none; }
-.loading > * { margin: 0; animation: loading 150ms 250ms both; }
-@keyframes loading { from { opacity: 0; } }
-.loading__level { margin-top: 20px; color: #80ff20; text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000; }
-.loading__bar { position: relative; width: var(--bar); height: calc(var(--bar) * 5 / 182); margin-top: 6px; }
-.loading__bar, .loading__bar i { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAAAHlBMVEVMaXEJEAwZJB42QzwpNS8uOjMUHxkgLCUgKyUoMy0cM4pYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAADdJREFUeNpjYGAcgoCBgZGZlQUEWJnZqMzi4KCZ0YwMjCzsTCDAzsJGZRYnJ82MZhyqoT000zYAADkKEYzhrQEAAAAASUVORK5CYII=") 0 0 / var(--bar) 100% no-repeat; image-rendering: pixelated; }
-.loading__bar i { position: absolute; inset: 0 auto 0 0; width: 0; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAACN1BMVEVMaXFrm0VxmlBpmENDaSRchTssSRUIHBEiPSIWLRpMdymBsFuEtF1jkEBOeiotSyl6sU6GxFcyUxdIcSdFbCVnlUKa0mx3rUxLdSh9tVBMdilGbSWTyWhXiC+LvmIgOA2LvmNqmUSLyllpmER1qktNeCmOwmVNeSpYijB6pldTgy1qmkVxpUllkUB4o1WArloWNSRJcieDs1yDs11eiT1fiT12oVNijUCWzWpHbyZxpEholkNajTGCsFs4XhpWhy+Y0GsuSxVlkkGKvGJ4rk13rExsnUaRxmaPw2RVhi5fiT6IuWCp5nab1W1TgS2BvFMgOg1tnUVUhC6LvWN4rkxSfyxyp0tHbiVTfy9voUlTgiyPzlxzp0p9tFAaPiqVy2lllT90qkheijt3olRzqEtypUhrnEVRfyyHxFez831IcCZfiz6LvWKQxGZypklPfSt/rVmHw1aP0V1OeytQfix1qUx8qVh2qktzpkpvoEZdjzVSgSyRx2eDslwzVRl7s1Bmk0FUgyx5r06Cslx6sU+EwFV0p0pjjj9Ugy1jjz9Ugi2CsVwuTBVbkDGJx1hZizBTgSxWiC8vTxYzVRhmlEKGt12CsV2JvGF8tFBKdCiMvmORxWeNwGRvoki09X59tU+f2nGIxldglzSXzmqIuWGNwmN2qUt5sE6o5nef2nCLyVmCvVROeSpwo0iKyVmVzGluoEdPfCs1VheUy2l5sE1elDNzp0mj3nN2qkyu7np+rFhTgi2Ixljtf20ZAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAAmlJREFUeNpdU2V34zAQjGytFMsQBxpooCm3SXvFKzP3mJmZmanHzMzMzPzjTnLjpO/207yZ3Vk9vVmHgyqKk5fCiwqkUFE2ZYlConafUAVyOcWAYo/StJh2o9a0y+lMTQjaIpX0jhROL1EySyw4zHETV+Y1XHM4KMZ63iO3+3FL217W1OOegTAmODx/rnsaKtl2JegD5DbRnJkEY1gRMM3B6GfGykI/EXpb3BlmoeNDBb3RhIddOH8sYAYuRj2Jc+6JeQWTg1Mm5WC2eNESAGYsyDYAyTpk+4gXo1Bo3uxZ2cLw6GEdijmasHxVnvmgnXmCXtl8vlvHhR6Mc0M7QS+5RbxM3rylrKnkJFlT1Xcz8OLvH4M6KNy9/zBSWloEpHafv0gbJWn5BCIdrVos3n31cta11g5JKhVcnd8fib16+brt44dfPwZisf43B5ojqiSpmgYkt6FIE1gm5dUqN5Gkik5S7V+4lHNxVJkcy0VJragl5Xf6NQ61tQQ2qQN1knqkmRwcNz5eU6OqZZ6+Z09E4350tlz7skPq9ktAUMPq9VM17cwpcmLdjevq7ae/gT+7seUegCz+eGt7l56FkFFIDANGZyHZ+vee3iRCxRyt3MVV2cvRJwR6gRn1EcZ4nwy8r/AQ0rkL46ohA0Auwzk50xl3XhYwcGWVAbpsGSYudXEZNWLiMxAHgvOFYQzI+dhLgqd1qK/fvod5Br99/W6+fxf0ErxxA+Lm4jEY9CTiSKRESeWODgeKpsLr4uWkI7NIbZSaSDXapM2NOAE70cqwi5LOvvO/YxHhtSDnFPswMoHPHIFi9Tv+AW5vZp86O21vAAAAAElFTkSuQmCC"); }
-</style>
-  <link rel="stylesheet" href="/src/style.css">
-  <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+fit();
+addEventListener('resize', fit);
+})();
+</script>
+  <style>@font-face { font-family: "Loading"; src: url("data:font/woff2;base64,d09GMgABAAAAAAOsAAoAAAAAClgAAANiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQwKjwiMUgE2AiQDYAsyAAQgBQYHIBs9CAAuBuxm5UPRyCGEIlKlABQOheV1W/Do7/eetvdTe9+QFUH8FMYzu+kJu/hZt/hJ0lOE/tcc9kqASWFf2da1whDlF8kYoj8VpkJ1PN9lx9foA84e9T+Av33nGJbSFO5Y4nDLn6ypLRCoClchK9G4GtP0HuiKNCRZNSZHJFyFHpJwszNmbsbMojxDzGkZ9dsvkHRUzksAu7BRwOnRjtxGGQaChcS/MH4Rj6jmIL7r7w1IfeLTuXVQP4wMEAut2NiWkZfRHM/ld3SRTRzOAA0MMIg5LGAJK1jHJnZx8F+VSzsDRbT/H5jlwTtTJoRiAE0HqmkmDwG9CVapMbUdhqJC6LRMgfIeKFWrDT3xiU0d8dUJyk0txeMb0hMnp5NzB+rTc3N6T65v6c6P+5+HuDixAWPXceDoy6WC8Ph6CJ9jkM8pD+f02fWoRdIR+6lAsLVj3a0fIlMw6siuCGK3RFcoElVFfHsU7Yuc1TiX8oTQLrY+9VLsnCPKzq5TgHpqg1hGvEwdWrQwFPfpWHJT+COYtGoQerHkPY0iB/oZnqW8GQjy+iaSBfGUAj/xnHv1kSZRmi1tzAoy/lPW0leElreypMcsLis2rSjG9l0UCjkd+HH5XmKLWr3hC7F65fa27so9BK6Z9xFdmi4Q+VFWQjAqPHUsJ8VVmGX3ylN/KrvPBJH23HjKpM8zdLzy/MM5STrCfA7maZL1JzOflbPrqzfGisVUSGudhiMfCoGj1VkEAad5d7hpSdkg2jkyiQT1kPil88O1fONZcME8abfoN02NfVCEX1mmP+u5ktPamE+2Sdm7AvoCEv7VqqgjRSyJIJDAc7DAXME1SDWmMPICYr+CeXIfdFRgrgm8jHuo6m+K0Or0G8ynkmpU5uaasBS6HAH35zxFPXVj+kHVFyllO+78WX2x2k0InxpKWSCSakyhGpQxZw01DCP0KNjj6/N0Kmv19s4g6wg8MX6YN2d06/w+7EIkvRiGF2Chdplw83QAlZEjmYgQlfKQqYjinNEZd/EpY8av4s8Is/e3dzMzWTOvyVmlRQB3Q+UOgMe70b7//pawmLoAZRQAgd/NdOmSQkV8nPOX6lIdhaEOl2iy8q0ma1HjTpmmFxobOo2jfC/7wJYgMUAH+0iwaj7wljFi/ScCAA==") format("woff2"); }.loading { display: none; }.is-loading { background: #548ee5; }.is-loading .loading {--bar: 364px;position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-content: center;background: linear-gradient(#548ee5, #5c95e9 60%, #d3e5fa 88%, #e9f0f7);color: #fff; font: 400 32px/1 "Loading", monospace; text-shadow: 2px 2px 0 #203b60;transition: opacity 350ms;}@media (max-width: 599px) { .is-loading .loading { --bar: 273px; font-size: 27px; } }.is-loading .loading.is-done { opacity: 0; pointer-events: none; }.loading > * { margin: 0; animation: loading 150ms 250ms both; }@keyframes loading { from { opacity: 0; } }.loading__level { margin-top: 20px; color: #80ff20; text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000; }.loading__bar { position: relative; width: var(--bar); height: calc(var(--bar) * 5 / 182); margin-top: 6px; }.loading__bar, .loading__bar i { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAAAHlBMVEVMaXEJEAwZJB42QzwpNS8uOjMUHxkgLCUgKyUoMy0cM4pYAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAADdJREFUeNpjYGAcgoCBgZGZlQUEWJnZqMzi4KCZ0YwMjCzsTCDAzsJGZRYnJ82MZhyqoT000zYAADkKEYzhrQEAAAAASUVORK5CYII=") 0 0 / var(--bar) 100% no-repeat; image-rendering: pixelated; }.loading__bar i { position: absolute; inset: 0 auto 0 0; width: 0; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALYAAAAFCAMAAADfcObtAAACN1BMVEVMaXFrm0VxmlBpmENDaSRchTssSRUIHBEiPSIWLRpMdymBsFuEtF1jkEBOeiotSyl6sU6GxFcyUxdIcSdFbCVnlUKa0mx3rUxLdSh9tVBMdilGbSWTyWhXiC+LvmIgOA2LvmNqmUSLyllpmER1qktNeCmOwmVNeSpYijB6pldTgy1qmkVxpUllkUB4o1WArloWNSRJcieDs1yDs11eiT1fiT12oVNijUCWzWpHbyZxpEholkNajTGCsFs4XhpWhy+Y0GsuSxVlkkGKvGJ4rk13rExsnUaRxmaPw2RVhi5fiT6IuWCp5nab1W1TgS2BvFMgOg1tnUVUhC6LvWN4rkxSfyxyp0tHbiVTfy9voUlTgiyPzlxzp0p9tFAaPiqVy2lllT90qkheijt3olRzqEtypUhrnEVRfyyHxFez831IcCZfiz6LvWKQxGZypklPfSt/rVmHw1aP0V1OeytQfix1qUx8qVh2qktzpkpvoEZdjzVSgSyRx2eDslwzVRl7s1Bmk0FUgyx5r06Cslx6sU+EwFV0p0pjjj9Ugy1jjz9Ugi2CsVwuTBVbkDGJx1hZizBTgSxWiC8vTxYzVRhmlEKGt12CsV2JvGF8tFBKdCiMvmORxWeNwGRvoki09X59tU+f2nGIxldglzSXzmqIuWGNwmN2qUt5sE6o5nef2nCLyVmCvVROeSpwo0iKyVmVzGluoEdPfCs1VheUy2l5sE1elDNzp0mj3nN2qkyu7np+rFhTgi2Ixljtf20ZAAAAAXRSTlMAQObYZgAAAAlwSFlzAAALEwAACxMBAJqcGAAAAmlJREFUeNpdU2V34zAQjGytFMsQBxpooCm3SXvFKzP3mJmZmanHzMzMzPzjTnLjpO/207yZ3Vk9vVmHgyqKk5fCiwqkUFE2ZYlConafUAVyOcWAYo/StJh2o9a0y+lMTQjaIpX0jhROL1EySyw4zHETV+Y1XHM4KMZ63iO3+3FL217W1OOegTAmODx/rnsaKtl2JegD5DbRnJkEY1gRMM3B6GfGykI/EXpb3BlmoeNDBb3RhIddOH8sYAYuRj2Jc+6JeQWTg1Mm5WC2eNESAGYsyDYAyTpk+4gXo1Bo3uxZ2cLw6GEdijmasHxVnvmgnXmCXtl8vlvHhR6Mc0M7QS+5RbxM3rylrKnkJFlT1Xcz8OLvH4M6KNy9/zBSWloEpHafv0gbJWn5BCIdrVos3n31cta11g5JKhVcnd8fib16+brt44dfPwZisf43B5ojqiSpmgYkt6FIE1gm5dUqN5Gkik5S7V+4lHNxVJkcy0VJragl5Xf6NQ61tQQ2qQN1knqkmRwcNz5eU6OqZZ6+Z09E4350tlz7skPq9ktAUMPq9VM17cwpcmLdjevq7ae/gT+7seUegCz+eGt7l56FkFFIDANGZyHZ+vee3iRCxRyt3MVV2cvRJwR6gRn1EcZ4nwy8r/AQ0rkL46ohA0Auwzk50xl3XhYwcGWVAbpsGSYudXEZNWLiMxAHgvOFYQzI+dhLgqd1qK/fvod5Br99/W6+fxf0ErxxA+Lm4jEY9CTiSKRESeWODgeKpsLr4uWkI7NIbZSaSDXapM2NOAE70cqwi5LOvvO/YxHhtSDnFPswMoHPHIFi9Tv+AW5vZp86O21vAAAAAElFTkSuQmCC"); }</style>
+  <link rel="stylesheet" href="/src/tour.css">
   <link rel="preload" href="/textures/world.png?48c1cea1" as="image">
   <link rel="preload" href="/textures/entities.png?48c1cea1" as="image">
-  <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
+  <noscript><meta http-equiv="refresh" content="0; url=/phone"></noscript>
+  <link rel="preload" href="/fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <div class="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
@@ -52,48 +57,7 @@ transition: opacity 350ms;
     <p class="loading__level">0%</p>
     <div class="loading__bar"><i></i></div>
   </div>
-  <script>(function () {
-var root = document.documentElement, screen = document.querySelector('.loading');
-var level = screen.querySelector('.loading__level'), fill = screen.querySelector('i');
-var weights = { page: 12, title: 17, text: 47, script: 12, textures: 31, code: 25, world: 36 };
-var total = 180, have = 0, shown = 0, over = false;
-root.classList.add('is-loading');
-function finish() {
-if (over) return;
-over = true;
-draw(100);
-screen.classList.add('is-done');
-setTimeout(function () { root.classList.remove('is-loading'); screen.remove(); }, 400);
-}
-function draw(to) {
-shown = to;
-level.textContent = Math.floor(to) + '%';
-fill.style.width = to + '%';
-screen.setAttribute('aria-valuenow', Math.floor(to));
-}
-function tick() {
-if (over) return;
-var real = (have / total) * 100, soon = Math.min(98, real + 14);
-draw(shown + Math.max((real - shown) * 0.16, (soon - shown) * 0.006));
-requestAnimationFrame(tick);
-}
-window.arrived = function (piece) {
-have += weights[piece] || 0;
-weights[piece] = 0;
-if (!weights.world && !weights.title && !weights.text) finish();
-};
-window.arrived('page');
-tick();
-function font(name, piece) {
-var got = function () { window.arrived(piece); };
-document.fonts.load('1em "' + name + '"').then(got, got);
-}
-font('Jersey 15', 'title');
-font('Schibsted Grotesk', 'text');
-setTimeout(finish, 6000);
-addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') finish(); }, true);
-})();
-</script>
+  <script>(function () {var root = document.documentElement, screen = document.querySelector('.loading');var level = screen.querySelector('.loading__level'), fill = screen.querySelector('i');var weights = { page: 12, title: 17, text: 47, script: 12, textures: 31, code: 25, world: 36 };var total = 180, have = 0, shown = 0, over = false;root.classList.add('is-loading');function finish() {if (over) return;over = true;draw(100);screen.classList.add('is-done');setTimeout(function () { root.classList.remove('is-loading'); screen.remove(); }, 400);}function draw(to) {shown = to;level.textContent = Math.floor(to) + '%';fill.style.width = to + '%';screen.setAttribute('aria-valuenow', Math.floor(to));}function tick() {if (over) return;var real = (have / total) * 100, soon = Math.min(98, real + 14);draw(shown + Math.max((real - shown) * 0.16, (soon - shown) * 0.006));requestAnimationFrame(tick);}window.arrived = function (piece) {have += weights[piece] || 0;weights[piece] = 0;if (!weights.world && !weights.title && !weights.text) finish();};window.arrived('page');tick();function font(name, piece) {var got = function () { window.arrived(piece); };document.fonts.load('1em "' + name + '"').then(got, got);}font('Jersey 15', 'title');font('Schibsted Grotesk', 'text');setTimeout(finish, 6000);addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') finish(); }, true);})();</script>
   <a class="skip" href="#work">Skip to work</a>
   <main class="journey" id="top">
     <div class="track">
@@ -105,12 +69,13 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         </nav>
         <div class="hero__text">
           <div class="hero__title">
-            <h1 class="hero__name"><span class="brk" data-textures="/textures/hi_grass.png,/textures/dirt.png,/textures/stone.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/oak_planks.png,/textures/bricks.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABTklEQVR42nVSSytGURQ9v0YZGOJLPkoMfAyIL4/I4yuPumXgUSYk6ZZSSjFRHgOPUuRVX4ky9aO21tY6rXtuBqd7z157r73W3idsvNZs633Y1l8Gbbve5ad5MGOnWc2yhz7b+Rx3fKra6tjqfa8tXHXayHGL54XNtyFPPGxORwIU53lui9cVm7tot5PvhseAoRj5y7dVJw1HH7MOnP9kHgAriXCgcPerHu/I0bzgUrMsBnCnXMSggN35pcVIQBAAihlLCdEojQXKQlDJKJWJzCsNUT0v3XT7WXsccOnAiPNfh4hGQVe39zRq+89jDqzc9RTUqMKJszabv+z4I0j96pfytVjtxBnoUHRVWqBKdWMhXY96JjHjagUPrbBGlaodsDq1oGv2l5gGU5L/DlUVLPjTnewvDY429IUSD2mSTlj9p41KBMqKO4eUrjBV9gtSei8R1ixT4wAAAABJRU5ErkJggg==')">Hi</span>! I’m Kenneth</h1>
+            <h1 class="hero__name"><span class="brk" data-textures="/textures/hi_grass.png,/textures/dirt.png,/textures/stone.png,/textures/cobblestone.png,/textures/diamond_ore.png,/textures/oak_planks.png,/textures/bricks.png,/textures/book_back_idle.png,/textures/book_back.png,/textures/book_next.png,/textures/book.png" data-cracks="/textures/destroy_stage_0.png,/textures/destroy_stage_1.png,/textures/destroy_stage_2.png,/textures/destroy_stage_3.png,/textures/destroy_stage_4.png,/textures/destroy_stage_5.png,/textures/destroy_stage_6.png,/textures/destroy_stage_7.png,/textures/destroy_stage_8.png,/textures/destroy_stage_9.png" style="--tex: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABTklEQVR42nVSSytGURQ9v0YZGOJLPkoMfAyIL4/I4yuPumXgUSYk6ZZSSjFRHgOPUuRVX4ky9aO21tY6rXtuBqd7z157r73W3idsvNZs633Y1l8Gbbve5ad5MGOnWc2yhz7b+Rx3fKra6tjqfa8tXHXayHGL54XNtyFPPGxORwIU53lui9cVm7tot5PvhseAoRj5y7dVJw1HH7MOnP9kHgAriXCgcPerHu/I0bzgUrMsBnCnXMSggN35pcVIQBAAihlLCdEojQXKQlDJKJWJzCsNUT0v3XT7WXsccOnAiPNfh4hGQVe39zRq+89jDqzc9RTUqMKJszabv+z4I0j96pfytVjtxBnoUHRVWqBKdWMhXY96JjHjagUPrbBGlaodsDq1oGv2l5gGU5L/DlUVLPjTnewvDY429IUSD2mSTlj9p41KBMqKO4eUrjBV9gtSei8R1ixT4wAAAABJRU5ErkJggg==')">Hi</span>! I’m Kenneth</h1>
           </div>
           <p class="hero__role">AI Engineer / Software Engineer</p>
           <p class="hero__opener">Looking for an internship, <b>May to Aug 2027</b></p>
+          <p class="hero__background">NUS <span>Computer Science</span><abbr title="Computer Science">CS</abbr> · Previously at GovTech, Bifrost &amp; <abbr title="Republic of Singapore Air Force">RSAF</abbr></p>
           <div class="hero__actions">
-            <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+            <a class="button" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">View resume</a>
             <a class="button button--quiet" href="mailto:kenneth.chen1337@gmail.com">Email me</a>
           </div>
           <p class="hero__links">
@@ -128,93 +93,65 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
             <header class="org">
               <img class="org__logo org__logo--wide" src="/logos/raid.webp" alt="" width="342" height="132">
               <p class="org__name">Republic of Singapore Air Force</p>
-              <p class="org__role">AI Engineer, volunteer, <span class="range">2023 to 2026</span></p>
+              <p class="org__role">AI Engineer, volunteer · 2023 to 2026</p>
             </header>
-            <h2 class="leaf__title">Air traffic control, transcribed in real time</h2>
-            <p class="leaf__text">My system was trialled on edge devices in the control room, and won the RSAF Vanguard Award for innovation.</p>
-            <p class="leaf__text leaf__text--more">My <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">open model</a> is state of the art on a public test set. I fine-tuned it in under an hour on one GPU, and it peaked at 1,100 downloads in a month.</p>
-            
-            
-            <figure class="chart">
-          <figcaption><span>Word error rate<span class="chart__aim">, lower is better</span></span><span class="chart__source">Jacktol ATC-ASR test set</span></figcaption>
-          <dl>
-            <div class="chart__row chart__row--own"><dt>My model</dt><dd>5.99%</dd><span class="chart__bar" style="--size: 74.9%"></span></div>
-            <div class="chart__row"><dt>Next best, Whisper large-v3</dt><dd>6.5%</dd><span class="chart__bar" style="--size: 81.3%"></span></div>
-          </dl>
-        </figure><p class="leaf__text leaf__text--brief"><a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC" rel="noreferrer">Open model</a>, 1,100 downloads in its best month.</p>
-            
+            <h2 class="leaf__title">Live transcripts for air traffic control</h2>
+            <p class="leaf__text">At <b>RAiD</b>, I built a system that transcribes radio calls between pilots and controllers. It was trialled in the control room and won the <b>RSAF Vanguard Award</b>.</p>
+            <p class="leaf__text">I fine-tuned <a href="https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC">Parakeet</a> to a <em>5.99% word error rate</em> on the Jacktol <span class="nb">ATC-ASR</span> test set, where the next best, <span class="nb">Whisper large-v3</span>, gets 6.5%. Mine reached 1,100 downloads in a month.</p>
           </article>
           <article class="leaf" data-scene="resumify" data-tag-name="Resumify" aria-label="Resumify">
             <header class="org">
               <img class="org__logo" src="/logos/resumify.webp" alt="" width="48" height="48">
               <p class="org__name"><a href="https://resumify.org" rel="noreferrer">Resumify</a></p>
-              <p class="org__role">Co-founder and AI Lead, <span class="range">2023 to 2026</span></p>
+              <p class="org__role">Co-founder and AI Lead · 2023 to 2026</p>
             </header>
-            <h2 class="leaf__title">An AI resume service with 600+ users</h2>
-            <p class="leaf__text">A non-profit I co-founded. I built its LLM-agent platform end to end.</p>
-            
-            <dl class="facts"><dt>Delivered with</dt><dd>YellowRibbon.gov.sg, HTX, Singapore Prison Service</dd><dt>Backed by</dt><dd>National Youth Council, with SGD&nbsp;24,000</dd><dt>Covered by</dt><dd><a href="https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112" rel="noreferrer">The Business Times</a>, <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751" rel="noreferrer">Lianhe Zaobao</a></dd></dl>
-            
-            
+            <h2 class="leaf__title">An AI agent that helped 600+ people write resumes</h2>
+            <p class="leaf__text">Speak or type, even in Singlish, and it writes your resume. I <span class="nb">co-founded</span> this <span class="nb">non-profit</span>, built the agent end to end with <b>OpenAI</b> and <b>ElevenLabs</b>, and raised <em>SGD 24,000</em> from the <b>National Youth Council</b>.</p>
+            <p class="leaf__text">With <b>Yellow Ribbon</b>, the <b>Singapore Prison Service</b> and <b>HTX</b>, we brought it to <span class="nb">ex-offenders</span> looking for work. <a href="https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112">The Business Times</a> and <a href="https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751"><span class="nb">Lianhe Zaobao</span></a> featured us.</p>
           </article>
           <article class="leaf" data-scene="govtech" data-tag-name="GovTech" aria-label="GovTech Singapore">
             <header class="org">
               <img class="org__logo" src="/logos/govtech.webp" alt="" width="48" height="48">
               <p class="org__name">GovTech Singapore</p>
-              <p class="org__role">AI Engineer Intern, <span class="range">2023 to 2024</span></p>
+              <p class="org__role">AI Engineer Intern · 2023 to 2024</p>
             </header>
-            <h2 class="leaf__title">Computer vision for thousands of city reports a day</h2>
-            <p class="leaf__text">I was the sole engineer on the zero-shot CLIP pipeline that classifies these reports in production, and built its backend.</p>
-            <p class="leaf__text leaf__text--more">I also built an animal detector, presented the results to the executive board and secured the funding.</p>
-            <p class="leaf__text leaf__text--brief">I also built an animal detector and secured its funding.</p>
-            <dl class="facts"><dt>Reports for</dt><dd>Municipal Services Office</dd><dt>Animals for</dt><dd>National Parks Board (NParks)</dd></dl>
-            
-            
+            <h2 class="leaf__title">Classifying thousands of municipal reports a day</h2>
+            <p class="leaf__text">I was the <em>sole engineer</em> on a system Singapore’s <b>Municipal Services Office</b> used to classify residents’ reports by issue. I built the production backend and tuned the zero-shot CLIP pipeline at each stage of classification.</p>
+            <p class="leaf__text">For the <b>National Parks Board</b>, I built an animal detector on OWLv2, studied its errors species by species, and secured its funding.</p>
           </article>
           <article class="leaf" data-scene="bifrost" data-tag-name="Bifrost AI" aria-label="Bifrost AI">
             <header class="org">
               <img class="org__logo" src="/logos/bifrost.webp" alt="" width="48" height="48">
               <p class="org__name">Bifrost AI</p>
-              <p class="org__role">AI Intern, <span class="range">2024</span></p>
+              <p class="org__role">AI Intern · 2024</p>
             </header>
-            <h2 class="leaf__title">Vision models that learn from synthetic worlds</h2>
-            <p class="leaf__text">Bifrost generates synthetic data to train vision models. I tuned a detector there and raised its accuracy on tanks by 16%.</p>
-            <p class="leaf__text leaf__text--more">I also fine-tuned an image model to bring synthetic pictures closer to real ones, and prototyped a way to see what a dataset is missing.</p>
-            
-            <dl class="facts"><dt>Detector with</dt><dd>ST Engineering</dd><dt>Prototype for</dt><dd>DSTA</dd><dt>Backed by</dt><dd class="facts__quiet">Sequoia</dd></dl>
-            
-            
+            <h2 class="leaf__title">Vision AI that finds gaps in training data for DSTA</h2>
+            <p class="leaf__text">I prototyped a tool for <b>DSTA</b>, Singapore’s defence agency. It uses <em>CLIP and JinaCLIP</em> to match images with words and show what a dataset is missing.</p>
+            <p class="leaf__text">I also explored making <span class="nb">Unreal Engine</span> images look real, fine-tuned <b><span class="nb">Stable Diffusion</span></b> to fix text and fine detail, and raised tank detection accuracy by 16% with <b><span class="nb">ST Engineering</span></b>.</p>
           </article>
-          <article class="leaf" data-scene="minecraft-agent" data-tag-name="Minecraft agent" aria-label="Independent research">
+          <article class="leaf" data-scene="minecraft-agent" data-tag-name="Minecraft agent" aria-label="Minecraft agent">
             <header class="org">
               <img class="org__logo org__logo--pixel" src="/command-block.png" alt="" width="48" height="48">
-              <p class="org__name">Independent research</p>
-              <p class="org__role"><span class="range">2026</span></p>
+              <p class="org__name">Minecraft agent</p>
+              <p class="org__role">Independent research · 2026</p>
             </header>
-            <h2 class="leaf__title">An LLM agent that plays Minecraft</h2>
-            <p class="leaf__text">A low-cost model plans. Code carries out each step and checks it against the live game, so the agent works from what actually happened.</p>
-            <p class="leaf__text leaf__text--more">Ask for something in plain language and it gathers, crafts, smelts, navigates and hands it over.</p>
-            
-            <dl class="facts"><dt>Planner</dt><dd>DeepSeek V4.1 Flash</dd><dt>Built with</dt><dd>Node.js, Java (Fabric), SQLite</dd></dl>
-            
-            <p class="chat"><span>&lt;Farmer&gt;</span> can help me get six hay bales?</p>
+            <h2 class="leaf__title">An LLM agent that plays Minecraft and checks its own work</h2>
+            <p class="leaf__text">Ask for “six hay bales” and it harvests the wheat, crafts the bales and brings them to you.</p>
+            <p class="leaf__text">DeepSeek, a <span class="nb">low-cost</span> AI model, makes the plan. My code carries out each step and <em>checks it against the live game</em>, so the AI always knows what <span class="nb">really happened</span>.</p>
           </article>
           <article class="leaf" data-scene="nus-college-club" data-tag-name="NUS College" aria-label="NUS College Club">
             <header class="org">
               <img class="org__logo org__logo--wide" src="/logos/nusc-club.webp" alt="" width="371" height="150">
               <p class="org__name"><a href="https://ticket.nusc.club" rel="noreferrer">NUS College Club</a></p>
-              <p class="org__role">Team lead, <span class="range">2026</span></p>
+              <p class="org__role">Team Lead · 2026</p>
             </header>
-            <h2 class="leaf__title">Ticketing for a dinner of 900+</h2>
-            <p class="leaf__text">I led the team that shipped ticketing for our <span class="whole">end-of-semester</span> dinner. Guests scan in by QR code.</p>
-            <p class="leaf__text leaf__text--more">Each check-in is one atomic update, so no ticket gets in twice. Student data is encrypted.</p>
-            <p class="leaf__text leaf__text--brief">Each check-in is one atomic update, so no ticket gets in twice.</p>
-            <dl class="facts"><dt>Team</dt><dd>3 engineers and a PM</dd><dt>Live at</dt><dd><a href="https://ticket.nusc.club" rel="noreferrer">ticket.nusc.club</a></dd></dl>
-            
-            
+            <h2 class="leaf__title">Ticketing and <span class="nb">check-in</span> for a dinner of 900+</h2>
+            <p class="leaf__text">I led three engineers and a product manager to ship the <a href="https://ticket.nusc.club">ticket system</a> for the <span class="nb">end-of-semester</span> dinner at NUS College, an honours college.</p>
+            <p class="leaf__text">Guests scan a <span class="nb">QR code</span> to enter. Each <span class="nb">check-in</span> is one atomic update, so <em>no ticket works twice</em>. Student data is encrypted.</p>
           </article>
           </div>
           <a class="button button--quiet book__close" href="#top">Back to start</a>
+          <a class="button book__resume" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">View resume</a>
           <nav class="turns" aria-label="Turn the page">
             <a class="turn turn--back" href="#top" aria-label="Back to start"></a>
             <p class="turns__page" aria-live="polite"><span>Page </span><span class="turns__number">1 of 6</span></p>
@@ -224,7 +161,12 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         <!-- Scrolling past one of these turns to its page. -->
         <div class="steps"><div class="step" id="raid"></div><div class="step" id="resumify"></div><div class="step" id="govtech"></div><div class="step" id="bifrost"></div><div class="step" id="minecraft-agent"></div><div class="step" id="nus-college-club"></div></div>
       </section>
-      <div class="finale">
+      <div class="finale" id="island">
+        <div class="explore">
+          <div class="controls" hidden>
+            <button type="button" class="button button--quiet" data-walk>Walk around</button>
+          </div>
+        </div>
         <a class="cue" href="#school"><span>School and awards</span></a>
       </div>
     </div>
@@ -243,9 +185,6 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         <span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span><span class="sign"></span>
         <p class="caption"><span></span><span></span></p>
         <p class="tally"></p>
-      </div>
-      <div class="controls" hidden>
-        <button type="button" class="button button--quiet" data-walk>Walk around</button>
       </div>
       <div class="crosshair" aria-hidden="true"></div>
       <p class="walk-hint" aria-live="polite"></p>
@@ -283,11 +222,26 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
         </div>
       </section>
       <section class="group">
+        <h2 class="group__title">Competitive programming</h2>
+        <ul>
+          <li class="row">
+            <h3 class="row__title">TCS CodeVita</h3>
+            <p class="row__detail"><b>8th of 100,000+</b>, and a Grand Finalist in Hyderabad</p>
+            <p class="row__date"><span class="range">2023</span></p>
+          </li>
+          <li class="row">
+            <h3 class="row__title">USA Computing Olympiad</h3>
+            <p class="row__detail"><b>Gold Division</b></p>
+            <p class="row__date"><span class="range">2025</span></p>
+          </li>
+        </ul>
+      </section>
+      <section class="group">
         <h2 class="group__title">Research</h2>
         <ul>
           <li class="row">
-            <h3 class="row__title"><a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">SEA-VL, ACL 2025</a></h3>
-            <p class="row__detail">Co-authored a vision-language dataset for Southeast Asia with 100+ researchers</p>
+            <h3 class="row__title"><a href="https://aclanthology.org/2025.acl-long.916/" rel="noreferrer">SEA-VL</a></h3>
+            <p class="row__detail">Published at ACL, a top language AI conference. An image and text dataset for Southeast Asia by 100+ researchers. I annotated images from Myanmar, and helped write and edit the maths explanations</p>
             <p class="row__date"><span class="range">2025</span></p>
           </li>
         </ul>
@@ -295,16 +249,6 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
       <section class="group">
         <h2 class="group__title">Competitions</h2>
         <ul>
-          <li class="row">
-            <h3 class="row__title">TCS CodeVita</h3>
-            <p class="row__detail">8th of 100,000+, and a Grand Finalist in Hyderabad</p>
-            <p class="row__date"><span class="range">2023</span></p>
-          </li>
-          <li class="row">
-            <h3 class="row__title">USA Computing Olympiad</h3>
-            <p class="row__detail">Gold Division</p>
-            <p class="row__date"><span class="range">2025</span></p>
-          </li>
           <li class="row">
             <h3 class="row__title">GovTech GeekOut</h3>
             <p class="row__detail">1st of 10 teams, with a prototype that helps visually impaired people</p>
@@ -327,26 +271,26 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
           </li>
         </ul>
       </section>
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        <div class="painting"><img src="/portraits/me.webp" alt="Kenneth as a kid, at the ice rink" width="480" height="600" loading="lazy"></div>
-        <div>
-          <h2 class="contact__title" id="contact-title">Say hi</h2>
-          <p class="contact__email"><a href="mailto:kenneth.chen1337@gmail.com">kenneth.chen1337@gmail.com</a></p>
-          <p class="contact__now">Studying computer science at NUS. Available May to Aug 2027.</p>
-          <p class="contact__links">
+    </div>
+  </div>
+  <div class="close">
+    <canvas class="band underside" data-band="under" aria-hidden="true"></canvas>
+    <canvas class="sea-view" aria-hidden="true"></canvas>
+    <section class="hello" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Get in touch.</h2>
+      <p class="now">I’m looking for an internship, <b>May to Aug 2027</b>.</p>
+      <p class="act"><a class="button" href="mailto:kenneth.chen1337@gmail.com">Email me</a><a class="button button--quiet" href="/kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">View resume</a></p>
+      <p class="mail"><a href="mailto:kenneth.chen1337@gmail.com">kenneth.chen1337@gmail.com</a></p>
+      <p class="links">
           <a href="https://github.com/kenJPG" rel="noreferrer">GitHub</a>
           <a href="https://linkedin.com/in/kenneth-chen-ko-han" rel="noreferrer">LinkedIn</a>
           <a href="https://huggingface.co/qenneth" rel="noreferrer">Hugging Face</a>
-          <a href="/kenneth-chen-ko-han-resume.pdf" rel="noreferrer">Resume</a>
-          </p>
-        </div>
-      </section>
+      </p>
       <footer class="footer">
         <p>Kenneth Chen Ko Han, Singapore</p>
         <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
       </footer>
-    </div>
-    <canvas class="band" data-band="floor" aria-hidden="true"></canvas>
+    </section>
   </div>
 
   <script type="module" src="./src/main.ts"></script>
