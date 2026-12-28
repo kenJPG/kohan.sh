@@ -22,7 +22,30 @@
   <meta property="og:url" content="https://kohan.sh/">
   <meta property="og:image" content="https://kohan.sh/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script>(() => {const root = document.documentElement;function fit() {const w = innerWidth, h = innerHeight, d = devicePixelRatio;const side = w >= 900 && w >= h;const size = side ? Math.min(5, (h - 56) / 196, w * .44 / 146): Math.min(3.5, h * .59 / 196, w * .9 / 146);const whole = Math.floor(size * d) / d;const u = whole >= size * .91 ? whole : size;const set = (name, value) => root.style.setProperty(name, value + 'px');set('--u', u);set('--b', u / 2);set('--left', Math.round((side ? w * .064 : (w - 146 * u) / 2) * d) / d);set('--top', Math.round(((h - 196 * u) * (side ? .5 : 1) - (side ? 0 : 20)) * d) / d);root.classList.toggle('soft', u !== whole);root.classList.toggle('side', side);}fit();addEventListener('resize', fit);})();</script>
+  <script>(() => {
+const root = document.documentElement;
+function fit() {
+const w = innerWidth, h = innerHeight, d = devicePixelRatio;
+const side = w >= 900 && w >= h;
+const size = side ? Math.min(5, (h - 53) / 196, w * .442 / 146)
+: Math.min(3.5, h * .59 / 196, w * .9 / 146);
+const whole = Math.floor(size * d) / d;
+const u = whole >= size * .91 ? whole : size;
+const nominal = Math.floor(size) >= size * .91 ? Math.floor(size) : size;
+const set = (name, value) => root.style.setProperty(name, value + 'px');
+set('--u', u);
+set('--b', u / 2);
+set('--reading', Math.max(nominal,u));
+set('--left', Math.round((side ? w * .064 + 146 * (nominal - u) : (w - 146 * u) / 2) * d) / d);
+set('--top', Math.round(((h - 197 * u) * (side ? .5 : 1) - (side ? 0 : 20)) * d) / d);
+root.classList.toggle('side', side);
+root.classList.toggle('soft', u !== whole);
+root.classList.toggle('compact-book', u < nominal);
+}
+fit();
+addEventListener('resize', fit);
+})();
+</script>
   <style>@font-face { font-family: "Loading"; src: url("data:font/woff2;base64,d09GMgABAAAAAAOsAAoAAAAAClgAAANiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQwKjwiMUgE2AiQDYAsyAAQgBQYHIBs9CAAuBuxm5UPRyCGEIlKlABQOheV1W/Do7/eetvdTe9+QFUH8FMYzu+kJu/hZt/hJ0lOE/tcc9kqASWFf2da1whDlF8kYoj8VpkJ1PN9lx9foA84e9T+Av33nGJbSFO5Y4nDLn6ypLRCoClchK9G4GtP0HuiKNCRZNSZHJFyFHpJwszNmbsbMojxDzGkZ9dsvkHRUzksAu7BRwOnRjtxGGQaChcS/MH4Rj6jmIL7r7w1IfeLTuXVQP4wMEAut2NiWkZfRHM/ld3SRTRzOAA0MMIg5LGAJK1jHJnZx8F+VSzsDRbT/H5jlwTtTJoRiAE0HqmkmDwG9CVapMbUdhqJC6LRMgfIeKFWrDT3xiU0d8dUJyk0txeMb0hMnp5NzB+rTc3N6T65v6c6P+5+HuDixAWPXceDoy6WC8Ph6CJ9jkM8pD+f02fWoRdIR+6lAsLVj3a0fIlMw6siuCGK3RFcoElVFfHsU7Yuc1TiX8oTQLrY+9VLsnCPKzq5TgHpqg1hGvEwdWrQwFPfpWHJT+COYtGoQerHkPY0iB/oZnqW8GQjy+iaSBfGUAj/xnHv1kSZRmi1tzAoy/lPW0leElreypMcsLis2rSjG9l0UCjkd+HH5XmKLWr3hC7F65fa27so9BK6Z9xFdmi4Q+VFWQjAqPHUsJ8VVmGX3ylN/KrvPBJH23HjKpM8zdLzy/MM5STrCfA7maZL1JzOflbPrqzfGisVUSGudhiMfCoGj1VkEAad5d7hpSdkg2jkyiQT1kPil88O1fONZcME8abfoN02NfVCEX1mmP+u5ktPamE+2Sdm7AvoCEv7VqqgjRSyJIJDAc7DAXME1SDWmMPICYr+CeXIfdFRgrgm8jHuo6m+K0Or0G8ynkmpU5uaasBS6HAH35zxFPXVj+kHVFyllO+78WX2x2k0InxpKWSCSakyhGpQxZw01DCP0KNjj6/N0Kmv19s4g6wg8MX6YN2d06/w+7EIkvRiGF2Chdplw83QAlZEjmYgQlfKQqYjinNEZd/EpY8av4s8Is/e3dzMzWTOvyVmlRQB3Q+UOgMe70b7//pawmLoAZRQAgd/NdOmSQkV8nPOX6lIdhaEOl2iy8q0ma1HjTpmmFxobOo2jfC/7wJYgMUAH+0iwaj7wljFi/ScCAA==") format("woff2"); }
 .loading { display: none; }
 .is-loading { background: #548ee5; }

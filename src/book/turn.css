@@ -1,32 +1,32 @@
 /* How a page of the book turns. See turn.js. */
-.leaf{transition:none}.leaf.is-turned{transform:none}.leaf::after{content:none}
-.leaf.is-beneath{visibility:inherit;z-index:21;pointer-events:none}
-.leaf .turns__page{visibility:hidden;top:calc(148*var(--u));left:calc(30*var(--u))}.is-turning .leaf:is(.is-open,.is-beneath,.sheet *) .turns__page{visibility:inherit}.is-turning>.turns .turns__page{clip-path:inset(50%)}
-.sheet{position:absolute;z-index:calc(100 - var(--n));left:calc(12*var(--u));top:calc(8*var(--u));width:calc(120*var(--u));height:calc(164*var(--u));pointer-events:none}
-.is-turning>.turns .turn--back{visibility:inherit}
-.is-turning>.turns .turn--back[href$='#top']{pointer-events:none}
-.sheet__floor{position:absolute;inset:0;overflow:hidden}
-.sheet__cast{position:absolute;right:100%;top:-15%;width:38%;height:130%;transform-origin:100% 50%;
-background:linear-gradient(to right,#36150600,#38170166 40%,#421d094d 62%,#421d092b 75%,#421d0914 88%,#421d0900)}
-.sheet__strip{position:absolute;inset:0;transform-origin:0 563.4146341463414%}
-.sheet__strip>*{position:absolute;top:0;left:calc(var(--from)*var(--u));width:calc(var(--wide)*var(--u));height:100%}
-.sheet__cut{position:absolute;inset:0;overflow:hidden;clip-path:var(--cut)}
-.sheet__page,.sheet__blank>*::before{content:"";position:absolute;top:0;left:calc(-1*var(--from)*var(--u));width:calc(120*var(--u));height:100%}
-.sheet__blank>*::before{transform:scaleX(-1);background:url(/book/page_back.png) 0 0/100% 100%;image-rendering:pixelated}.soft .sheet__blank>*::before{background-image:url(/book/page_back6.png);image-rendering:auto}
-/* Complementary ramps follow the fan of creases. Add their alpha inside
-   one isolated surface so the light stays continuous through each join. */
-.sheet__shade .sheet__cut{isolation:isolate}
-.sheet__shade .ramp{
-  position:absolute;inset:0;
-  background:conic-gradient(at calc(-1 * var(--from) * var(--u)) calc(924*var(--u)),
-    #5a3410 var(--start), #5a341000 var(--end));
+.book .leaf { transition:none }
+.book .leaf.is-turned { transform:none }
+.book .leaf::after { content:none }
+.book .leaf.is-open, .book .leaf.under,
+.book .turn, .book .turns__page { transform:translateZ(0) }
+.book .book__leaves::after {
+  content:"";
+  position:absolute; top:calc(-8 * var(--u)); left:calc(-16 * var(--u));
+  width:calc(162 * var(--u)); height:calc(188 * var(--u));
+  background:url(/book/turn.png) 0 0 / 200% 900% no-repeat;
+  image-rendering:pixelated; z-index:22; opacity:0; pointer-events:none;
 }
-.sheet__shade .ramp + .ramp{
-  mix-blend-mode:plus-lighter;
-  background:conic-gradient(at calc(-1 * var(--from) * var(--u)) calc(924*var(--u)),
-    #5a341000 var(--start), #5a3410 var(--end));
+:root.soft .book .book__leaves::after {
+  background-image:url(/book/turn6.png); image-rendering:auto;
 }
-.sheet .leaf{visibility:inherit;backface-visibility:visible}
-.sheet .turns{position:absolute;left:calc(-12*var(--u));top:calc(-8*var(--u));width:calc(146*var(--u));height:calc(180*var(--u))}
-.is-turning>.turns .turn span{visibility:hidden}
-.rehearsal{position:fixed;z-index:99;left:var(--left);top:var(--top);opacity:.004;pointer-events:none}
+.book.is-turning .book__leaves::after { opacity:1; background-position:var(--sheet-position) }
+.book.is-turning .leaf { visibility:hidden; pointer-events:none }
+.book.is-turning .leaf.under { visibility:visible; z-index:21 }
+.book.is-turning .leaf.print {
+  visibility:visible; z-index:23;
+  transform:var(--print-plane); opacity:var(--print-visible);
+}
+.book.is-turning > .turns .turns__page { opacity:0 }
+.book > .turns .turn { z-index:21 }
+.book.is-turning > .turns .turn--back::before { opacity:var(--show-back) }
+.book.is-turning > .turns .turn--next::before { opacity:var(--show-next) }
+.book.is-turning > .turns .turn span { visibility:hidden }
+.book.is-turning > .turns .turn--back { visibility:visible }
+.book.is-turning > .turns .turn--back[href$='#top'] { pointer-events:none }
+.book .turn-imprint { position:absolute; inset:0; pointer-events:none }
+.book .under .turn-imprint { opacity:var(--show-label) }

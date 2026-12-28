@@ -1,4 +1,4 @@
-/* The book beside the island: Minecraft's own, folded back on itself. Everything on it is measured in its pixels, var(--u),
+/* The book beside the island: Minecraft's own, with a cover one pixel thicker. Everything on it is measured in its pixels, var(--u),
    which scripts/page/size-book.js sets. The art is in public/book, at one and at six times its size. */
 .journey .book {
   position:absolute; isolation:isolate; box-sizing:border-box;
@@ -11,20 +11,24 @@
   right:auto!important; margin:0!important;
 }
 .book::before {
-  content:""; position:absolute; inset:0;
-  background:url(/book/book.png) 0 0/100% 100%; image-rendering:pixelated;
-  filter:drop-shadow(calc(1 * var(--u)) calc(2 * var(--u)) 0 #1d10143d);
+  content:""; position:absolute; left:0; top:0; width:calc(148 * var(--u)); height:calc(182 * var(--u));
+  background:url(/book/screen.png) 0 0/100% 100%; image-rendering:pixelated;
+  filter:drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 #1d10143d);
 }
+/* The same eight loops stay above the sheet, including its underside. */
+.book::after {
+  content:""; position:absolute; left:0; top:0; width:calc(148 * var(--u)); height:calc(182 * var(--u)); transform:translateZ(0); z-index:24; pointer-events:none;
+  background:url(/book/thread.png) 0 0/100% 100%; image-rendering:pixelated;
+}
+:root.soft .book::before { background-image:url(/book/screen6.png); image-rendering:auto }
+:root.soft .book::after { background-image:url(/book/thread6.png); image-rendering:auto }
 .book__leaves {
-  position:absolute; left:calc(12 * var(--u)); top:calc(8 * var(--u)); width:calc(120 * var(--u)); height:calc(164 * var(--u));
-  display:block; perspective:none;
+  position:absolute; inset:0; display:block; perspective:none;
 }
-.leaf {
-  position:absolute; inset:0; padding:calc(12 * var(--u)) calc(6 * var(--u)) 0 calc(7 * var(--u));
-  background:url(/book/page.png) 0 0/100% 100%; image-rendering:pixelated;
+.book .leaf {
+  position:absolute; inset:0; padding:calc(20 * var(--u)) calc(20 * var(--u)) 0 calc(19 * var(--u));
+  background:none; transform-origin:calc(9 * var(--u)) 0;
 }
-.soft .book::before { background-image:url(/book/book6.png); image-rendering:auto }
-.soft .leaf { background-image:url(/book/page6.png); image-rendering:auto }
 
 .org { grid-template-columns:auto 1fr; column-gap:calc(3 * var(--u)); line-height:1.28 }
 .org__logo { height:calc(11 * var(--u))!important; width:auto!important; max-width:calc(21 * var(--u)); padding:0!important; image-rendering:auto }
@@ -41,6 +45,12 @@
   font-size:calc(5.3 * var(--u))!important; line-height:1.53!important; text-wrap:pretty;
 }
 .leaf__text+.leaf__text { margin-top:calc(5 * var(--u))!important }
+:root.compact-book .book .leaf { padding:calc(18 * var(--u)) calc(18 * var(--u)) 0 calc(17 * var(--u)) }
+:root.compact-book .leaf__title { margin-top:calc(5 * var(--u))!important }
+:root.compact-book .leaf__text {
+  font-size:calc(5.3 * var(--reading))!important; line-height:calc(7.6 * var(--u))!important;
+  margin-top:calc(4 * var(--u))!important;
+}
 .leaf__text :is(b,em,a) { font-style:normal; font-weight:650 }
 .leaf__text em { color:#14653c }
 .leaf__text a { color:inherit; text-decoration:underline; text-underline-offset:.19em; text-decoration-color:#aa7547 }
@@ -63,7 +73,7 @@
 }
 .turn--back { left:calc(25 * var(--u)) }
 .turn--next { left:calc(101 * var(--u)) }
-.turn--back::before { background-image:url(/book/back.png) }
+.book .turn--back::before { background-image:url(/book/back.png) }
 .turn--next::before { background-image:url(/book/next.png) }
 .turn--back[href$='#top'] { visibility:hidden }
 .turn--next:is(:hover,:focus-visible,.is-lit)::before { translate:var(--u) 0 }
@@ -78,7 +88,7 @@
 
 /* The same launcher buttons as the opening and the ending, made smaller only when the book is. */
 .journey :is(.book__close,.book__resume) {
-  position:absolute!important; top:calc(184 * var(--u))!important; bottom:auto!important; left:auto!important; right:auto!important;
+  position:absolute!important; top:calc(185 * var(--u))!important; bottom:auto!important; left:auto!important; right:auto!important;
   display:block; box-sizing:border-box; width:calc(54 * var(--u)); min-height:0; margin:0!important; padding:.3em 0 .47em;
   translate:none; transform:none; font-size:min(27px,calc(6.75 * var(--u))); text-align:center; white-space:nowrap; z-index:1;
 }
