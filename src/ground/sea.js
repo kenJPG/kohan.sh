@@ -6,9 +6,11 @@ export async function setSail({ rises = false } = {}) {
 const $ = (s) => document.querySelector(s), canvas = $('.sea-view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 if (!gl) return; // the words sit on a plain night sky
 const ending = $('.close');
-const PARTS = 18, FIELD = 1.25, SHOT = 768;
-const { p: prog, at } = program(gl, FULL.replace('void', 'out vec2 uv;void').replace('gl_P', 'uv=p*.5+.5;gl_P'), `
-in vec2 uv; out vec4 o; uniform sampler2D clouds,sun,moon,craft;
+const PARTS = 18, FIELD = 1.25, SHOT = rises ? 1024 : 768;
+const VIEW = FULL.replace('void', 'out vec2 uv;void').replace('gl_P', 'uv=p*.5+.5;gl_P');
+// What the whole picture and its sharp top layer have in common.
+const SHARED = `
+in vec2 uv; out vec4 o; uniform sampler2D clouds,sun,moon,craft,back; uniform int part;
 uniform vec2 R,sunAt,moonAt; uniform vec3 top,hor,band,puff,deep,lamp,boat; uniform vec4 frame,quiet;
 uniform float H,alt,clock,night,sunUp,moonUp,stars,cloudy,speed,sink,moonSize,near; uniform vec2 way,ahead; uniform float wake;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -24,6 +26,21 @@ vec3 discs(vec3 c,vec2 q){
   vec2 e=(q-sunAt)/.15,m=(q-moonAt)/moonSize; float px=${FIELD}/R.y; vec2 a=smoothstep(vec2(.5+px*3.),vec2(.5-px*3.),abs(e)),b=smoothstep(vec2(.5+px*2.),vec2(.5-px*2.),abs(m));
   e=clamp(e,-.499,.499); m=clamp(m,-.499,.499);
   c=mix(c,max(c,mix(textureLod(sun,.5+e*vec2(1.,-1.)*.25,0.).rgb,vec3(1.1,1.02,.9),.8)),a.x*a.y*(1.-night)); return mix(c,textureLod(moon,.5+m*vec2(1.,-1.)*.25,0.).rgb*vec3(1.12,1.2,1.2)+vec3(.03,.06,.08),b.x*b.y*moonUp); }
+vec4 sprite(sampler2D pic,vec4 f,float sink,vec2 px,float down,float soft){ vec2 q=(px-f.xy-vec2(0.,sink*down))/f.zw*.5+.5; return q==clamp(q,.004,.996)?textureLod(pic,vec2((q.x+down)*.5,q.y),soft+log2(max(${SHOT}.*${FIELD}/(2.*f.w*R.y),1.))):vec4(0); }
+vec4 ship(vec2 px,float down,float soft){ return sprite(craft,frame,sink,px,down,soft); }
+float halo(vec3 at,vec3 e,vec3 d,float r){ vec3 g=at-e; vec3 k=g-d*max(dot(g,d),0.); return r/(dot(k,k)+r); }
+vec3 starry(vec3 c,vec2 px){
+  vec2 g=px*110.,i=floor(g),j=(vec2(hash(i+3.),hash(i+5.))-.5)*.6; float h=hash(i+7.); if(h>.955){ float z=h>.996?.13:h>.985?.09:.06,r=max(abs(fract(g).x-.5-j.x),abs(fract(g).y-.5-j.y)); c+=vec3(.78,.9,1.)*stars*smoothstep(z+.05,z,r)*(.2+.8*pow(hash(i),2.))*mix(.06,1.,smoothstep(0.,.05,length(max(abs(uv-quiet.xy)-quiet.zw,0.))))*smoothstep(.03,.4,px.y)*(.8+.2*sin(clock*1.3+h*900.)); }
+  return c; }
+vec3 tone(vec3 c){ return mix(c,.78+.22*tanh((c-.78)/.22),step(.78,c)); }
+// The boat, its lamplight and the last touches, over whatever is behind.
+vec4 finish(vec3 c,vec2 px,vec3 e,vec3 d){
+  vec4 m=ship(px,0.,0.); c=c*(1.-m.a*near)+m.rgb*near; c+=vec3(1.,.5,.17)*night*near*(halo(lamp,e,d,.018)*.5*(1.-m.a*.75)+halo(lamp,e,d,.35)*.16*(1.-m.a*.6));
+  c=tone(c); vec2 v=uv-.5; c*=1.-dot(v,v)*.22;
+  return vec4(c+(hash(gl_FragCoord.xy+fract(clock)*61.)-.5)/170.,1.); }
+vec2 place(){ return vec2((uv.x-.5)*R.x/R.y,uv.y-H)*${FIELD}; }
+`;
+const { p: prog, at } = program(gl, VIEW, SHARED + `
 // Waves that lean and gather, each one nudged along by the one before.
 float swell(vec2 p,int n){
   float a=0.,f=1.,s=1.25,w=1.,sum=0.,all=0.; p*=.62;
@@ -31,9 +48,6 @@ float swell(vec2 p,int n){
   return sum/all; }
 const float DEEP=.42; float open_=1.; // how clear the water is here: it darkens under words
 float shine(vec3 l,vec3 n,vec3 d,float rough){ vec3 h=normalize(l-d); if(h.y<=0.)return 0.; vec2 k=h.xz/h.y-n.xz/n.y; return exp(-dot(k,k)/(2.*rough))/(rough*42.)*1.; }
-vec4 sprite(sampler2D pic,vec4 f,float sink,vec2 px,float down,float soft){ vec2 q=(px-f.xy-vec2(0.,sink*down))/f.zw*.5+.5; return q==clamp(q,.004,.996)?textureLod(pic,vec2((q.x+down)*.5,q.y),soft+log2(max(${SHOT}.*${FIELD}/(2.*f.w*R.y),1.))):vec4(0); }
-vec4 ship(vec2 px,float down,float soft){ return sprite(craft,frame,sink,px,down,soft); }
-float halo(vec3 at,vec3 e,vec3 d,float r){ vec3 g=at-e; vec3 k=g-d*max(dot(g,d),0.); return r/(dot(k,k)+r); }
 vec3 water(vec3 e,vec3 d,vec2 px){
   float t=(e.y-DEEP*.35)/-d.y; vec3 p=e+d*t; float far=smoothstep(26.,70.,t);
   if(far<1.)for(int i=0;i<26;i++){ float y=(swell(p.xz+way,7)-.62)*DEEP*(1.-far); float gap=p.y-y; if(gap<.006)break; p+=d*min(gap*1.35,-gap/d.y); }
@@ -68,15 +82,22 @@ vec4 cover(vec3 w,vec3 d){
     t=go; if(next.x<next.y){next.x+=C*inv.x;cell.x+=st.x;}else{next.y+=C*inv.y;cell.y+=st.y;} }
   float fade=exp(-max(first-300.,0.)/650.)*cloudy; return vec4(c,A)*fade; }
 void main(){
-  vec3 e=vec3(0.,alt,0.); vec2 px=vec2((uv.x-.5)*R.x/R.y,uv.y-H)*${FIELD}; vec3 d=normalize(vec3(px,1.)),c;
-
+  vec3 e=vec3(0.,alt,0.); vec2 px=place(); vec3 d=normalize(vec3(px,1.)),c; float hid=1.;
   if(px.y<0.)c=water(e,d,px);
-  else { c=air(d);
-    vec2 g=px*110.,i=floor(g),j=(vec2(hash(i+3.),hash(i+5.))-.5)*.6; float h=hash(i+7.); if(h>.955){ float z=h>.996?.13:h>.985?.09:.06,r=max(abs(fract(g).x-.5-j.x),abs(fract(g).y-.5-j.y)); c+=vec3(.78,.9,1.)*stars*smoothstep(z+.05,z,r)*(.2+.8*pow(hash(i),2.))*mix(.06,1.,smoothstep(0.,.05,length(max(abs(uv-quiet.xy)-quiet.zw,0.))))*smoothstep(.03,.4,px.y)*(.8+.2*sin(clock*1.3+h*900.)); }
-    c=discs(c,px); vec4 k=cover(vec3(6.+way.x*2.5,alt,clock*2.2+40.+way.y*2.5),d); c=c*(1.-k.a)+k.rgb; }
-  vec4 m=ship(px,0.,0.); c=c*(1.-m.a*near)+m.rgb*near; c+=vec3(1.,.5,.17)*night*near*(halo(lamp,e,d,.018)*.5*(1.-m.a*.75)+halo(lamp,e,d,.35)*.16*(1.-m.a*.6));
-  c=mix(c,.78+.22*tanh((c-.78)/.22),step(.78,c)); vec2 v=uv-.5; c*=1.-dot(v,v)*.22;
-  o=vec4(c+(hash(gl_FragCoord.xy+fract(clock)*61.)-.5)/170.,1.); }`);
+  else { c=air(d); if(part==0)c=discs(starry(c,px),px); vec4 k=cover(vec3(6.+way.x*2.5,alt,clock*2.2+40.+way.y*2.5),d); c=c*(1.-k.a)+k.rgb; hid=k.a; }
+  o=part==0?finish(c,px,e,d):vec4(tone(c)+(hash(gl_FragCoord.xy)-.5)/255.,hid); }`);
+// On a sharp screen the water and clouds are drawn with fewer pixels, and the stars, moon and boat go over them with all of them.
+const front = program(gl, VIEW, SHARED + `
+void main(){
+  vec3 e=vec3(0.,alt,0.); vec2 px=place(); vec3 d=normalize(vec3(px,1.)); vec4 b=texture(back,uv); vec3 c=b.rgb,over=clamp((c-.78)/.22,0.,.995);
+  c=mix(c,.78+.22*atanh(over),step(.78,c)); if(px.y>=0.){ vec3 sky=air(d); c+=(discs(starry(sky,px),px)-sky)*(1.-b.a); }
+  o=finish(c,px,e,d); }`);
+const back = gl.createTexture(), backing = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, back);
+for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
+gl.bindFramebuffer(gl.FRAMEBUFFER, backing); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, back, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+let layers = [{ p: prog, at }]; const both = [...layers, front];
+/** Hands the same numbers to every layer being drawn. */
+const tell = (kind, values) => { for (const { p, at: spot } of layers) { gl.useProgram(p); for (const n in values) if (spot[n]) gl[kind](spot[n], values[n]); } };
 // The boat and rower are boxes, unfolded onto the game's own textures.
 const hull = program(gl, `uniform vec4 A[${PARTS}],U[${PARTS}],T[${PARTS}],D[${PARTS}]; uniform vec3 C[${PARTS}]; uniform vec2 O[${PARTS}]; uniform vec4 frame; uniform float alt,flip,far;
 out vec3 l,w; flat out vec3 n,size; flat out vec2 off; flat out int kind;
@@ -98,9 +119,9 @@ const berth = (() => { // where its picture is drawn, before it goes on the wate
   gl.bindFramebuffer(gl.FRAMEBUFFER, stage); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shot, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return { shot, stage };
 })();
-gl.useProgram(hull.p); gl.uniform1i(hull.at.skins, 3); gl.useProgram(prog);
+gl.useProgram(hull.p); gl.uniform1i(hull.at.skins, 3);
 (await Promise.all(['clouds.png', 'sun.png', 'full_moon.png', 'crew.png'].map((n) => load('/sea/' + n)))).forEach((im, i) => texture(gl, i, im));
-for (const [n, i] of [['clouds', 0], ['sun', 1], ['moon', 2], ['craft', 4]]) gl.uniform1i(at[n], i);
+for (const { p, at: spot } of both) { gl.useProgram(p); for (const [n, i] of [['clouds', 0], ['sun', 1], ['moon', 2], ['craft', 4], ['back', 5]]) if (spot[n]) gl.uniform1i(spot[n], i); }
 
 // ── The boat, in pixels: x is forward, y up, z to the side ────────────────
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], turn = (v, axis, a) => { const [i, j] = axis === 0 ? [1, 2] : axis === 1 ? [2, 0] : [0, 1], o = [...v], c = Math.cos(a), s = Math.sin(a); o[i] = v[i] * c - v[j] * s; o[j] = v[i] * s + v[j] * c; return o; };
@@ -133,8 +154,8 @@ function launch(pos, yaw, pitch, roll, sway, alt, light, look) { // yaw 0 points
   gl.bindFramebuffer(gl.FRAMEBUFFER, stage); gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, SHOT * 2, SHOT); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const under = [frame[0], (-.42 - alt) / pos[2], half, half];
   for (const flip of [1, -1]) { gl.viewport(flip > 0 ? 0 : SHOT, 0, SHOT, SHOT); gl.uniform1f(h.flip, flip); gl.uniform4fv(h.frame, flip > 0 ? frame : under); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, PARTS); }
-  gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, shot); gl.generateMipmap(gl.TEXTURE_2D); gl.useProgram(prog); gl.viewport(0, 0, canvas.width, canvas.height);
-  gl.uniform3fv(at.boat, pos); gl.uniform3fv(at.lamp, lamp); gl.uniform4fv(at.frame, frame); gl.uniform1f(at.sink, under[1] - frame[1]);
+  gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, shot); gl.generateMipmap(gl.TEXTURE_2D);
+  tell('uniform3fv', { boat: pos, lamp }); tell('uniform4fv', { frame }); tell('uniform1f', { sink: under[1] - frame[1] });
 }
 
 const trip = { time: 0, way: [0, 0] }, KNOTS = .95; // blocks a second
@@ -151,7 +172,18 @@ const SKY = [
 const START = .62; // how far down the window "Get in touch" is when the moon starts to rise
 const SEEN = .6, RISING = 1.8; let risen = 0; // where the ending has to be for the moon to come up by itself, and the seconds it takes
 const hello = $('.hello'), words = [...hello.querySelectorAll('h2,.hello > p')];
-const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), smooth = (t) => t * t * (3 - 2 * t), glide = {}; let before = 0, scale = 1, slow = 0, stir = 0, seen = scrollY, tide = 0;
+const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), smooth = (t) => t * t * (3 - 2 * t), glide = {}; let before = 0, stir = 0, seen = scrollY, tide = 0;
+// On a machine that cannot keep up, the water and clouds get fewer pixels, but only if that really helps:
+// a phone saving its battery shows 30 frames a second however little there is to draw.
+const LESS = .5, SOME = .72, pacing = { scale: 1, sum: 0, n: -30, was: 0, done: calm };
+function keepPace(gap) {
+  const k = pacing; if (k.done || gap > .2 || ++k.n <= 0) return; k.sum += gap; if (k.n < 40) return;
+  const each = k.sum / k.n, helped = each < k.was * .8, next = (scale, done) => Object.assign(k, { scale, done }); k.sum = 0; k.n = -8;
+  if (k.scale === 1) { if (each > .022) { k.was = each; next(LESS); } }
+  else if (k.scale === LESS) helped ? next(SOME) : next(1, true);
+  else next(helped ? SOME : LESS, true);
+}
+let held = '';
 // Heights are measured on the canvas: the window itself grows and shrinks with a phone's address bar.
 run((time) => {
   const W = innerWidth, V = canvas.clientHeight || innerHeight, narrow = W < 700 && V > W, asp = W / V, gap = time - before, dt = Math.min(.05, gap); before = time;
@@ -159,9 +191,10 @@ run((time) => {
   stir = Math.max(stir * Math.exp(-dt * 2.2), clamp(Math.abs(scrollY - seen) / V / Math.max(dt, .004) * 2)); seen = scrollY; tide += dt * (.3 + .7 * stir); const clock = calm ? 4 : tide;
   const drop = canvas.getBoundingClientRect().top / V, left = hello.getBoundingClientRect().top / V;
   if (drop > 1.4 || drop < -1) return; // the sea is still far below
-  // Draw fewer pixels on a machine that cannot keep up. Smooth water hardly shows it.
-  if (gap < .2) slow += ((gap > .024 ? 1 : 0) - slow) * .04; if (slow > .6 && scale > .45 && !calm) { scale *= .8; slow = 0; }
-  const dpr = Math.min(devicePixelRatio, 1.5) * scale, w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  keepPace(gap);
+  const sharp = Math.min(devicePixelRatio, rises ? 3 : 2), dpr = Math.min(sharp, rises ? 2 : 1.5) * pacing.scale, size = (by) => [Math.round(canvas.clientWidth * by), Math.round(canvas.clientHeight * by)], [w, h] = size(sharp), [bw, bh] = size(dpr), split = bw < w;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } layers = split ? both : [both[0]];
+  if (split && held !== bw + 'x' + bh) { held = bw + 'x' + bh; gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
   if (left > .95) risen = 0; else if (left < SEEN || risen) risen = calm ? 1 : Math.min(1, risen + dt / RISING);
   const want = rises ? { end: risen, t: 4 + risen } : { end: clamp((.7 - left) / .7), t: mix(4, 5, clamp((START - left) / (START * .85))) };
   for (const k in want) glide[k] = calm || glide[k] == null ? want[k] : glide[k] + (want[k] - glide[k]) * (1 - Math.exp(-dt * 6));
@@ -178,16 +211,17 @@ run((time) => {
   // Each long swell slows it on the way up and lets it run on the way down.
   const T = trip.time, ahead = [Math.cos(heading), Math.sin(heading)], climb = Math.cos(T * .8), pace = KNOTS * (1 - .22 * climb);
   if (!calm) trip.way = trip.way.map((v, i) => v + ahead[i] * pace * dt);
-  gl.uniform2fv(at.way, trip.way); gl.uniform2fv(at.ahead, ahead); gl.uniform1f(at.wake, clamp(pace));
+  tell('uniform2fv', { way: trip.way, ahead }); tell('uniform1f', { wake: clamp(pace) });
   launch([(across - .5) * asp * FIELD * z, .05 + .06 * Math.sin(T * .8) + .015 * Math.sin(T * 1.7 + 1), z], heading, .065 * climb, .035 * Math.sin(T * .55 + 1), clock * 1.3, alt, { amb, key, keyDir: dir.map((c) => c / l), night }, mix(.5, -.1, rise));
   const a = hello.firstElementChild.getBoundingClientRect(), b = hello.lastElementChild.getBoundingClientRect(), right = Math.max(a.right, b.right, W * .42);
-  gl.uniform4f(at.quiet, (a.left + right) / 2 / W, 1 - (a.top + b.bottom) / 2 / V, (right - a.left) / 2 / W, (b.bottom - a.top) / 2 / V);
-  gl.uniform2f(at.R, w, h); for (const [n, c] of Object.entries({ top, hor, band, puff, deep })) gl.uniform3fv(at[n], c);
-  gl.uniform2f(at.sunAt, (narrow ? .14 : .2) * asp * FIELD, -.13); gl.uniform2fv(at.moonAt, moon);
+  tell('uniform4fv', { quiet: [(a.left + right) / 2 / W, 1 - (a.top + b.bottom) / 2 / V, (right - a.left) / 2 / W, (b.bottom - a.top) / 2 / V] });
+  tell('uniform3fv', { top, hor, band, puff, deep }); tell('uniform2fv', { R: [w, h], sunAt: [(narrow ? .14 : .2) * asp * FIELD, -.13], moonAt: moon });
   // On phones the boat sits directly below the links. Wait for the last line
   // to clear the rider, including when scrolling back or resizing the viewport.
   const clearance = narrow ? smooth(clamp((.74 - (links - drop) * V / canvas.clientHeight) / .09)) : 1;
-  for (const [n, c] of Object.entries({ H, alt, clock, night, sunUp: 0, moonUp: clamp((end - .25) * 2.5) * clearance, stars: clamp(t - 2.2) * .95, cloudy: mix(1, .4, clamp(t - 1)), speed: stir * .5, near: clearance, moonSize: narrow ? (V < 720 ? .14 : .18) : .22 })) gl.uniform1f(at[n], c);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  tell('uniform1f', { H, alt, clock, night, sunUp: 0, moonUp: clamp((end - .25) * 2.5) * clearance, stars: clamp(t - 2.2) * .95, cloudy: mix(1, .4, clamp(t - 1)), speed: stir * .5, near: clearance, moonSize: narrow ? (V < 720 ? .14 : .18) : .22 });
+  gl.useProgram(prog); gl.uniform1i(at.part, split ? 1 : 0);
+  if (split) { gl.uniform2f(at.R, bw, bh); gl.bindFramebuffer(gl.FRAMEBUFFER, backing); gl.viewport(0, 0, bw, bh); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(front.p); }
+  gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
 });
 }

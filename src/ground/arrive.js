@@ -1,6 +1,6 @@
-// Carries the page the rest of the way into the ending once most of it is on screen, so nobody has to land on it exactly.
+// Carries the page over the last bit of the ending, so nobody has to land on it exactly. Everywhere else the page scrolls freely.
 // Only on the way down, and only once the finger is off and the page has all but stopped.
-const NEAR = .62; // how far down the window the ending may still be, as a share of its height
+const NEAR = .25; // how far down the window the ending may still be, as a share of its height
 
 export function arrive() {
   const ending = document.querySelector('.hello'), page = document.documentElement;

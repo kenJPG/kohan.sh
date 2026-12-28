@@ -5,10 +5,8 @@
 @import './ground/ground.css';
 @import './intro.css';
 :root { --sky-low: #fff }
-/* Stopping close to the end carries you the rest of the way, so the boat and the words frame properly.
-   This catches a swipe that would land there anyway; ground/arrive.js brings in the rest. */
-html { scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: y proximity }
-.hello { scroll-snap-align: end }
+/* The page scrolls freely. Only the last bit is helped along, in ground/arrive.js. */
+html { scroll-behavior: smooth; scrollbar-width: none }
 /* The sea and the words over it arrive as one screen. */
 .close { padding-top: calc(6 * var(--tile)) }
 .close .hello { margin-top: -100lvh }
