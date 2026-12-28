@@ -1,7 +1,8 @@
 // The sea at night, with a fox in a boat that keeps sailing towards the moon.
 import { calm, load, mix, clamp, program, texture, FULL, run } from './draw.js';
 
-export async function setSail() {
+/** With `rises`, the moon comes up by itself once the ending is on screen. Otherwise it follows the scrolling. */
+export async function setSail({ rises = false } = {}) {
 const $ = (s) => document.querySelector(s), canvas = $('.sea-view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 if (!gl) return; // the words sit on a plain night sky
 const ending = $('.close');
@@ -148,6 +149,7 @@ const SKY = [
   ['050f1b', '123240', '08080a', '20404c', '041a23', '243c47', '4c6b76'],
   ['040b15', '10303d', '000000', '274a56', '04171f', '223842', '9cc0cc']].map((k) => k.map(hex));
 const START = .62; // how far down the window "Get in touch" is when the moon starts to rise
+const SEEN = .6, RISING = 1.8; let risen = 0; // where the ending has to be for the moon to come up by itself, and the seconds it takes
 const hello = $('.hello'), words = [...hello.querySelectorAll('h2,.hello > p')];
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), smooth = (t) => t * t * (3 - 2 * t), glide = {}; let before = 0, scale = 1, slow = 0, stir = 0, seen = scrollY, tide = 0;
 // Heights are measured on the canvas: the window itself grows and shrinks with a phone's address bar.
@@ -160,7 +162,8 @@ run((time) => {
   // Draw fewer pixels on a machine that cannot keep up. Smooth water hardly shows it.
   if (gap < .2) slow += ((gap > .024 ? 1 : 0) - slow) * .04; if (slow > .6 && scale > .45 && !calm) { scale *= .8; slow = 0; }
   const dpr = Math.min(devicePixelRatio, 1.5) * scale, w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  const want = { end: clamp((.7 - left) / .7), t: mix(4, 5, clamp((START - left) / (START * .85))) };
+  if (left > .95) risen = 0; else if (left < SEEN || risen) risen = calm ? 1 : Math.min(1, risen + dt / RISING);
+  const want = rises ? { end: risen, t: 4 + risen } : { end: clamp((.7 - left) / .7), t: mix(4, 5, clamp((START - left) / (START * .85))) };
   for (const k in want) glide[k] = calm || glide[k] == null ? want[k] : glide[k] + (want[k] - glide[k]) * (1 - Math.exp(-dt * 6));
   const { t, end } = glide, k = Math.min(SKY.length - 2, t | 0), f = smooth(clamp(t - k)), [top, hor, band, puff, deep, amb, key] = SKY[k].map((c, i) => c.map((v, j) => mix(v, SKY[k + 1][i][j], f)));
   if (narrow) for (let i = 0; i < 3; i++) { const dim = 1 - .3 * clamp(t - 1); band[i] *= dim; hor[i] *= 1 - (1 - dim) * .5; } // text sits nearer the glow on a phone

@@ -5,9 +5,13 @@
 @import './ground/ground.css';
 @import './intro.css';
 :root { --sky-low: #fff }
-/* Stopping close to the end carries you the rest of the way, so the boat and the words frame properly. */
+/* Stopping close to the end carries you the rest of the way, so the boat and the words frame properly.
+   This catches a swipe that would land there anyway; ground/arrive.js brings in the rest. */
 html { scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: y proximity }
 .hello { scroll-snap-align: end }
+/* The sea and the words over it arrive as one screen. */
+.close { padding-top: calc(6 * var(--tile)) }
+.close .hello { margin-top: -100lvh }
 .p { padding-bottom: 7rem }
 .p::after { content: ""; position: absolute; inset: auto 0 0; height: 16rem; background: linear-gradient(#fff0, #cfe2fa); z-index: -1 }
 
@@ -22,28 +26,36 @@ html { scroll-behavior: smooth; scrollbar-width: none; scroll-snap-type: y proxi
   display: flex;
   flex-direction: column;
   height: auto;
-  min-height: min(100svh - 5rem, 54rem);
+  overflow-x: clip;
+  /* The whole screen even once the address bar is gone, with the island kept clear of where the bar was. */
+  min-height: 100lvh;
   padding-top: var(--above, 4rem);
+  padding-bottom: calc(100lvh - 100svh);
 }
 .hero__text { position: static }
 .hero__actions { white-space: nowrap }
-.hero::after {
-  content: "";
+.hero__isle {
   flex: 1 0 min(45vw, 15rem);
-  margin: 1.25rem calc(3vw - var(--edge)) 1rem;
-  background: url(/island.webp) center / contain no-repeat;
+  margin: 1.75rem calc(6vw - var(--edge)) 1rem;
+  position: relative;
+  transition: opacity 500ms;
 }
+/* The picture has some sky round the view it shows, for whatever sticks out of it. */
+.hero__isle::before { content: ""; position: absolute; inset: -8%; background: url(/scenes/island.webp) center / contain no-repeat }
+.has-world .hero__isle { opacity: 0 }
+/* Clouds keep out from behind the words. */
+.stage__world { --clear: linear-gradient(#0000 calc(var(--isle-top, 0px) - 1.5rem), #000 var(--isle-top, 0px)); -webkit-mask: var(--clear); mask: var(--clear) }
 @media (max-width: 360px) {
   .hero__actions .button { padding-inline: .7rem }
   .hero__actions { gap: .5rem }
 }
 @media (max-height: 540px) and (min-width: 560px), (min-width: 700px) {
   .journey { --name-size: clamp(3rem, 17vh, 4.5rem); --horizon: calc(3.25rem + 1.44 * var(--name)) }
-  .hero { flex-direction: row; padding-block: 3.25rem 1rem; min-height: 100svh }
+  .hero { flex-direction: row; padding-block: 3.25rem calc(100lvh - 100svh + 1.75rem) }
   .hero__role { font-size: min(1.25rem, 2.5vw) }
   .hero__opener { font-size: 1rem }
   .hero__text { width: max(17rem, 52%); max-width: none }
-  .hero::after { flex-basis: 0; margin: 0 -3vw 0 1rem }
+  .hero__isle { flex-basis: 0; margin: 0 -3vw 0 1rem }
   .hero__background span { display: none }
   .hero__background span + abbr { display: inline }
 }

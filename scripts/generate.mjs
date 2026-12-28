@@ -338,9 +338,9 @@ const phone = `${head("/phone", '<link rel="stylesheet" href="/src/phone.css">')
 <body>
   <a class="skip" href="#work">Skip to work</a>
   <div class="journey no-world" id="top">
-    <div class="stage"></div>
+    <div class="stage"><canvas class="stage__world" aria-hidden="true"></canvas></div>
     <div class="track">
-      ${hero()}
+      ${hero('<div class="hero__isle" role="img" aria-label="A floating island where every job on this page is going on at once"></div>')}
     </div>
   </div>
   <main class="p">

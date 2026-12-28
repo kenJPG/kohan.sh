@@ -79,6 +79,8 @@ export interface WorldOptions {
   roomy: () => boolean;
   caption: HTMLElement;
   reducedMotion: boolean;
+  /** Takes the place of a picture of the same view, so the camera starts where it means to stay. */
+  takesOver?: boolean;
   rig: () => Rig;
   onWalkChange: (walking: boolean) => void;
   /** The landmark within reach while walking, or null. */
@@ -802,7 +804,7 @@ export class World {
     const c = this.camera!;
     const yaw = c.yaw + this.spin + this.sway(), pitch = Math.min(1.35, Math.max(-0.5, c.pitch + this.tilt));
     // On load the camera settles in from a little further out.
-    const settle = this.o.reducedMotion ? 0 : (1 - Math.min(1, this.clock / INTRO_SECONDS)) ** 3;
+    const settle = this.o.reducedMotion || this.o.takesOver ? 0 : (1 - Math.min(1, this.clock / INTRO_SECONDS)) ** 3;
     const distance = c.distance * (1 + settle * 0.3);
     const back = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
     this.eye = c.target.map((t, i) => t + back[i] * distance) as Vec3;
