@@ -4,29 +4,73 @@
 .book .leaf::after { content:none }
 .book .leaf.is-open, .book .leaf.under,
 .book .turn, .book .turns__page { transform:translateZ(0) }
-.book .book__leaves::after {
-  content:"";
-  position:absolute; top:calc(-8 * var(--u)); left:calc(-16 * var(--u));
-  width:calc(162 * var(--u)); height:calc(188 * var(--u));
-  background:url(/book/turn.png) 0 0 / 200% 900% no-repeat;
-  image-rendering:pixelated; z-index:22; opacity:0; pointer-events:none;
-}
-:root.soft .book .book__leaves::after {
-  background-image:url(/book/turn6.png); image-rendering:auto;
-}
-.book.is-turning .book__leaves::after { opacity:1; background-position:var(--sheet-position) }
-.book.is-turning .leaf { visibility:hidden; pointer-events:none }
-.book.is-turning .leaf.under { visibility:visible; z-index:21 }
-.book.is-turning .leaf.print {
-  visibility:visible; z-index:23;
-  transform:var(--print-plane); opacity:var(--print-visible);
-}
+.book.is-turning .book__leaves > .leaf { visibility:hidden }
+.book.is-turning .book__leaves > .under { visibility:visible; z-index:21 }
 .book.is-turning > .turns .turns__page { opacity:0 }
-.book > .turns .turn { z-index:21 }
-.book.is-turning > .turns .turn--back::before { opacity:var(--show-back) }
-.book.is-turning > .turns .turn--next::before { opacity:var(--show-next) }
+.book.is-turning > .turns .turn, .book > .imprint .turns__page { z-index:22 }
 .book.is-turning > .turns .turn span { visibility:hidden }
 .book.is-turning > .turns .turn--back { visibility:visible }
 .book.is-turning > .turns .turn--back[href$='#top'] { pointer-events:none }
-.book .turn-imprint { position:absolute; inset:0; pointer-events:none }
-.book .under .turn-imprint { opacity:var(--show-label) }
+.book .imprint, .book .sheet, .sheet .panel, .sheet .stock {
+  position:absolute; inset:0; pointer-events:none;
+}
+.book .sheet { z-index:25; transform:translateZ(0) }
+/* Keeps every strip at one size on the graphics chip, so nothing is drawn afresh half way. */
+.sheet :is(.panel, .cut, .sides, .window) { will-change:transform }
+/* One turn nobody sees, while the page loads. */
+.book.rehearsal {
+  padding:0; min-height:0; max-width:none; border:0!important; border-image:none!important; background:none!important;
+  position:fixed; left:var(--left); top:var(--top); opacity:.01; z-index:25; pointer-events:none;
+  width:calc(146*var(--u)); height:calc(180*var(--u)); font-family:Figtree,sans-serif;
+}
+.rehearsal::before, .rehearsal::after { content:none!important }
+.book .sheet :is(.leaf, .turn, .turns__page) { transform:none }
+/* Match the original text layer's pixel origin on half-pixel layouts. */
+.sheet .leaf, .sheet .imprint {
+  margin-right:calc(var(--left) - round(down,var(--left),1px));
+  margin-bottom:calc(var(--top) - round(down,var(--top),1px));
+  margin-left:calc(round(down,var(--left),1px) - var(--left));
+  margin-top:calc(round(down,var(--top),1px) - var(--top));
+}
+.sheet .leaf { visibility:visible; backface-visibility:visible }
+.sheet .stock {
+  width:calc(148*var(--u)); height:calc(182*var(--u));
+  background:url(/book/screen.png) 0 0 / 100% 100%; image-rendering:pixelated;
+}
+.sheet .blank { background-image:url(/book/reverse.png) }
+:root.soft .sheet .stock { background-image:url(/book/screen6.png); image-rendering:auto }
+:root.soft .sheet .blank { background-image:url(/book/reverse6.png) }
+.sheet .panel { transform-origin:calc(9*var(--u)) calc(var(--pole)*var(--u)) }
+.sheet .panel .cut {
+  overflow:hidden; clip-path:var(--cut);
+  position:absolute; top:calc(7*var(--u)); height:calc(165*var(--u));
+  left:calc(var(--x)*var(--u)); width:calc(var(--w)*var(--u));
+}
+.sheet .panel .ramp, .panel .sides, .panel .window { position:absolute; inset:0 }
+.sheet .panel .window { overflow:hidden }
+.sheet .panel .full { z-index:0;
+  position:absolute; top:calc(-7*var(--u)); left:calc(-1*var(--x)*var(--u));
+  width:calc(146*var(--u)); height:calc(180*var(--u));
+}
+.sheet .panel .ramp {
+  background:conic-gradient(at calc((9 - var(--x))*var(--u)) calc((var(--pole) - 7)*var(--u)),
+    #49250b var(--a), #49250b8c var(--mid), #49250b00 var(--b));
+}
+.sheet .panel .ramp + .ramp {
+  background:conic-gradient(at calc((9 - var(--x))*var(--u)) calc((var(--pole) - 7)*var(--u)),
+    #49250b00 var(--a), #49250b8c var(--mid), #49250b var(--b));
+}
+.sheet .panel.has-edge { transform-style:preserve-3d }
+.sheet .paper-edge {
+  position:absolute; left:calc(138*var(--u)); width:var(--u);
+  transform-origin:0 0; transform:translateZ(calc(.5*var(--u))) rotateY(90deg);
+  background:#b39873;
+}
+.sheet .floor {
+  position:absolute; left:calc(9*var(--u)); top:calc(7*var(--u));
+  width:calc(129*var(--u)); height:calc(165*var(--u)); overflow:hidden;
+}
+.sheet .cast {
+  position:absolute; width:calc(40*var(--u)); top:37.5%; height:25%; transform-origin:0 50%;
+  background:linear-gradient(to right,#35180400,#35180442 28%,#351804ab 48%,#35180487 61%,#35180438 78%,#35180400);
+}
