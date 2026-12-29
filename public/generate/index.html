@@ -25,7 +25,8 @@
     .viewer { display: flex; flex-direction: column; height: 100vh; }
     .bar { display: flex; gap: 8px; justify-content: center; align-items: center;
       padding: 8px; border-bottom: 1px solid #e8e8e6; background: #fafafa; }
-    .bar a, .bar button { font: inherit; padding: 6px 14px; border: 1px solid #ccc;
+    .bar { flex-wrap: wrap; }
+    .bar a, .bar button, .bar select { font: inherit; padding: 6px 14px; border: 1px solid #ccc;
       border-radius: 6px; background: #fff; cursor: pointer; text-decoration: none; color: inherit; }
     .bar .primary { background: #171717; color: #fff; border-color: #171717; }
     .viewer iframe { flex: 1; width: 100%; border: 0; }
@@ -42,8 +43,10 @@
 
   <div class="viewer" id="viewer" hidden>
     <div class="bar">
+      <select id="docs" aria-label="Document" hidden></select>
       <a class="primary" id="dl" download="kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Download PDF</a>
       <button onclick="location.reload()">Lock</button>
+      <span id="note" role="status"></span>
     </div>
     <iframe id="pdf" title="Resume PDF"></iframe>
   </div>
@@ -55,8 +58,12 @@ const b64ToBytes = (s) => {
   return a;
 };
 // AES-GCM in Web Crypto wants ciphertext || tag concatenated (Node's cipher
-// API takes the tag separately). flatMap must spread into arrays to flatten.
-const cat = (...b64) => Uint8Array.from(b64.flatMap((s) => [...b64ToBytes(s)]));
+// API takes the tag separately).
+const cat = (a, b) => {
+  const x = b64ToBytes(a), y = b64ToBytes(b), out = new Uint8Array(x.length + y.length);
+  out.set(x); out.set(y, x.length);
+  return out;
+};
 
 async function unlock(event) {
   event.preventDefault();
@@ -75,14 +82,14 @@ async function unlock(event) {
     return;
   }
 
-  let bytes;
+  let bytes, key;
   try {
     const material = await crypto.subtle.importKey(
       "raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
     const bits = await crypto.subtle.deriveBits(
       { name: "PBKDF2", salt: b64ToBytes(blob.salt), iterations: blob.iterations, hash: "SHA-256" },
       material, 256);
-    const key = await crypto.subtle.importKey("raw", bits, { name: "AES-GCM" }, false, ["decrypt"]);
+    key = await crypto.subtle.importKey("raw", bits, { name: "AES-GCM" }, false, ["decrypt"]);
     bytes = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: b64ToBytes(blob.nonce) }, key, cat(blob.ciphertext, blob.tag));
   } catch {
@@ -90,10 +97,32 @@ async function unlock(event) {
     return;
   }
 
-  // Turn the decrypted PDF bytes into a blob URL and show it in the viewer.
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-  document.getElementById("pdf").src = url;
-  document.getElementById("dl").href = url;
+  // Turn the decrypted PDF bytes into blob URLs and show the resume first.
+  const toUrl = (data) => URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
+  const docs = [{ title: "Resume", file: "kenneth-chen-ko-han-resume.pdf", url: toUrl(bytes) }];
+  let note = "";
+  try {
+    const res = await fetch("documents.enc.json");
+    if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+      const more = await res.json();
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(more.nonce) }, key, cat(more.ciphertext, more.tag));
+      for (const d of JSON.parse(new TextDecoder().decode(plain)))
+        docs.push({ title: d.title, file: d.file, url: toUrl(b64ToBytes(d.data)) });
+    }
+  } catch { note = "The other documents could not be opened."; }
+
+  const pick = document.getElementById("docs");
+  const show = (d) => {
+    document.getElementById("pdf").src = d.url;
+    const dl = document.getElementById("dl");
+    dl.href = d.url; dl.download = d.file;
+  };
+  docs.forEach((d, i) => pick.add(new Option(d.title, i)));
+  pick.hidden = docs.length < 2;
+  pick.onchange = () => show(docs[pick.value]);
+  show(docs[0]);
+  document.getElementById("note").textContent = note;
   document.getElementById("lock").hidden = true;
   document.getElementById("viewer").hidden = false;
 }

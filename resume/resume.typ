@@ -83,8 +83,8 @@
 
 #school(
   "National University of Singapore",
-  [Aug 2026 #dash May 2029],
-  [B.Comp. in Computer Science (NUS College), Minor in Mathematics],
+  [Aug 2026 #dash Dec 2029 (expected)],
+  [B.Comp. in Computer Science (NUS College)],
   "4.88/5.0",
   [NUS Merit Scholarship],
 )
@@ -103,8 +103,9 @@
 #section("Work Experience")
 
 #entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], "Resumify", "Singapore", note: [(AI resume non-profit, #link("https://resumify.org")[resumify.org])], stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
-  - Built the LLM-agent platform end to end; delivered AI resume services to *600+ users* with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
-  - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.
+  - Built the platform end to end: job seekers speak or type, including in Singlish, and an LLM agent writes their resume.
+  - Delivered AI resume services to *600+ users* with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
+  - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.gov.sg.
   - Trained career facilitators at SPD (Society for the Physically Disabled); featured in #link("https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112")[The Business Times] and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
 ]
 
@@ -115,31 +116,35 @@
 
 #entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore", note: "(Sequoia-backed Series A synthetic data startup)", stack: "Computer vision, object detection, generative models, domain adaptation")[
   - Raised tank detection *accuracy by 16%* by tuning YOLOv6-lite for incremental learning with ST Engineering.
-  - Fine-tuned a StabilityAI VAE to better reconstruct text and fine detail for synthetic-to-real domain adaptation.
-  - Prototyped a zero-shot JinaCLIP method to visualise missing data for DSTA.
+  - Prototyped zero-shot JinaCLIP to visualise missing data for DSTA; fine-tuned a StabilityAI VAE for text and fine detail.
 ]
 
 #entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore", stack: "Computer vision, zero-shot learning, AWS (EKS, SageMaker), explainable AI")[
-  - Sole engineer on a multi-stage zero-shot CLIP pipeline, tuned per classification level, that MSO ran in production to classify *thousands of municipal reports a day*; built its production backend.
-  - Built NParks animal detection with OWLv2, with custom metrics, per-species error analysis and Bayesian tuning; presented the results to the executive board and *secured funding*.
+  - Sole engineer on the CLIP pipeline the Municipal Services Office (MSO) ran in production on *thousands of reports a day*.
+  - Refined the MSO pipeline using agency feedback, reaching *91% accuracy* on edge cases it had been missing.
+  - Cut *API latency to a third* across all GPU instances by adding concurrency and parallel processing to production endpoints.
+  - Built NParks animal detection with OWLv2 (*9% better average precision* than previous models); board pitch *secured funding*.
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
 ]
 
 // ---------- projects ----------
 #section("Projects")
 
-#row([*NUS College Dinner Ticketing*, Team Lead (#link("https://ticket.nusc.club")[ticket.nusc.club])], [2026])
-- Led 3 engineers and 1 PM to ship ticketing for a *900+ attendee* end-of-semester dinner.
-- Built QR-code check-in with atomic updates and encrypted student data, in line with NUS data privacy policy.
+#row([*NUS College Dinner Ticketing*, Team Lead (#link("https://ticket.nusc.club")[ticket.nusc.club])], [Oct 2026 #dash Present])
+#block(above: 0.35em, below: 0.45em, text(size: 0.95em, emph[TypeScript, Next.js, React, Prisma, Postgres (Neon), GitHub Actions, Vercel]))
+- Led 3 engineers, a UI/UX designer and a PM to ship QR ticketing and check-in for a *900+ attendee* dinner.
+- Replaced manual name look-ups that had left some attendees queuing for about half an hour at past events.
+- Built the data model, CSV import and admin tools; hashed ticket tokens and encrypted RSVP answers at rest.
+- Set up CI/CD: type checks, tests against a real Postgres, and automatic preview and production deploys.
 #v(gap * 0.4)
 
 #row([*LLM Agent Controlling Minecraft* (independent research project) #h(0.3em)|#h(0.3em) #emph[Node.js, Java (Fabric), SQLite, OpenRouter]], [2026])
-- Designed a harness where a low-cost LLM (DeepSeek V4.1 Flash) plans actions while code executes each step and checks it against live game state.
+- Designed a harness where a low-cost LLM plans actions while code executes each step and checks it against live game state.
 - Carries out plain-language requests like "get six hay bales": gathers, crafts, smelts, navigates and hands items over.
 #v(gap * 0.4)
 
 #row([*Air Traffic Control Automatic Speech Recognition (ATC-ASR)* (#link("https://huggingface.co/qenneth")[huggingface.co/qenneth])], [2025])
-- State-of-the-art *5.99% word error rate* on the Jacktol ATC-ASR test split (next best: Whisper large-v3, 6.5%), fine-tuning parakeet-tdt-0.6b-v3 in under an hour on one H200; *peaked at 1,100 Hugging Face downloads in a month*.
+- State-of-the-art *5.99% word error rate* on the Jacktol test split (next best: 6.5%); *peaked at 1,100 monthly downloads*.
 #v(gap * 0.4)
 
 // ---------- publications ----------
@@ -159,8 +164,7 @@
 #block(below: 0.9em, {
   set block(spacing: 0.5em)
   row[*DSTA BrainHack CODE_EXP*: finalist; built a "pocket data scientist" advising hawkers on sales and demand trends][2024]
-  row[*Founder, SP Competitive Programming Interest Group*: grew a 150+ member community; ran 3 workshops, 3 contests][2022]
-  row[*Vice President, SP AI Club*: organised a hackathon across all 5 polytechnics, sponsored by Google and AI Singapore][2022]
+  row[*Founder, SP Competitive Programming Interest Group* (150+ members); *Vice President, SP AI Club*][2022]
 })
 
 // ---------- skills ----------
@@ -168,7 +172,7 @@
 
 #block({
   set par(justify: false)
-  [*Languages*: Python, C++, Java, TypeScript, JavaScript, SQL, Bash \ ]
+  [*Languages*: Python, TypeScript, C++, Java, JavaScript, SQL, Bash \ ]
   [*Machine Learning*: PyTorch, Hugging Face, NVIDIA NeMo, vLLM, OpenAI API, scikit-learn, NumPy, Pandas, OpenCV, LoRA, Hyperopt \ ]
-  [*Web and Cloud*: Next.js, React, Node.js, Supabase, SQLite, AWS (EKS, SageMaker), Docker, Vercel, Render, Git]
+  [*Web and Cloud*: Next.js, React, Node.js, Supabase, Postgres, Prisma, SQLite, AWS (EKS, SageMaker), Docker, GitHub Actions, Vercel, Render, Git]
 })

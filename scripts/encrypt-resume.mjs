@@ -9,6 +9,13 @@
 //
 // Output: public/generate/resume.enc.json  (ciphertext of the PDF bytes)
 //
+// It also encrypts the other documents (transcripts and so on) with the same key,
+// into public/generate/documents.enc.json. They live OUTSIDE the repo, in
+// ~/.config/kohan/documents (or $GATED_DOCS_DIR), listed in its documents.json:
+//   [{ "title": "Polytechnic transcript", "file": "poly.pdf" }]
+// Titles and file names are inside the ciphertext too. CI has no such folder, so
+// there the existing documents file is left alone.
+//
 // Given PASSWORD, the script derives the AES key with PBKDF2 once and saves the
 // derived key, its salt and the phone number to a local key file OUTSIDE the
 // repo (~/.config/kohan/gated-resume.json, or $GATED_KEY_FILE). Later runs reuse
@@ -131,6 +138,35 @@ const blob = {
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT, JSON.stringify(blob, null, 2) + "\n");
+
+// Same key, fresh nonce: every other document in one encrypted bundle.
+const DOCS_DIR = process.env.GATED_DOCS_DIR || join(homedir(), ".config", "kohan", "documents");
+const DOCS_LIST = join(DOCS_DIR, "documents.json");
+const DOCS_OUT = join(OUT_DIR, "documents.enc.json");
+if (existsSync(DOCS_LIST)) {
+  const docs = JSON.parse(readFileSync(DOCS_LIST, "utf8")).map(({ title, file }) => {
+    const bytes = readFileSync(join(DOCS_DIR, file));
+    if (!bytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
+      console.error(`  ✗ ${file} is not a PDF.`);
+      process.exit(1);
+    }
+    return { title, file, data: b64(bytes) };
+  });
+  const plain = Buffer.from(JSON.stringify(docs));
+  const docNonce = randomBytes(NONCE_BYTES);
+  const docCipher = createCipheriv("aes-256-gcm", key, docNonce);
+  const docCt = Buffer.concat([docCipher.update(plain), docCipher.final()]);
+  writeFileSync(DOCS_OUT, JSON.stringify({ nonce: b64(docNonce), tag: b64(docCipher.getAuthTag()), ciphertext: b64(docCt) }) + "\n");
+  const check = createDecipheriv("aes-256-gcm", key, docNonce);
+  check.setAuthTag(docCipher.getAuthTag());
+  if (!timingSafeEqual(Buffer.concat([check.update(docCt), check.final()]), plain)) {
+    console.error("  ✗ documents round-trip verification failed.");
+    process.exit(1);
+  }
+  console.log(`  ✓ Encrypted ${docs.length} other document(s) -> public/generate/documents.enc.json`);
+} else if (process.env.PASSWORD && existsSync(DOCS_OUT)) {
+  console.warn("  ! The password changed but the documents folder is missing: documents.enc.json still needs the old one.");
+}
 
 // 4. Round-trip: decrypt and compare to the source PDF before shipping.
 const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(blob.nonce, "base64"));

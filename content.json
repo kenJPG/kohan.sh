@@ -97,8 +97,8 @@
       "date": "2026",
       "headline": "Ticketing and check-in for a dinner of 900+",
       "text": [
-        "I led three engineers and a product manager to ship the <a href=\"https://ticket.nusc.club\">ticket system</a> for the end-of-semester dinner at NUS College, an honours college.",
-        "Guests scan a QR code to enter. Each check-in is one atomic update, so <em>no ticket works twice</em>. Student data is encrypted."
+        "I led three engineers, a designer and a product manager to ship the <a href=\"https://ticket.nusc.club\">ticket system</a> for the end-of-semester dinner at NUS College, an honours college.",
+        "Guests scan a QR code to enter. <em>No ticket works twice</em>. I built the data model and admin tools, and encrypted the RSVP answers."
       ],
       "logo": "/logos/nusc-club.webp",
       "logoSize": [
@@ -113,7 +113,7 @@
     {
       "title": "National University of Singapore",
       "logo": "/logos/nus.webp",
-      "degree": "Computer Science, minor in Mathematics",
+      "degree": "Computer Science",
       "date": "2026 - 2029",
       "score": [
         "4.88",
