@@ -4,9 +4,9 @@
 #set document(title: "Kenneth Chen Ko Han, Resume", author: "Kenneth Chen Ko Han")
 #let paper = sys.inputs.at("paper", default: "a4")
 // A4 is 18 mm taller than US Letter: spend that height on air, not on an empty band.
-#let gap = if paper == "a4" { 0.82em } else { 0.62em }
+#let gap = if paper == "a4" { 0.70em } else { 0.62em }
 #set page(paper: paper, margin: (x: 0.5in, y: 0.5in))
-#set text(font: "New Computer Modern", size: if paper == "a4" { 8.8pt } else { 8.6pt }, lang: "en", ligatures: false)
+#set text(font: "New Computer Modern", size: if paper == "a4" { 8.8pt } else { 8.6pt }, lang: "en", ligatures: false, overhang: false)
 #set par(justify: true, spacing: 0.65em, leading: if paper == "a4" { 0.72em } else { 0.6em })
 #set list(marker: [•], indent: 0pt, body-indent: 0.5em)
 #set block(spacing: 0.65em)
@@ -102,28 +102,29 @@
 // ---------- work experience ----------
 #section("Work Experience")
 
-#entry("Co-founder and AI Lead", [Nov 2023 #dash Aug 2026], "Resumify", "Singapore", note: [(AI resume non-profit, #link("https://resumify.org")[resumify.org])], stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
+#entry("Co-founder and AI Lead", [2024 #dash 2026], "Resumify", "Singapore", note: [(AI resume non-profit, #link("https://resumify.org")[resumify.org])], stack: "LLM agents, OpenAI API, ElevenLabs, Next.js, Supabase, Vercel, Render")[
   - Built the platform end to end: job seekers speak or type, including in Singlish, and an LLM agent writes their resume.
-  - Delivered AI resume services to *600+ users* with YellowRibbon.gov.sg, HTX and the Singapore Prison Service.
-  - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with YellowRibbon.gov.sg.
+  - Delivered AI resume services to *600+ users* with Yellow Ribbon Singapore, HTX and the Singapore Prison Service.
+  - Secured *SGD 24,000* in National Youth Council funding and signed a 12-month MOU with Yellow Ribbon Singapore.
   - Trained career facilitators at SPD (Society for the Physically Disabled); featured in #link("https://www.businesstimes.com.sg/videos/these-nsfs-built-an-ai-platform-that-turns-singlish-into-resumes-campus-to-commerce/6384235201112")[The Business Times] and #link("https://www.zaobao.com.sg/realtime/singapore/story20250729-7237751")[Lianhe Zaobao].
 ]
 
-#entry("AI Engineer (Volunteer)", [Oct 2023 #dash Jun 2026], "Republic of Singapore Air Force (RAiD)", "Singapore", stack: "Speech recognition, speaker diarisation, LLM serving, PyTorch, edge deployment")[
-  - Built *real-time ATC transcription*, trialled on control-room edge devices; won the *RSAF Vanguard Award* for innovation.
+#entry("AI Engineer (Volunteer)", [2025 #dash 2026], "Republic of Singapore Air Force (RAiD)", "Singapore", stack: "Speech recognition, speaker diarisation, LLM serving, PyTorch, edge deployment")[
+  - Built *real-time air traffic control transcription*, trialled on control-room edge devices; won the *RSAF Vanguard Award* for innovation.
   - Fine-tuned parakeet-tdt and canary-1b with NVIDIA NeMo, feeding a Qwen3 reasoning layer served with vLLM.
 ]
 
 #entry("AI Intern", [Apr 2024 #dash Jun 2024], "Bifrost AI", "Singapore", note: "(Sequoia-backed Series A synthetic data startup)", stack: "Computer vision, object detection, generative models, domain adaptation")[
-  - Raised tank detection *accuracy by 16%* by tuning YOLOv6-lite for incremental learning with ST Engineering.
-  - Prototyped zero-shot JinaCLIP to visualise missing data for DSTA; fine-tuned a StabilityAI VAE for text and fine detail.
+  - Raised tank detection *accuracy by 16%* with ST Engineering's unmanned vehicles team, tuning YOLOv6-lite.
+  - Prototyped a zero-shot tool for DSTA that uses CLIP and JinaCLIP embeddings to find gaps in training data.
+  - Fine-tuned Stability AI's VAE to better reconstruct text and fine detail for synthetic-to-real adaptation.
 ]
 
 #entry("AI Engineer Intern", [Apr 2023 #dash Mar 2024], "GovTech Singapore, Video Analytics", "Singapore", stack: "Computer vision, zero-shot learning, AWS (EKS, SageMaker), explainable AI")[
-  - Sole engineer on the CLIP pipeline the Municipal Services Office (MSO) ran in production on *thousands of reports a day*.
+  - As sole engineer, built both the ML pipeline and the backend of a system the Municipal Services Office (MSO) ran in production to classify *thousands of residents' reports a day*.
   - Refined the MSO pipeline using agency feedback, reaching *91% accuracy* on edge cases it had been missing.
   - Cut *API latency to a third* across all GPU instances by adding concurrency and parallel processing to production endpoints.
-  - Built NParks animal detection with OWLv2 (*9% better average precision* than previous models); board pitch *secured funding*.
+  - Built NParks animal detection that beat *AWS Rekognition by 34.3%* and earlier models by *9%* in average precision; presented it to the executive board and *secured funding*.
   - Red-teamed GovTech's AI Image Detector with custom-trained LoRAs simulating locally contextualised deepfakes.
 ]
 
@@ -140,11 +141,10 @@
 
 #row([*LLM Agent Controlling Minecraft* (independent research project) #h(0.3em)|#h(0.3em) #emph[Node.js, Java (Fabric), SQLite, OpenRouter]], [2026])
 - Designed a harness where a low-cost LLM plans actions while code executes each step and checks it against live game state.
-- Carries out plain-language requests like "get six hay bales": gathers, crafts, smelts, navigates and hands items over.
 #v(gap * 0.4)
 
 #row([*Air Traffic Control Automatic Speech Recognition (ATC-ASR)* (#link("https://huggingface.co/qenneth")[huggingface.co/qenneth])], [2025])
-- State-of-the-art *5.99% word error rate* on the Jacktol test split (next best: 6.5%); *peaked at 1,100 monthly downloads*.
+- *5.99% word error rate* on the Jacktol test split, against 6.5% for Whisper large-v3; *reached 2,000+ monthly downloads*.
 #v(gap * 0.4)
 
 // ---------- publications ----------
@@ -173,6 +173,6 @@
 #block({
   set par(justify: false)
   [*Languages*: Python, TypeScript, C++, Java, JavaScript, SQL, Bash \ ]
-  [*Machine Learning*: PyTorch, Hugging Face, NVIDIA NeMo, vLLM, OpenAI API, scikit-learn, NumPy, Pandas, OpenCV, LoRA, Hyperopt \ ]
-  [*Web and Cloud*: Next.js, React, Node.js, Supabase, Postgres, Prisma, SQLite, AWS (EKS, SageMaker), Docker, GitHub Actions, Vercel, Render, Git]
+  [*Machine Learning*: PyTorch, Hugging Face, NVIDIA NeMo, vLLM, OpenAI API, scikit-learn, NumPy, Pandas, OpenCV \ ]
+  [*Web and Cloud*: Next.js, React, Node.js, Supabase, Postgres, Prisma, AWS (EKS, SageMaker), Docker, GitHub Actions]
 })
