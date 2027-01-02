@@ -12,7 +12,8 @@
 // It also encrypts the other documents (transcripts and so on) with the same key,
 // into public/generate/documents.enc.json. They live OUTSIDE the repo, in
 // ~/.config/kohan/documents (or $GATED_DOCS_DIR), listed in its documents.json:
-//   [{ "title": "Polytechnic transcript", "file": "poly.pdf" }]
+//   [{ "title": "Polytechnic transcript", "file": "poly.pdf", "drive": "<file id>" }]
+// "drive" is optional: the document's id on drive.kohan.sh, for its "Open in Drive" link.
 // Titles and file names are inside the ciphertext too. CI has no such folder, so
 // there the existing documents file is left alone.
 //
@@ -144,13 +145,13 @@ const DOCS_DIR = process.env.GATED_DOCS_DIR || join(homedir(), ".config", "kohan
 const DOCS_LIST = join(DOCS_DIR, "documents.json");
 const DOCS_OUT = join(OUT_DIR, "documents.enc.json");
 if (existsSync(DOCS_LIST)) {
-  const docs = JSON.parse(readFileSync(DOCS_LIST, "utf8")).map(({ title, file }) => {
+  const docs = JSON.parse(readFileSync(DOCS_LIST, "utf8")).map(({ title, file, drive }) => {
     const bytes = readFileSync(join(DOCS_DIR, file));
     if (!bytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
       console.error(`  ✗ ${file} is not a PDF.`);
       process.exit(1);
     }
-    return { title, file, data: b64(bytes) };
+    return { title, file, drive, data: b64(bytes) };
   });
   const plain = Buffer.from(JSON.stringify(docs));
   const docNonce = randomBytes(NONCE_BYTES);
