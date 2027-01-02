@@ -45,6 +45,7 @@
     <div class="bar">
       <select id="docs" aria-label="Document" hidden></select>
       <a class="primary" id="dl" download="kenneth-chen-ko-han-resume.pdf" target="_blank" rel="noreferrer">Download PDF</a>
+      <a id="drive" target="_blank" rel="noreferrer">Open Drive</a>
       <button onclick="location.reload()">Lock</button>
       <span id="note" role="status"></span>
     </div>
@@ -108,7 +109,7 @@ async function unlock(event) {
       const plain = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: b64ToBytes(more.nonce) }, key, cat(more.ciphertext, more.tag));
       for (const d of JSON.parse(new TextDecoder().decode(plain)))
-        docs.push({ title: d.title, file: d.file, url: toUrl(b64ToBytes(d.data)) });
+        docs.push({ title: d.title, file: d.file, drive: d.drive, url: toUrl(b64ToBytes(d.data)) });
     }
   } catch { note = "The other documents could not be opened."; }
 
@@ -117,6 +118,9 @@ async function unlock(event) {
     document.getElementById("pdf").src = d.url;
     const dl = document.getElementById("dl");
     dl.href = d.url; dl.download = d.file;
+    const drive = document.getElementById("drive");
+    drive.href = d.drive ? `https://drive.kohan.sh/file/${d.drive}` : "https://drive.kohan.sh/";
+    drive.textContent = d.drive ? "Open in Drive" : "Open Drive";
   };
   docs.forEach((d, i) => pick.add(new Option(d.title, i)));
   pick.hidden = docs.length < 2;
